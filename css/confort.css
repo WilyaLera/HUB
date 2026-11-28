@@ -3853,3 +3853,26 @@ body.en-bienvenue .barre-nav {
   height: 18px;
   color: #6E9CC4;
 }
+
+/* Journal : appareil photo ou galerie (V53) */
+.choix-photo {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.choix-photo .bouton-ajout-photo {
+  flex-direction: column;
+  margin-bottom: 4px;
+}
+.boutons-journal-accueil {
+  margin-top: 8px;
+}
+.boutons-journal-accueil .bouton {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.boutons-journal-accueil svg {
+  width: 16px;
+  height: 16px;
+}

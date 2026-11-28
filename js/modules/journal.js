@@ -511,26 +511,34 @@ function afficherFeuilleSouvenir() {
   // La photo (facultative)
   const blocPhoto = document.createElement("div");
   blocPhoto.classList.add("bloc-photo-souvenir");
-  const choisir = document.createElement("input");
-  choisir.type = "file";
-  choisir.accept = "image/*";
-  choisir.hidden = true;
-  choisir.addEventListener("change", async () => {
-    if (!choisir.files.length) return;
-    try {
-      montrerPetitMessage("La photo arrive…");
-      brouillon.photo = await enregistrerPhoto(choisir.files[0]);
-      afficherFeuilleSouvenir();
-    } catch (e) {
-      montrerPetitMessage("Cette photo n'a pas pu être lue");
-    }
-  });
+  // Deux portes : l'appareil photo (capture) ou la galerie
+  const creerChoixPhoto = (appareil) => {
+    const champ = document.createElement("input");
+    champ.type = "file";
+    champ.accept = "image/*";
+    if (appareil) champ.setAttribute("capture", "environment");
+    champ.hidden = true;
+    champ.addEventListener("change", async () => {
+      if (!champ.files.length) return;
+      try {
+        montrerPetitMessage("La photo arrive…");
+        brouillon.photo = await enregistrerPhoto(champ.files[0]);
+        afficherFeuilleSouvenir();
+      } catch (e) {
+        montrerPetitMessage("Cette photo n'a pas pu être lue");
+      }
+    });
+    return champ;
+  };
+  const appareil = creerChoixPhoto(true);
+  const choisir = creerChoixPhoto(false);
   if (brouillon.photo) {
     blocPhoto.appendChild(creerPolaroid(brouillon));
     const actions = document.createElement("div");
     actions.classList.add("envie-boutons");
     actions.append(
-      creerBoutonEnvie("Changer la photo", () => choisir.click()),
+      creerBoutonEnvie("Reprendre une photo", () => appareil.click()),
+      creerBoutonEnvie("Depuis la galerie", () => choisir.click()),
       creerBoutonEnvie("Retirer la photo", () => {
         brouillon.photo = "";
         afficherFeuilleSouvenir();
@@ -538,14 +546,25 @@ function afficherFeuilleSouvenir() {
     );
     blocPhoto.appendChild(actions);
   } else {
-    const ajouter = document.createElement("button");
-    ajouter.type = "button";
-    ajouter.classList.add("bouton-ajout-photo");
-    ajouter.append(creerIcone("camera"), "Ajouter une photo (facultatif)");
-    ajouter.addEventListener("click", () => choisir.click());
-    blocPhoto.appendChild(ajouter);
+    const deux = document.createElement("div");
+    deux.classList.add("choix-photo");
+    const prendre = document.createElement("button");
+    prendre.type = "button";
+    prendre.classList.add("bouton-ajout-photo");
+    prendre.append(creerIcone("camera"), "Prendre une photo");
+    prendre.addEventListener("click", () => appareil.click());
+    const galerie = document.createElement("button");
+    galerie.type = "button";
+    galerie.classList.add("bouton-ajout-photo");
+    galerie.append(creerIcone("image"), "Depuis la galerie");
+    galerie.addEventListener("click", () => choisir.click());
+    deux.append(prendre, galerie);
+    const facultatif = document.createElement("p");
+    facultatif.classList.add("sous-titre", "petit");
+    facultatif.textContent = "La photo est facultative : quelques mots suffisent aussi.";
+    blocPhoto.append(deux, facultatif);
   }
-  blocPhoto.appendChild(choisir);
+  blocPhoto.append(appareil, choisir);
   zone.appendChild(blocPhoto);
 
   // Quelques mots
@@ -922,10 +941,39 @@ function afficherCarteJournal() {
       contenu = texte;
     }
   }
-  if (contenu) zone.appendChild(contenu);
-  carte.dataset.vide = contenu ? "false" : "true";
+  if (!contenu) {
+    const aujourdhui = aujourdhuiEnTexte();
+    contenu = document.createElement("p");
+    contenu.classList.add("sous-titre");
+    contenu.textContent = journal.entrees.some((e) => e.date === aujourdhui)
+      ? "Un souvenir gardé aujourd'hui 🌸 Un autre ?"
+      : "Un petit moment à garder aujourd'hui ?";
+  }
+  zone.appendChild(contenu);
+  carte.dataset.vide = "false";
   if (typeof placerCartesAccueil === "function") placerCartesAccueil();
 }
+
+// « Prendre une photo » depuis l'accueil : l'appareil photo s'ouvre tout de suite,
+// puis la feuille du souvenir arrive avec la photo déjà posée
+const photoDirecte = document.getElementById("photo-directe");
+document.getElementById("accueil-photo").addEventListener("click", (e) => {
+  e.stopPropagation();
+  photoDirecte.click();
+});
+photoDirecte.addEventListener("change", async () => {
+  if (!photoDirecte.files.length) return;
+  try {
+    montrerPetitMessage("La photo arrive…");
+    const photo = await enregistrerPhoto(photoDirecte.files[0]);
+    const evenement = rappelPhotoDuJour();
+    afficherEcran("journal");
+    ouvrirSouvenir(null, evenement ? { photo, source: "agenda", sourceId: evenement.id, texte: evenement.titre } : { photo });
+  } catch (erreur) {
+    montrerPetitMessage("Cette photo n'a pas pu être lue");
+  }
+  photoDirecte.value = "";
+});
 
 document.getElementById("accueil-souvenir").addEventListener("click", (e) => {
   e.stopPropagation();

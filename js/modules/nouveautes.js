@@ -10,6 +10,13 @@
 
 const NOUVEAUTES = [
   {
+    version: 53,
+    date: "29 novembre 2026",
+    points: [
+      ["camera", "Prendre une photo", "Sur l'accueil, la carte Mon journal ouvre directement l'appareil photo. Dans un souvenir : appareil photo ou galerie, au choix."],
+    ],
+  },
+  {
     version: 52,
     date: "29 novembre 2026",
     points: [
