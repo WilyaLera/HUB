@@ -24,6 +24,8 @@ const TYPES_PIECES = [
   { code: "entree", nom: "Entrée", icone: "door-open", defaut: 0 },
   { code: "buanderie", nom: "Buanderie", icone: "washing-machine", defaut: 0 },
   { code: "exterieur", nom: "Extérieur", icone: "trees", defaut: 0 },
+  { code: "garage", nom: "Garage", icone: "warehouse", defaut: 0 },
+  { code: "voiture", nom: "Voiture", icone: "car", defaut: 0 },
 ];
 
 const FAMILLES_MENAGE = [
@@ -58,6 +60,13 @@ const TACHES_DE_DEPART = {
   entree: [["Sol", "nettoyer", 14, 10], ["Chaussures", "ranger", 7, 5]],
   buanderie: [["Plier et ranger le linge", "ranger", 3, 15], ["Lessive", "entretenir", 3, 10], ["Repassage", "entretenir", 14, 30]],
   exterieur: [["Balayer", "nettoyer", 14, 15], ["Mobilier", "nettoyer", 30, 15], ["Arroser", "entretenir", 3, 10], ["Tondre", "entretenir", 30, 30]],
+  garage: [["Balayer le sol", "nettoyer", 30, 15], ["Ranger les outils", "ranger", 60, 20], ["Trier et désencombrer", "ranger", 180, 60]],
+  // Une voiture = une « pièce » à elle (une par voiture, renommable : « La Clio »…)
+  voiture: [
+    ["Lavage extérieur", "nettoyer", 30, 30], ["Aspirateur intérieur", "nettoyer", 30, 20], ["Vider l'habitacle", "ranger", 14, 5],
+    ["Pression des pneus", "entretenir", 30, 10], ["Niveaux (huile, lave-glace)", "entretenir", 30, 10],
+    ["Vidange et révision", "entretenir", 365, 60], ["Contrôle technique", "entretenir", 730, 60], ["Assurance à renouveler", "entretenir", 365, 15],
+  ],
 };
 
 // Les animaux (de « Ma petite famille ») ont leur coin « Animaux »
@@ -94,7 +103,7 @@ function ajouterTache(pieceId, [titre, famille, frequenceJours, dureeMinutes], e
   // On démarre « frais » : rien n'attend le premier jour, pas de culpabilité.
   // Les tâches de départ sont étalées, pour ne pas toutes revenir le même jour.
   let derniereFois = aujourdhuiEnTexte();
-  if (etaler && frequenceJours > 1) {
+  if (etaler && frequenceJours > 1 && frequenceJours <= 90) {
     derniereFois = ajouterJours(derniereFois, -Math.floor(Math.random() * frequenceJours * 0.8));
   }
   maison.taches.push({ id: idMaison(), pieceId, titre, famille, frequenceJours, dureeMinutes, derniereFois });
@@ -287,6 +296,7 @@ function texteDepuis(tache) {
   const j = joursDepuis(tache);
   if (j === 0) return "fait aujourd'hui";
   if (j === 1) return "fait hier";
+  if (j >= 60) return `il y a ${Math.round(j / 30)} mois`;
   return `il y a ${j} jours`;
 }
 
@@ -295,6 +305,9 @@ function texteRythme(jours) {
   if (jours === 7) return "chaque semaine";
   if (jours === 14) return "toutes les 2 semaines";
   if (jours === 30) return "chaque mois";
+  if (jours === 365) return "chaque année";
+  if (jours === 730) return "tous les 2 ans";
+  if (jours >= 60 && jours % 30 === 0) return `tous les ${jours / 30} mois`;
   return `tous les ${jours} jours`;
 }
 
@@ -401,6 +414,7 @@ function creerLigneTache(tache) {
             { cle: "famille", nom: "Famille", type: "select", valeur: tache.famille, options: FAMILLES_MENAGE.map(([c, n]) => [c, n]) },
             { cle: "frequenceJours", nom: "Rythme (tous les … jours)", type: "number", valeur: tache.frequenceJours },
             { cle: "dureeMinutes", nom: "Durée (minutes)", type: "number", valeur: tache.dureeMinutes },
+            { cle: "derniereFois", nom: "Faite la dernière fois le", type: "date", valeur: tache.derniereFois },
           ],
           enregistrer: (v) => {
             Object.assign(tache, {
@@ -408,6 +422,7 @@ function creerLigneTache(tache) {
               famille: v.famille,
               frequenceJours: Math.max(1, Math.round(v.frequenceJours) || tache.frequenceJours),
               dureeMinutes: Math.max(1, Math.round(v.dureeMinutes) || tache.dureeMinutes),
+              derniereFois: v.derniereFois && v.derniereFois <= aujourdhuiEnTexte() ? v.derniereFois : tache.derniereFois,
             });
             sauvegarderMaison();
             afficherMaison();

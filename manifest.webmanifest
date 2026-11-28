@@ -39,6 +39,58 @@
           "type": "image/png"
         }
       ]
+    },
+    {
+      "name": "Ce soir, on mange quoi ?",
+      "short_name": "Ce soir",
+      "description": "Le repas de ce soir",
+      "url": "./index.html?action=ce-soir",
+      "icons": [
+        {
+          "src": "image/icone-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "J'ai 15 minutes",
+      "short_name": "15 minutes",
+      "description": "Une petite session de ménage",
+      "url": "./index.html?action=menage",
+      "icons": [
+        {
+          "src": "image/icone-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Une note",
+      "short_name": "Note",
+      "description": "Une nouvelle note",
+      "url": "./index.html?action=note",
+      "icons": [
+        {
+          "src": "image/icone-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Un souvenir",
+      "short_name": "Souvenir",
+      "description": "Un petit souvenir dans le journal",
+      "url": "./index.html?action=souvenir",
+      "icons": [
+        {
+          "src": "image/icone-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
     }
   ]
 }

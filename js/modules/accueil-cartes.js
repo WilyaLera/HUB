@@ -10,6 +10,8 @@ const CARTES_ACCUEIL = [
   { code: "demain", nom: "Demain", detail: "L'aperçu du lendemain, le soir à partir de 17 h" },
   { code: "idee", nom: "Une idée du pense-bête", detail: "Une tâche sans date, piochée au hasard" },
   { code: "budget", nom: "Mon mois", detail: "Ce qu'il te reste pour vivre" },
+  { code: "journal", nom: "Mon journal", detail: "Le rappel photo d'une sortie, un souvenir qui remonte" },
+  { code: "jardin", nom: "Ton prochain petit pas", detail: "Un petit pas d'un objectif du jardin" },
   { code: "maison", nom: "La maison", detail: "Les pièces qui attendent, et « J'ai 15 minutes »" },
   { code: "courses", nom: "Courses", detail: "Ce qu'il reste à prendre" },
   { code: "cadeaux", nom: "Cadeaux", detail: "Quand une occasion approche (Noël, anniversaires)" },

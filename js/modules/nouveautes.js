@@ -1,0 +1,122 @@
+// =====================================================
+// « Quoi de neuf » : les nouveautés de la mise à jour
+//   À la première ouverture après une mise à jour, une petite feuille douce
+//   montre ce qui a changé. Une seule fois par version, puis plus jamais.
+//   On les retrouve dans Réglages › Quoi de neuf.
+//   Tiroir « nouveautes » : { vue: 50 } (la dernière version lue)
+//
+//   À CHAQUE MISE À JOUR : ajouter une entrée EN HAUT de NOUVEAUTES (3–4 points max).
+// =====================================================
+
+const NOUVEAUTES = [
+  {
+    version: 52,
+    date: "29 novembre 2026",
+    points: [
+      ["chef-hat", "Batch cooking", "Dans Repas : choisis 2 ou 3 recettes, l'appli te guide (courses, cuisine mélangée dans le bon ordre, frigo et congélateur)."],
+      ["refrigerator", "Déjà prêt", "Les parts d'avance sont proposées en premier quand tu prévois un repas."],
+      ["snowflake", "À sortir la veille", "Un plat du congélateur prévu demain ? L'accueil te le rappelle."],
+      ["wrench", "Réparé", "Le Carnet de recettes s'affiche de nouveau, et la réserve des grosses échéances du Budget aussi."],
+    ],
+  },
+  {
+    version: 51,
+    date: "29 novembre 2026",
+    points: [
+      ["sprout", "Mon jardin d'objectifs", "Chaque objectif est une plante qui grandit avec tes petits pas. Trois au soleil, les autres dans la serre. Dans l'espace Moi."],
+      ["scissors", "Trop gros ?", "Un petit pas qui fait peur se découpe en plus petits."],
+      ["link", "Relié au reste", "Un objectif peut suivre un projet d'épargne, un loisir de l'atelier ou une pièce de la maison."],
+    ],
+  },
+  {
+    version: 50,
+    date: "29 novembre 2026",
+    points: [
+      ["book-heart", "Mon journal", "Un petit carnet de souvenirs : une photo ou une phrase suffit. Dans l'espace Moi."],
+      ["printer", "Imprimer le menu", "Dans Repas › Semaine, en bas : le menu de la semaine pour le frigo."],
+      ["smartphone", "Raccourcis", "Appuie longtemps sur l'icône de l'appli : Ce soir, J'ai 15 minutes, Une note, Un souvenir."],
+      ["sparkles", "Quoi de neuf", "Cette petite fenêtre, pour savoir ce qui change à chaque mise à jour."],
+    ],
+  },
+  {
+    version: 49,
+    date: "27 novembre 2026",
+    points: [
+      ["house", "La maison", "Le ménage pièce par pièce, et « J'ai 15 minutes ». Dans Foyer."],
+      ["car", "Garage et voitures", "Lavage, pneus, vidange, contrôle technique… à ton rythme."],
+    ],
+  },
+];
+
+const VERSION_ACTUELLE = NOUVEAUTES[0].version;
+
+// Une personne déjà installée avant cette fenêtre : on lui montre la V50
+let lectureNouveautes = charger("nouveautes", null);
+if (!lectureNouveautes) {
+  const dejaLa = typeof PREMIERE_VISITE !== "undefined" && !PREMIERE_VISITE;
+  lectureNouveautes = { vue: dejaLa ? 49 : VERSION_ACTUELLE }; // « Quoi de neuf » est arrivé en V50
+  sauvegarder("nouveautes", lectureNouveautes);
+}
+
+const feuilleNouveautes = document.getElementById("feuille-nouveautes");
+
+function remplirNouveautes(zone, versions) {
+  zone.replaceChildren();
+  versions.forEach((v, i) => {
+    if (versions.length > 1 || i > 0) {
+      const titre = document.createElement("p");
+      titre.classList.add("etiquette", "etiquette-espacee");
+      titre.textContent = `Version ${v.version} · ${v.date}`;
+      zone.appendChild(titre);
+    }
+    v.points.forEach(([icone, nom, texte]) => {
+      const ligne = document.createElement("div");
+      ligne.classList.add("ligne-nouveaute");
+      const rond = document.createElement("span");
+      rond.classList.add("carte-lien-icone");
+      rond.appendChild(creerIcone(icone));
+      const contenu = document.createElement("span");
+      const fort = document.createElement("strong");
+      fort.textContent = nom;
+      const detail = document.createElement("span");
+      detail.classList.add("sous-titre", "petit");
+      detail.textContent = texte;
+      contenu.append(fort, detail);
+      ligne.append(rond, contenu);
+      zone.appendChild(ligne);
+    });
+  });
+}
+
+function ouvrirNouveautes(versions) {
+  remplirNouveautes(document.getElementById("nouveautes-contenu"), versions);
+  feuilleNouveautes.hidden = false;
+  voile.hidden = false;
+}
+
+function fermerNouveautes() {
+  feuilleNouveautes.hidden = true;
+  voile.hidden = true;
+  lectureNouveautes.vue = VERSION_ACTUELLE;
+  sauvegarder("nouveautes", lectureNouveautes);
+}
+
+document.getElementById("fermer-nouveautes").addEventListener("click", fermerNouveautes);
+document.getElementById("ok-nouveautes").addEventListener("click", fermerNouveautes);
+voile.addEventListener("click", () => {
+  if (!feuilleNouveautes.hidden) fermerNouveautes();
+});
+
+// Dans les réglages : toutes les nouveautés
+document.getElementById("voir-nouveautes").addEventListener("click", () => ouvrirNouveautes(NOUVEAUTES));
+
+// À l'ouverture : seulement ce qu'on n'a pas encore vu (et jamais pendant la bienvenue)
+window.addEventListener("load", () => {
+  if (lectureNouveautes.vue >= VERSION_ACTUELLE) return;
+  setTimeout(() => {
+    const bienvenueOuverte = document.getElementById("bienvenue") && !document.getElementById("bienvenue").hidden;
+    if (bienvenueOuverte) return;
+    const pasVues = NOUVEAUTES.filter((v) => v.version > lectureNouveautes.vue);
+    if (pasVues.length) ouvrirNouveautes(pasVues.slice(0, 3));
+  }, 600);
+});

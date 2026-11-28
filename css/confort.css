@@ -3060,3 +3060,796 @@ body.en-bienvenue .barre-nav {
 [data-carte="maison"] .bouton-petit {
   margin-top: 8px;
 }
+
+/* ===================== Journal (V50) ===================== */
+.sans-journal [data-module~="journal"] {
+  display: none !important;
+}
+.ecriture-main {
+  font-family: "Kalam", var(--police-texte);
+}
+#barre-journal .bouton {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+#barre-journal .bouton svg {
+  width: 18px;
+  height: 18px;
+}
+.objectif-texte {
+  margin: 0 0 8px;
+  font-weight: 700;
+}
+.fleurs-journal {
+  display: flex;
+  justify-content: space-between;
+  gap: 4px;
+}
+.fleur-journal {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  color: var(--trait);
+}
+.fleur-journal.fleur-ouverte {
+  background: color-mix(in srgb, var(--accent) 14%, var(--carte));
+  color: var(--accent);
+}
+.fleur-journal.fleur-cette-semaine {
+  outline: 1.5px dashed var(--sauge);
+}
+.fleur-journal svg {
+  width: 20px;
+  height: 20px;
+}
+.rappel-photo p {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0 0 10px;
+}
+.rappel-photo svg {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  color: var(--accent);
+}
+.ligne-propose {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 0;
+  border-top: 1px solid var(--trait);
+}
+.souvenir-remonte {
+  display: block;
+  width: 100%;
+  font: inherit;
+  color: var(--texte);
+  text-align: left;
+  cursor: pointer;
+  border: none;
+}
+.souvenir-remonte img {
+  width: 100%;
+  max-height: 220px;
+  object-fit: cover;
+  border-radius: 8px;
+}
+.souvenir-remonte .ecriture-main {
+  margin: 8px 0 0;
+  font-size: 18px;
+}
+
+/* La page du carnet : papier, spirale à gauche */
+.page-carnet {
+  position: relative;
+  min-height: 360px;
+  margin: 12px 0;
+  padding: 18px 18px 18px 40px;
+  border-radius: 6px 14px 14px 6px;
+  background:
+    radial-gradient(circle at 16px 50%, var(--fond) 5px, transparent 6px) 0 0 / 32px 28px repeat-y,
+    repeating-linear-gradient(transparent 0 31px, color-mix(in srgb, var(--trait) 70%, transparent) 31px 32px),
+    #fffdf7;
+  box-shadow: 0 2px 10px rgba(60, 40, 20, 0.08);
+  color: #3a2f28;
+}
+.page-carnet::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 30px;
+  border-left: 1.5px solid color-mix(in srgb, var(--accent) 35%, transparent);
+}
+.page-entete {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+.page-date {
+  margin: 0 0 10px;
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.page-vide {
+  margin-top: 60px;
+  font-size: 20px;
+  text-align: center;
+}
+.sticker-meteo {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.15);
+  transform: rotate(8deg);
+}
+.sticker-meteo svg,
+.bouton-meteo svg {
+  width: 26px;
+  height: 26px;
+}
+.meteo-soleil { color: #d9a13b; }
+.meteo-eclaircie { color: #c9a35a; }
+.meteo-nuage { color: #8d9aa6; }
+.meteo-pluie { color: #6b8fb0; }
+.meteo-orage { color: #7c6e9c; }
+.bloc-souvenir {
+  margin-bottom: 18px;
+}
+.texte-souvenir {
+  margin: 6px 0;
+  font-size: 19px;
+  line-height: 32px;
+  white-space: pre-wrap;
+}
+.pied-souvenir {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.pour-moi {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-right: auto;
+}
+.pour-moi svg {
+  width: 14px;
+  height: 14px;
+}
+
+/* Le polaroïd et son washi tape */
+.polaroid {
+  position: relative;
+  width: min(260px, 85%);
+  margin: 14px auto;
+  padding: 10px 10px 34px;
+  background: #fff;
+  box-shadow: 0 3px 10px rgba(60, 40, 20, 0.18);
+  transform: rotate(-2deg);
+}
+.polaroid img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  background: #eee6da;
+}
+.photo-perdue {
+  visibility: hidden;
+}
+.washi {
+  position: absolute;
+  top: -10px;
+  left: 50%;
+  width: 90px;
+  height: 22px;
+  transform: translateX(-50%) rotate(3deg);
+  background: repeating-linear-gradient(45deg, color-mix(in srgb, var(--accent) 45%, #fff) 0 6px, color-mix(in srgb, var(--accent) 30%, #fff) 6px 12px);
+  opacity: 0.85;
+}
+.polaroid-petit {
+  width: 100%;
+  margin: 8px 0 0;
+  padding: 6px 6px 8px;
+  transform: none;
+}
+.polaroid-petit .washi {
+  width: 50px;
+  height: 14px;
+  top: -7px;
+}
+.polaroid-petit figcaption {
+  margin-top: 4px;
+  overflow: hidden;
+  font-family: "Kalam", var(--police-texte);
+  font-size: 13px;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #3a2f28;
+}
+
+/* Le post-it */
+.postit {
+  margin: 10px 0;
+  padding: 12px 14px;
+  background: #fbefb0;
+  box-shadow: 0 2px 6px rgba(60, 40, 20, 0.12);
+  color: #3a2f28;
+  font-family: "Kalam", var(--police-texte);
+  font-size: 17px;
+  transform: rotate(1deg);
+}
+.postit p {
+  margin: 0;
+  white-space: pre-wrap;
+}
+.postit-question {
+  font-size: 14px;
+  font-weight: 700;
+  opacity: 0.75;
+}
+.postit-feuille {
+  transform: none;
+}
+.postit-feuille textarea {
+  margin-top: 6px;
+  background: rgba(255, 255, 255, 0.55);
+  border-color: transparent;
+}
+.ligne-question {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.ligne-question p {
+  flex: 1;
+}
+.ligne-question .bouton-rond {
+  background: rgba(255, 255, 255, 0.55);
+}
+
+/* Le mur de polaroïds */
+.mur-polaroids {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 14px;
+  margin: 12px 0;
+}
+@media (min-width: 700px) {
+  .mur-polaroids {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+.souvenir-mur {
+  padding: 0;
+  border: none;
+  background: none;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transform: rotate(var(--penche, 0deg));
+}
+.souvenir-mur .postit {
+  min-height: 120px;
+  margin: 8px 0 0;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 6;
+  -webkit-box-orient: vertical;
+}
+.mur-vide {
+  text-align: center;
+  margin: 30px 0;
+}
+.nav-carnet {
+  margin-bottom: 8px;
+}
+
+/* La feuille d'un souvenir */
+.bloc-photo-souvenir .polaroid {
+  width: min(220px, 70%);
+}
+.bouton-ajout-photo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 72px;
+  margin-bottom: 12px;
+  border: 2px dashed var(--trait);
+  border-radius: 14px;
+  background: var(--fond);
+  color: var(--texte);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.bouton-ajout-photo svg {
+  color: var(--accent);
+}
+.choix-meteo {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+.bouton-meteo {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border: 1.5px solid var(--trait);
+  border-radius: 50%;
+  background: var(--carte);
+  cursor: pointer;
+}
+.bouton-meteo.choisie {
+  border-color: currentColor;
+  background: color-mix(in srgb, currentColor 14%, var(--carte));
+  transform: scale(1.08);
+}
+.choix-visibilite {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin: 12px 0;
+}
+.choix-visibilite-bouton {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-height: 60px;
+  padding: 10px;
+  border: 1.5px solid var(--trait);
+  border-radius: 14px;
+  background: var(--carte);
+  color: var(--texte);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.choix-visibilite-bouton.choisie {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 10%, var(--carte));
+}
+.cadenas-journal {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  text-align: center;
+}
+.cadenas-journal > svg {
+  width: 32px;
+  height: 32px;
+  color: var(--accent);
+}
+.champ-code {
+  max-width: 180px;
+  text-align: center;
+  letter-spacing: 6px;
+  font-size: 22px;
+}
+.ligne-question-reglage {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  border-bottom: 1px solid var(--trait);
+}
+.ligne-question-reglage span {
+  flex: 1;
+}
+[data-carte="journal"] .bouton-petit {
+  margin-top: 8px;
+}
+
+/* ===================== Quoi de neuf (V50) ===================== */
+.ligne-nouveaute {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 10px 0;
+}
+.ligne-nouveaute > span:last-child {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+#feuille-nouveautes .bouton-large {
+  margin-top: 12px;
+}
+
+/* ===================== Imprimer le menu (V50) ===================== */
+.lien-imprimer {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  margin: 4px 0 8px;
+}
+.lien-imprimer svg {
+  width: 18px;
+  height: 18px;
+}
+#impression {
+  display: none;
+}
+@media print {
+  @page {
+    size: A4 landscape;
+    margin: 12mm;
+  }
+  body.en-impression {
+    background: #fff !important;
+  }
+  body.en-impression > *:not(#impression) {
+    display: none !important;
+  }
+  body.en-impression #impression {
+    display: block;
+    color: #3a2f28;
+    font-family: var(--police-texte);
+  }
+  #impression h1 {
+    margin: 0 0 6mm;
+    font-family: var(--police-titre);
+    font-size: 22pt;
+  }
+  #impression table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+  }
+  #impression th,
+  #impression td {
+    padding: 3mm;
+    border: 0.4mm solid #d9cbb8;
+    vertical-align: top;
+    font-size: 11pt;
+  }
+  #impression tr:first-child th {
+    background: #f6efe4;
+    font-size: 12pt;
+    text-transform: capitalize;
+  }
+  #impression tr th:first-child {
+    width: 26mm;
+    text-align: left;
+    background: #f6efe4;
+  }
+  #impression td {
+    height: 32mm;
+  }
+  #impression td strong {
+    display: block;
+    font-size: 12pt;
+  }
+  #impression td small {
+    display: block;
+    margin-top: 2mm;
+    color: #7a6a5c;
+  }
+  #impression .impression-vide {
+    background: repeating-linear-gradient(45deg, #fff 0 3mm, #faf6ef 3mm 6mm);
+  }
+  .impression-pied {
+    margin-top: 4mm;
+    text-align: right;
+    color: #7a6a5c;
+  }
+}
+
+/* ===================== Jardin d'objectifs (V51) ===================== */
+.sans-jardin [data-module~="jardin"] {
+  display: none !important;
+}
+.jardin-scene {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin: 14px 0 6px;
+  padding: 18px 10px 0;
+  border-radius: 22px 22px 14px 14px;
+  background:
+    linear-gradient(to bottom, transparent 72%, color-mix(in srgb, #8a6a4a 30%, var(--fond)) 72%),
+    linear-gradient(to bottom, color-mix(in srgb, #bfdbe8 45%, var(--carte)), color-mix(in srgb, var(--sauge) 20%, var(--carte)));
+}
+.place-plante {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 2px;
+  min-height: 170px;
+  padding: 6px 2px 10px;
+  border: none;
+  background: none;
+  color: var(--texte);
+  font: inherit;
+  text-align: center;
+  cursor: pointer;
+}
+.etiquette-plante {
+  display: -webkit-box;
+  overflow: hidden;
+  font-family: "Kalam", var(--police-texte);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.15;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+.place-vide {
+  justify-content: center;
+  gap: 6px;
+  margin-bottom: 30px;
+  min-height: 120px;
+  border: 2px dashed color-mix(in srgb, var(--texte) 25%, transparent);
+  border-radius: 16px;
+  color: color-mix(in srgb, var(--texte) 60%, transparent);
+  font-weight: 700;
+}
+.regle-jardin {
+  margin-bottom: 12px;
+  text-align: center;
+}
+.ligne-serre {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--trait);
+}
+.bouton-texte {
+  border: none;
+  background: none;
+  color: var(--texte);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  min-height: 44px;
+}
+.serre {
+  background: linear-gradient(color-mix(in srgb, #bfdbe8 18%, var(--carte)), var(--carte));
+}
+.fleurs-bouquet {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.fleur-bouquet {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 6px;
+  border: none;
+  background: none;
+  color: var(--texte);
+  font: inherit;
+  font-size: 13px;
+  text-align: center;
+  cursor: pointer;
+}
+.fiche-objectif-haut {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+.fiche-objectif-texte {
+  flex: 1;
+}
+.phrase-stade {
+  margin: 0 0 8px;
+  font-size: 18px;
+  line-height: 1.3;
+}
+.jauge-objectif {
+  height: 12px;
+  border-radius: 999px;
+  background: linear-gradient(to right, var(--couleur) var(--part), var(--trait) var(--part));
+}
+.prochain-pas {
+  border: 2px solid color-mix(in srgb, var(--accent) 35%, transparent);
+}
+.prochain-pas-nom {
+  margin: 2px 0 10px;
+  font-size: 19px;
+  font-weight: 700;
+}
+.ligne-pas {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 52px;
+  border-bottom: 1px solid var(--trait);
+}
+.pas-fait {
+  text-decoration: line-through;
+  opacity: 0.6;
+}
+.lien-objectif {
+  width: 100%;
+  margin-bottom: 8px;
+}
+.actions-objectif {
+  margin-top: 14px;
+}
+.accueil-jardin-ligne {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* ===================== Batch cooking (V52) ===================== */
+.sans-batch .si-batch {
+  display: none !important;
+}
+#mode-batch {
+  position: fixed;
+  inset: 0;
+  z-index: 25;
+  display: flex;
+  flex-direction: column;
+  padding: max(16px, env(safe-area-inset-top)) 20px max(16px, env(safe-area-inset-bottom));
+  background: var(--fond);
+  overflow-y: auto;
+}
+#mode-batch[hidden] {
+  display: none;
+}
+#batch-bas {
+  position: sticky;
+  bottom: 0;
+  padding-bottom: 4px;
+  background: linear-gradient(transparent, var(--fond) 30%);
+}
+.batch-carnet {
+  margin-bottom: 12px;
+}
+.batch-temps {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+}
+.batch-temps svg {
+  width: 16px;
+  height: 16px;
+}
+.ligne-resultat-batch {
+  display: grid;
+  grid-template-columns: 24px 1fr;
+  align-items: center;
+  column-gap: 8px;
+  width: 100%;
+  min-height: 52px;
+  padding: 6px 0;
+  border: none;
+  border-top: 1px solid var(--trait);
+  background: none;
+  color: var(--texte);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.ligne-resultat-batch svg {
+  grid-row: span 2;
+  width: 20px;
+  height: 20px;
+  color: var(--accent);
+}
+.batch-resultats {
+  margin-top: 8px;
+}
+.ligne-ingredient-batch {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  border-bottom: 1px solid var(--trait);
+}
+.ligne-ingredient-batch span:first-of-type {
+  flex: 1;
+}
+.ligne-ingredient-batch svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  color: var(--trait);
+}
+.au-placard-batch {
+  color: #4e7a3c;
+}
+.au-placard-batch svg {
+  color: #4e7a3c;
+}
+.etape-batch {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 8px;
+  padding: 12px;
+  border-left: 5px solid var(--couleur-recette, var(--accent));
+  border-radius: 14px;
+  background: var(--carte);
+}
+.etape-batch p {
+  margin: 2px 0 6px;
+  font-size: 17px;
+  line-height: 1.4;
+}
+.etape-faite {
+  opacity: 0.55;
+}
+.etape-faite p {
+  text-decoration: line-through;
+}
+.recette-batch-0 { --couleur-recette: #C4704F; }
+.recette-batch-1 { --couleur-recette: #7E9C80; }
+.recette-batch-2 { --couleur-recette: #9A86B8; }
+.recette-batch-3 { --couleur-recette: #E0B84F; }
+.etiquette-recette-batch {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--couleur-recette);
+}
+.etape-batch .pastille-temps {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-right: 6px;
+}
+.etape-batch .pastille-temps svg {
+  width: 14px;
+  height: 14px;
+}
+.ranger-batch h3 {
+  margin: 0 0 6px;
+  font-size: 16px;
+}
+.ranger-batch svg {
+  width: 18px;
+  height: 18px;
+  vertical-align: -3px;
+}
+.rappel-sortir {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+  padding: 10px;
+  border-radius: 12px;
+  background: color-mix(in srgb, #6E9CC4 14%, var(--carte));
+}
+.rappel-sortir p {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 1;
+  margin: 0;
+}
+.rappel-sortir svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  color: #6E9CC4;
+}

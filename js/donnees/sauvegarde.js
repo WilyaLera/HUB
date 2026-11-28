@@ -6,7 +6,7 @@
 // =====================================================
 
 // Les tiroirs de l'appli (ajoute ici les futurs modules : "journal", "envies"…)
-const TIROIRS_A_SAUVEGARDER = ["budget", "agenda", "taches", "prenom", "accueil", "apparence", "courses", "envies", "atelier", "soin", "repas", "placard", "modules", "famille", "notes", "bienvenue", "maison"];
+const TIROIRS_A_SAUVEGARDER = ["budget", "agenda", "taches", "prenom", "accueil", "apparence", "courses", "envies", "atelier", "soin", "repas", "placard", "modules", "famille", "notes", "bienvenue", "maison", "journal", "nouveautes", "jardin"];
 
 // Fabrique le contenu de la sauvegarde
 function preparerSauvegarde() {
@@ -25,7 +25,13 @@ function preparerSauvegarde() {
 
 // Télécharge (ou partage, sur téléphone) le fichier de sauvegarde
 async function telechargerSauvegarde() {
-  const contenu = JSON.stringify(preparerSauvegarde(), null, 2);
+  const sauvegarde = preparerSauvegarde();
+  // Les photos du journal voyagent avec (en texte)
+  if (typeof photosPourSauvegarde === "function") {
+    const photos = await photosPourSauvegarde();
+    if (Object.keys(photos).length) sauvegarde.photos = photos;
+  }
+  const contenu = JSON.stringify(sauvegarde);
   const nomFichier = `mon-hub-sauvegarde-${new Date().toISOString().slice(0, 10)}.json`;
   const fichier = new File([contenu], nomFichier, { type: "application/json" });
 
@@ -61,7 +67,7 @@ function noterSauvegardeFaite() {
 function restaurerSauvegarde(fichier) {
   const lecteur = new FileReader();
 
-  lecteur.addEventListener("load", () => {
+  lecteur.addEventListener("load", async () => {
     let sauvegarde;
     try {
       sauvegarde = JSON.parse(lecteur.result);
@@ -88,6 +94,13 @@ function restaurerSauvegarde(fichier) {
       sauvegarder(cle, sauvegarde.donnees[cle]);
     });
     sauvegarder("derniereSauvegarde", Date.now());
+    if (sauvegarde.photos && typeof remettrePhotos === "function") {
+      try {
+        await remettrePhotos(sauvegarde.photos);
+      } catch (e) {
+        alert("Les données sont revenues, mais pas toutes les photos.");
+      }
+    }
     // On recharge la page pour tout redessiner avec les données restaurées
     location.reload();
   });

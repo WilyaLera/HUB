@@ -107,6 +107,7 @@ if (typeof RECETTES_IMPORT !== "undefined") {
 
 // La réserve : des plats mis de côté, à replacer quand on veut (comme « En réserve » dans ton plan)
 if (!repas.reserve) repas.reserve = [];
+if (!repas.prets) repas.prets = []; // les parts du batch cooking gardées au frigo
 // Reprise des anciennes versions : « les repas de chaque jour » + « dimanche midi » deviennent la grille
 if (!repas.reglages.grille) {
   const anciens = repas.reglages.moments || { matin: false, midi: false, soir: true };
@@ -436,6 +437,10 @@ function recalculerArticle(article) {
     ...new Set(
       article.apports.map((x) => {
         const [date, moment] = x.repas.split("|");
+        if (date === "batch") {
+          const recette = recetteDe(moment) || recetteDe(Number(moment));
+          return `Batch · ${recette ? recette.nom.split(/[,(]/)[0].trim() : "cuisine d'avance"}`;
+        }
         const plat = nomDuRepas(repasDu(date, moment)).split(/[,(]/)[0].trim();
         return plat ? `${texteJourCourt(date)} · ${plat}` : texteJourCourt(date);
       }),
@@ -623,10 +628,53 @@ function afficherSemaineRepas() {
   const jours = joursDeLaSemaine(lundiRepas);
   jours.forEach((date) => momentsDu(date).forEach((moment) => zone.appendChild(creerLigneRepas(date, moment))));
   afficherAlertesRepas(jours);
-  afficherReserve();
+  afficherReserveRepas();
 }
 
-function afficherReserve() {
+// Les parts du batch cooking gardées au frigo : visibles, et qu'on peut retirer (mangées autrement, données…)
+function afficherPrets() {
+  const zone = document.getElementById("prets-repas");
+  zone.replaceChildren();
+  zone.hidden = !repas.prets.length;
+  if (zone.hidden) return;
+  const titre = document.createElement("p");
+  titre.classList.add("etiquette");
+  titre.textContent = "Déjà prêt au frigo";
+  const liste = document.createElement("div");
+  liste.classList.add("liste-reserve");
+  repas.prets.forEach((pret) => {
+    const pastille = document.createElement("span");
+    pastille.classList.add("pastille-reserve");
+    const nom = document.createElement("span");
+    nom.textContent = `${pret.nom} · ${pret.portions}`;
+    const retirer = document.createElement("button");
+    retirer.type = "button";
+    retirer.setAttribute("aria-label", `Retirer ${pret.nom}`);
+    retirer.appendChild(creerIcone("x"));
+    retirer.addEventListener("click", () =>
+      agirAvecAnnuler({
+        tiroir: repas,
+        message: "Retiré du frigo",
+        action: () => {
+          repas.prets = repas.prets.filter((x) => x.id !== pret.id);
+        },
+        apres: () => {
+          sauvegarderRepas();
+          afficherSemaineRepas();
+        },
+      }),
+    );
+    pastille.append(nom, retirer);
+    liste.appendChild(pastille);
+  });
+  const aide = document.createElement("p");
+  aide.classList.add("sous-titre", "petit");
+  aide.textContent = "Touche un jour : ces parts sont proposées en premier.";
+  zone.append(titre, liste, aide);
+}
+
+function afficherReserveRepas() {
+  afficherPrets();
   const zone = document.getElementById("reserve-repas");
   zone.replaceChildren();
   repas.reserve = repas.reserve.filter((id) => recetteDe(id));
@@ -1033,29 +1081,46 @@ function afficherFeuilleJourRepas() {
         zone.append(titreReserve, reserve);
       }
     }
-    zone.appendChild(idees);
-    // Un plat prêt du congélateur (placard.js) : on le note, et on sort une portion
-    if (typeof placard !== "undefined" && placard.plats && moduleActif("placard") && placard.plats.length) {
-      const titreCongel = document.createElement("p");
-      titreCongel.classList.add("etiquette");
-      titreCongel.textContent = "Déjà prêt, au congélateur";
-      const congel = document.createElement("div");
-      congel.classList.add("envie-boutons");
+    // Déjà prêt (batch cooking) : proposé avant les idées. Au frigo (repas.prets) et au congélateur (placard.js)
+    const prets = document.createElement("div");
+    prets.classList.add("envie-boutons");
+    (repas.prets || []).forEach((pret) =>
+      prets.appendChild(
+        creerBoutonEnvie(`${pret.nom} · frigo · ${pret.portions}`, () => {
+          changerRepas((leR) => {
+            leR.recetteId = null;
+            leR.texte = `${pret.nom} (déjà prêt)`;
+            leR.type = "cuisine";
+            leR.gamelle = false;
+          });
+          prendreUnePart(pret);
+        }),
+      ),
+    );
+    if (typeof placard !== "undefined" && placard.plats && moduleActif("placard")) {
       placard.plats.forEach((plat) =>
-        congel.appendChild(
-          creerBoutonEnvie(`${plat.nom} · ${plat.portions}`, () => {
+        prets.appendChild(
+          creerBoutonEnvie(`${plat.nom} · congélateur · ${plat.portions}`, () => {
             changerRepas((leR) => {
               leR.recetteId = null;
               leR.texte = `${plat.nom} (congélateur)`;
               leR.type = "cuisine";
               leR.gamelle = false;
+              leR.platPretId = plat.id;
+              leR.sorti = false;
             });
             sortirUnePortion(plat);
           }),
         ),
       );
-      zone.append(titreCongel, congel);
     }
+    if (prets.children.length) {
+      const titrePrets = document.createElement("p");
+      titrePrets.classList.add("etiquette");
+      titrePrets.textContent = "Déjà prêt";
+      zone.append(titrePrets, prets);
+    }
+    zone.appendChild(idees);
   }
 
   // Gamelle et plaisir
@@ -1868,7 +1933,10 @@ function sonner() {
 }
 
 function afficherMinuteurs() {
-  const zone = document.getElementById("cuisine-minuteurs");
+  document.querySelectorAll("#cuisine-minuteurs, #batch-minuteurs").forEach(afficherMinuteursDans);
+}
+
+function afficherMinuteursDans(zone) {
   zone.replaceChildren();
   minuteurs.forEach((m) => {
     const restant = Math.max(0, Math.round((m.fin - Date.now()) / 1000));
@@ -2024,6 +2092,15 @@ document.getElementById("cuisine-precedent").addEventListener("click", () => {
 
 // ---------- 9. La carte « Ce soir » et le résumé du Foyer ----------
 
+// Une part « au frigo » du batch cooking est prise pour un repas
+function prendreUnePart(pret) {
+  const p = (repas.prets || []).find((x) => x.id === pret.id);
+  if (!p) return;
+  p.portions -= 1;
+  if (p.portions <= 0) repas.prets = repas.prets.filter((x) => x.id !== pret.id);
+  sauvegarderRepas();
+}
+
 function afficherCarteRepas() {
   const carte = document.querySelector('[data-carte="repas"]');
   const zone = document.getElementById("accueil-repas");
@@ -2036,7 +2113,26 @@ function afficherCarteRepas() {
     .filter((moment) => !dejaPasses.includes(moment))
     .map((moment) => ({ moment, leRepas: repasDu(aujourdhui, moment) }))
     .filter((x) => !repasVide(x.leRepas) && !x.leRepas.fait);
-  carte.dataset.vide = prevus.length === 0 ? "true" : "false";
+  // Un plat du congélateur prévu demain : on le sort ce soir
+  const demain = ajouterJours(aujourdhui, 1);
+  const aSortir = momentsDu(demain)
+    .map((moment) => repasDu(demain, moment))
+    .filter((r) => r && r.platPretId && !r.sorti);
+  aSortir.forEach((r) => {
+    const rappel = document.createElement("div");
+    rappel.classList.add("rappel-sortir");
+    const texte = document.createElement("p");
+    texte.append(creerIcone("snowflake"), `À sortir du congélateur pour demain : ${r.texte.replace(" (congélateur)", "")}`);
+    const fait = creerBoutonEnvie("C'est sorti", (e) => {
+      e.stopPropagation();
+      r.sorti = true;
+      sauvegarderRepas();
+      afficherCarteRepas();
+    });
+    rappel.append(texte, fait);
+    zone.appendChild(rappel);
+  });
+  carte.dataset.vide = prevus.length === 0 && aSortir.length === 0 ? "true" : "false";
   const titres = { matin: "Ce matin", midi: "Ce midi", soir: "Ce soir" };
   document.getElementById("titre-carte-repas").textContent = prevus.length ? titres[prevus[0].moment] : "Ce soir";
   prevus.slice(0, 1).forEach(({ moment, leRepas }) => {
@@ -2139,6 +2235,7 @@ function afficherReglagesRepas() {
   document.getElementById("repas-riz-max").value = r.rizMax;
   document.getElementById("repas-poisson").value = r.poissonParMois;
   document.getElementById("repas-planning").checked = r.planning;
+  document.getElementById("repas-batch").checked = r.batch !== false;
   document.getElementById("reglages-planning").hidden = !r.planning;
   afficherGrilleRepas();
   ["gamelle", "plaisir"].forEach((sorte) => {
@@ -2172,6 +2269,13 @@ function afficherReglagesRepas() {
     afficherRepas();
   });
 });
+document.getElementById("repas-batch").addEventListener("change", (e) => {
+  repas.reglages.batch = e.target.checked;
+  sauvegarderRepas();
+  document.body.classList.toggle("sans-batch", !e.target.checked);
+});
+document.body.classList.toggle("sans-batch", repas.reglages.batch === false);
+
 document.getElementById("repas-planning").addEventListener("change", (e) => {
   repas.reglages.planning = e.target.checked;
   sauvegarderRepas();

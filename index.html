@@ -20,12 +20,12 @@
       href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,100..900;1,9..144,100..900&family=Nunito+Sans:ital,opsz,wght@0,6..12,200..1000;1,6..12,200..1000&family=Kalam:wght@400;700&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="css/base.css?v=48" />
-    <link rel="stylesheet" href="css/navigation.css?v=48" />
-    <link rel="stylesheet" href="css/budget.css?v=48" />
-    <link rel="stylesheet" href="css/agenda.css?v=48" />
-    <link rel="stylesheet" href="css/confort.css?v=48" />
-    <link rel="stylesheet" href="css/ordinateur.css?v=48" />
+    <link rel="stylesheet" href="css/base.css?v=52" />
+    <link rel="stylesheet" href="css/navigation.css?v=52" />
+    <link rel="stylesheet" href="css/budget.css?v=52" />
+    <link rel="stylesheet" href="css/agenda.css?v=52" />
+    <link rel="stylesheet" href="css/confort.css?v=52" />
+    <link rel="stylesheet" href="css/ordinateur.css?v=52" />
   </head>
 
   <body>
@@ -120,6 +120,17 @@
         <article class="carte carte-accueil carte-touchable" data-carte="repas" data-module="repas" data-ecran="repas">
           <h2 id="titre-carte-repas">Ce soir</h2>
           <div id="accueil-repas"></div>
+        </article>
+
+        <article class="carte carte-accueil carte-touchable" data-carte="journal" data-module="journal" data-ecran="journal">
+          <h2>Mon journal</h2>
+          <div id="accueil-journal"></div>
+          <button type="button" id="accueil-souvenir" class="bouton bouton-petit">Un petit souvenir</button>
+        </article>
+
+        <article class="carte carte-accueil carte-touchable" data-carte="jardin" data-module="jardin" data-ecran="jardin">
+          <h2>Ton prochain petit pas</h2>
+          <div id="accueil-jardin"></div>
         </article>
 
         <article class="carte carte-accueil carte-touchable" data-carte="maison" data-module="maison" data-ecran="maison">
@@ -327,13 +338,33 @@
           </button>
           <div id="liste-semaine-repas" class="carte"></div>
           <div id="alertes-repas"></div>
+          <div id="prets-repas" class="carte" hidden></div>
           <div id="reserve-repas" class="carte" hidden></div>
+          <button type="button" id="imprimer-repas" class="lien lien-imprimer">
+            <i data-lucide="printer"></i> Imprimer le menu pour le frigo
+          </button>
           <button type="button" id="repas-vers-courses" class="bouton bouton-large" data-module="courses">
             <i data-lucide="shopping-basket"></i> Ajouter des jours aux courses
+          </button>
+          <button type="button" class="carte carte-lien si-batch" data-ouvrir-batch>
+            <span class="carte-lien-icone"><i data-lucide="chef-hat"></i></span>
+            <span class="carte-lien-texte">
+              <strong>Batch cooking</strong>
+              <span class="sous-titre batch-detail">Cuisiner d'avance 2 ou 3 plats, pas à pas</span>
+            </span>
+            <i data-lucide="chevron-right"></i>
           </button>
         </div>
 
         <div id="panneau-carnet-repas" class="panneau-repas">
+          <button type="button" class="carte carte-lien si-batch batch-carnet" data-ouvrir-batch>
+            <span class="carte-lien-icone"><i data-lucide="chef-hat"></i></span>
+            <span class="carte-lien-texte">
+              <strong>Batch cooking</strong>
+              <span class="sous-titre batch-detail">Cuisiner d'avance 2 ou 3 plats, pas à pas</span>
+            </span>
+            <i data-lucide="chevron-right"></i>
+          </button>
           <div class="barre-carnet">
             <input id="recherche-recettes" class="champ-note" type="search" placeholder="Chercher un plat, un ingrédient" />
             <button type="button" id="filtrer-recettes" class="bouton-rond" aria-label="Filtrer"><i data-lucide="sliders-horizontal"></i></button>
@@ -1423,11 +1454,29 @@
         </div>
 
         <!-- Mes espaces (les modules « à moi ») -->
+        <button class="carte carte-lien" data-ecran="journal" data-module="journal">
+          <span class="carte-lien-icone"><i data-lucide="book-heart"></i></span>
+          <span class="carte-lien-texte">
+            <strong>Mon journal</strong>
+            <span id="moi-journal-resume" class="sous-titre">Une photo ou une phrase suffit</span>
+          </span>
+          <i data-lucide="chevron-right"></i>
+        </button>
+
         <button class="carte carte-lien" data-ecran="soin" data-module="soin">
           <span class="carte-lien-icone"><i data-lucide="flower-2"></i></span>
           <span class="carte-lien-texte">
             <strong>Mon coin douceur</strong>
             <span id="moi-soin-resume" class="sous-titre">Un petit menu de douceurs</span>
+          </span>
+          <i data-lucide="chevron-right"></i>
+        </button>
+
+        <button class="carte carte-lien" data-ecran="jardin" data-module="jardin">
+          <span class="carte-lien-icone"><i data-lucide="sprout"></i></span>
+          <span class="carte-lien-texte">
+            <strong>Mon jardin d'objectifs</strong>
+            <span id="moi-jardin-resume" class="sous-titre">Des objectifs qui grandissent pas à pas</span>
           </span>
           <i data-lucide="chevron-right"></i>
         </button>
@@ -1442,6 +1491,42 @@
         </button>
 
               <div id="decouvrir-moi" class="decouvrir" hidden></div>
+      </section>
+
+      <!-- ===================== Journal ===================== -->
+      <section id="journal" class="ecran" data-parent="moi">
+        <button class="retour" data-ecran="moi">
+          <i data-lucide="chevron-left"></i> Moi
+        </button>
+        <h1>Mon journal</h1>
+        <p id="journal-resume" class="sous-titre"></p>
+        <div id="barre-journal" class="carnet-entete">
+          <button type="button" id="nouveau-souvenir" class="bouton"><i data-lucide="plus"></i> Un petit souvenir</button>
+          <div class="vue-carnet">
+            <button type="button" class="bouton-rond" data-vue-journal="carnet" aria-label="Voir le carnet"><i data-lucide="book-open"></i></button>
+            <button type="button" class="bouton-rond" data-vue-journal="mur" aria-label="Voir le mur de polaroïds"><i data-lucide="layout-grid"></i></button>
+          </div>
+        </div>
+        <div id="contenu-journal"></div>
+        <button type="button" class="lien-reglages" data-reglages="carte-reglages-journal">
+          <i data-lucide="settings-2"></i> Objectif, rappels photo, questions et code : dans les réglages, rubrique Mon journal
+        </button>
+      </section>
+
+      <!-- ===================== Jardin d'objectifs ===================== -->
+      <section id="jardin" class="ecran" data-parent="moi">
+        <button class="retour" data-ecran="moi">
+          <i data-lucide="chevron-left"></i> Moi
+        </button>
+        <div class="accueil-entete">
+          <h1>Mon jardin</h1>
+          <button type="button" id="planter-objectif" class="bouton-rond bouton-rond-plein" aria-label="Planter un objectif"><i data-lucide="plus"></i></button>
+        </div>
+        <p id="jardin-resume" class="sous-titre"></p>
+        <div id="contenu-jardin"></div>
+        <button type="button" class="lien-reglages" data-reglages="carte-modules">
+          <i data-lucide="settings-2"></i> Le jardin peut être rangé (désactivé) dans les réglages, rubrique Mes modules
+        </button>
       </section>
 
       <!-- ===================== Réglages ===================== -->
@@ -1459,6 +1544,16 @@
             <input id="champ-prenom" class="champ-note" type="text" maxlength="30" placeholder="Ton prénom" />
           </label>
         </article>
+
+        <!-- Quoi de neuf (nouveautes.js) -->
+        <button type="button" id="voir-nouveautes" class="carte carte-lien">
+          <span class="carte-lien-icone"><i data-lucide="sparkles"></i></span>
+          <span class="carte-lien-texte">
+            <strong>Quoi de neuf ?</strong>
+            <span class="sous-titre">Ce qui a changé dans les dernières mises à jour</span>
+          </span>
+          <i data-lucide="chevron-right"></i>
+        </button>
 
         <!-- Ma petite famille : les animaux (famille.js) -->
         <details id="carte-famille" class="carte carte-repliable">
@@ -1696,6 +1791,38 @@
         </details>
 
         <!-- Les réglages des repas (repas.js) -->
+        <details id="carte-reglages-journal" class="carte carte-repliable" data-module="journal">
+          <summary><h2>Mon journal</h2></summary>
+          <label class="ligne-reglage">
+            <span>Objectif doux</span>
+            <select id="journal-objectif" class="champ-note">
+              <option value="0">Pas d'objectif</option>
+              <option value="1">1 souvenir par semaine</option>
+              <option value="2">2 souvenirs par semaine</option>
+              <option value="3">3 souvenirs par semaine</option>
+            </select>
+          </label>
+          <p class="sous-titre petit">Une fleur par semaine réussie. Une semaine sans souvenir ne casse rien.</p>
+          <label class="ligne-interrupteur">
+            <span class="ligne-module-texte"><strong>Rappel photo</strong><span class="sous-titre petit">Quand l'agenda a une sortie aujourd'hui</span></span>
+            <input id="journal-rappels" type="checkbox" class="interrupteur" />
+          </label>
+          <p class="etiquette etiquette-espacee">Les petites questions</p>
+          <div id="journal-questions"></div>
+          <form id="form-journal-question" class="form-article-ligne">
+            <input id="journal-nouvelle-question" class="champ-note" type="text" maxlength="90" placeholder="Ajouter ta question" />
+            <button type="submit" class="bouton-rond bouton-rond-plein" aria-label="Ajouter la question"><i data-lucide="plus"></i></button>
+          </form>
+          <p class="etiquette etiquette-espacee">Un petit code</p>
+          <p id="journal-code-etat" class="sous-titre petit"></p>
+          <form id="form-journal-code" class="form-article-ligne">
+            <input id="journal-code" class="champ-note" type="password" inputmode="numeric" maxlength="8" autocomplete="off" placeholder="4 chiffres ou plus" />
+            <button type="submit" class="bouton bouton-petit">Mettre ce code</button>
+          </form>
+          <button type="button" id="journal-retirer-code" class="lien lien-vider-repas" hidden>Retirer le code</button>
+          <p class="sous-titre petit">Le code évite qu'on tombe sur ton journal en passant. Si tu l'oublies, une sauvegarde restaurée le garde aussi.</p>
+        </details>
+
         <details id="carte-reglages-repas" class="carte carte-repliable" data-module="repas">
           <summary><h2>Réglages des repas</h2></summary>
           <label class="ligne-interrupteur">
@@ -1704,6 +1831,13 @@
               <span class="sous-titre petit">Le menu de la semaine. Décoché : tu gardes seulement le carnet de recettes.</span>
             </span>
             <input id="repas-planning" type="checkbox" class="interrupteur" />
+          </label>
+          <label class="ligne-interrupteur">
+            <span class="ligne-module-texte">
+              <strong>Batch cooking</strong>
+              <span class="sous-titre petit">Cuisiner d'avance plusieurs plats. Décoché : le bouton disparaît de Repas.</span>
+            </span>
+            <input id="repas-batch" type="checkbox" class="interrupteur" />
           </label>
           <div id="reglages-planning">
             <p class="etiquette etiquette-espacee">Quels repas, quel jour ?</p>
@@ -1929,6 +2063,9 @@
         </button>
         <button type="button" id="plus-note" class="menu-plus-choix" data-module="notes">
           <span class="menu-plus-icone"><i data-lucide="sticky-note"></i></span> Une note
+        </button>
+        <button type="button" id="plus-souvenir" class="menu-plus-choix" data-module="journal">
+          <span class="menu-plus-icone"><i data-lucide="camera"></i></span> Un souvenir
         </button>
         <button type="button" id="plus-courses" class="menu-plus-choix" data-module="courses">
           <span class="menu-plus-icone"><i data-lucide="shopping-basket"></i></span> Un article de courses
@@ -2171,6 +2308,49 @@
         <button type="button" id="cuisine-precedent" class="bouton-demain">Retour</button>
         <button type="button" id="cuisine-suivant" class="bouton">C'est parti</button>
       </div>
+    </section>
+
+    <!-- Un souvenir (journal.js) -->
+    <div id="feuille-souvenir" class="feuille feuille-haute" hidden>
+      <div class="feuille-haut">
+        <h2 id="titre-souvenir">Un petit souvenir</h2>
+        <button type="button" id="fermer-souvenir" class="bouton-supprimer" aria-label="Fermer"><i data-lucide="x"></i></button>
+      </div>
+      <div id="souvenir-contenu"></div>
+    </div>
+
+    <!-- Un objectif du jardin (jardin.js) -->
+    <div id="feuille-objectif" class="feuille feuille-haute" hidden>
+      <div class="feuille-haut">
+        <h2 id="titre-objectif"></h2>
+        <button type="button" id="fermer-objectif" class="bouton-supprimer" aria-label="Fermer"><i data-lucide="x"></i></button>
+      </div>
+      <div id="objectif-contenu"></div>
+    </div>
+
+    <!-- Quoi de neuf (nouveautes.js) -->
+    <div id="feuille-nouveautes" class="feuille" hidden>
+      <div class="feuille-haut">
+        <h2>Quoi de neuf ? 🌱</h2>
+        <button type="button" id="fermer-nouveautes" class="bouton-supprimer" aria-label="Fermer"><i data-lucide="x"></i></button>
+      </div>
+      <div id="nouveautes-contenu"></div>
+      <button type="button" id="ok-nouveautes" class="bouton bouton-large">C'est noté</button>
+    </div>
+
+    <!-- Le menu imprimé (impression.js) : invisible à l'écran -->
+    <div id="impression" aria-hidden="true"></div>
+
+    <!-- Le batch cooking (batch.js) -->
+    <section id="mode-batch" hidden>
+      <div class="cuisine-haut">
+        <button type="button" id="fermer-batch" class="bouton-rond" aria-label="Fermer (la session est gardée)"><i data-lucide="x"></i></button>
+        <p>Batch cooking</p>
+      </div>
+      <div id="batch-fil" class="cuisine-fil"></div>
+      <div id="batch-minuteurs" class="cuisine-minuteurs" hidden></div>
+      <div id="batch-contenu" class="cuisine-contenu"></div>
+      <div id="batch-bas" class="cuisine-bas"></div>
     </section>
 
     <!-- La petite session de ménage (maison.js) -->
@@ -2469,40 +2649,47 @@
     </nav>
 
     <script src="https://unpkg.com/lucide@latest"></script>
-    <script src="js/donnees/stockage.js?v=48"></script>
-    <script src="js/outils/dates.js?v=48"></script>
-    <script src="js/outils/annuler.js?v=48"></script>
-    <script src="js/outils/icones.js?v=48"></script>
-    <script src="js/modules/modules.js?v=48"></script>
-    <script src="js/modules/navigation.js?v=48"></script>
-    <script src="js/outils/modifier.js?v=48"></script>
-    <script src="js/modules/infos.js?v=48"></script>
-    <script src="js/modules/accueil.js?v=48"></script>
-    <script src="js/modules/budget.js?v=48"></script>
-    <script src="js/modules/budget-repartition.js?v=48"></script>
-    <script src="js/modules/budget-mois.js?v=48"></script>
-    <script src="js/modules/budget-raccourcis.js?v=48"></script>
-    <script src="js/modules/budget-epargne.js?v=48"></script>
-    <script src="js/modules/budget-point.js?v=48"></script>
-    <script src="js/donnees/sauvegarde.js?v=48"></script>
-    <script src="js/modules/agenda.js?v=48"></script>
-    <script src="js/modules/agenda-vues.js?v=48"></script>
-    <script src="js/modules/agenda-feuille.js?v=48"></script>
-    <script src="js/modules/agenda-reglages.js?v=48"></script>
-    <script src="js/modules/agenda-notifs.js?v=48"></script>
-    <script src="js/modules/accueil-cartes.js?v=48"></script>
-    <script src="js/modules/courses.js?v=48"></script>
-    <script src="js/modules/envies.js?v=48"></script>
-    <script src="js/modules/atelier.js?v=48"></script>
-    <script src="js/modules/soin.js?v=48"></script>
-    <script src="js/donnees/recettes-import.js?v=48"></script>
-    <script src="js/modules/repas.js?v=48"></script>
-    <script src="js/modules/famille.js?v=48"></script>
-    <script src="js/modules/placard.js?v=48"></script>
-    <script src="js/modules/notes.js?v=48"></script>
-    <script src="js/modules/maison.js?v=48"></script>
-    <script src="js/modules/bienvenue.js?v=48"></script>
-    <script src="js/modules/moi.js?v=48"></script>
-    <script src="js/app.js?v=48"></script>
+    <script src="js/donnees/stockage.js?v=52"></script>
+    <script src="js/outils/dates.js?v=52"></script>
+    <script src="js/outils/annuler.js?v=52"></script>
+    <script src="js/outils/icones.js?v=52"></script>
+    <script src="js/modules/modules.js?v=52"></script>
+    <script src="js/modules/navigation.js?v=52"></script>
+    <script src="js/outils/modifier.js?v=52"></script>
+    <script src="js/modules/infos.js?v=52"></script>
+    <script src="js/modules/accueil.js?v=52"></script>
+    <script src="js/modules/budget.js?v=52"></script>
+    <script src="js/modules/budget-repartition.js?v=52"></script>
+    <script src="js/modules/budget-mois.js?v=52"></script>
+    <script src="js/modules/budget-raccourcis.js?v=52"></script>
+    <script src="js/modules/budget-epargne.js?v=52"></script>
+    <script src="js/modules/budget-point.js?v=52"></script>
+    <script src="js/donnees/sauvegarde.js?v=52"></script>
+    <script src="js/modules/agenda.js?v=52"></script>
+    <script src="js/modules/agenda-vues.js?v=52"></script>
+    <script src="js/modules/agenda-feuille.js?v=52"></script>
+    <script src="js/modules/agenda-reglages.js?v=52"></script>
+    <script src="js/modules/agenda-notifs.js?v=52"></script>
+    <script src="js/modules/accueil-cartes.js?v=52"></script>
+    <script src="js/modules/courses.js?v=52"></script>
+    <script src="js/modules/envies.js?v=52"></script>
+    <script src="js/modules/atelier.js?v=52"></script>
+    <script src="js/modules/soin.js?v=52"></script>
+    <script src="js/donnees/recettes-import.js?v=52"></script>
+    <script src="js/modules/repas.js?v=52"></script>
+    <script src="js/modules/batch.js?v=52"></script>
+    <script src="js/modules/famille.js?v=52"></script>
+    <script src="js/modules/placard.js?v=52"></script>
+    <script src="js/modules/notes.js?v=52"></script>
+    <script src="js/modules/maison.js?v=52"></script>
+    <script src="js/outils/photos.js?v=52"></script>
+    <script src="js/modules/journal.js?v=52"></script>
+    <script src="js/modules/impression.js?v=52"></script>
+    <script src="js/modules/jardin.js?v=52"></script>
+    <script src="js/modules/bienvenue.js?v=52"></script>
+    <script src="js/modules/nouveautes.js?v=52"></script>
+    <script src="js/modules/raccourcis.js?v=52"></script>
+    <script src="js/modules/moi.js?v=52"></script>
+    <script src="js/app.js?v=52"></script>
   </body>
 </html>
