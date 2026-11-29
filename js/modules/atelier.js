@@ -77,10 +77,10 @@ function loisirDe(id) {
 // ---------- 2. Les étapes et les types ----------
 
 const ETAPES_LOISIR = {
-  envie: { nom: "Envie d'essayer", icone: "lightbulb", couleur: "#E8C66A" },
-  test: { nom: "En test", icone: "flask-conical", couleur: "#E39A80" },
-  adopte: { nom: "Adopté", icone: "sprout", couleur: "#9DBB9F" },
-  range: { nom: "Pas pour moi", icone: "leaf", couleur: "#BCB0D6" },
+  envie: { nom: "Envie d'essayer", icone: "lightbulb", couleur: "#F7D98A" },
+  test: { nom: "En test", icone: "flask-conical", couleur: "#F6B69A" },
+  adopte: { nom: "Adopté", icone: "sprout", couleur: "#8FC5A6" },
+  range: { nom: "Pas pour moi", icone: "leaf", couleur: "#CDBDF5" },
 };
 
 function typeDe(code) {

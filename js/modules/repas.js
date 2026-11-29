@@ -1341,20 +1341,20 @@ function recetteVisible(r) {
 
 // La famille d'une protéine : une couleur et une icône pour s'y retrouver d'un coup d'œil
 const FAMILLES_PROTEINE = [
-  { code: "poulet", motif: /poulet|volaille|dinde/i, icone: "drumstick", couleur: "#E8C66A" },
-  { code: "boeuf", motif: /b(œ|oe)uf|steak|veau/i, icone: "beef", couleur: "#D98B6A" },
-  { code: "porc", motif: /porc|lardon|bacon|jambon|chorizo|saucisse/i, icone: "ham", couleur: "#E6A9A0" },
-  { code: "poisson", motif: /poisson|saumon|thon|crevette|moule/i, icone: "fish", couleur: "#9CC0C4" },
-  { code: "oeuf", motif: /(œ|oe)uf/i, icone: "egg", couleur: "#F0D58C" },
-  { code: "vege", motif: /végé|vege/i, icone: "leaf", couleur: "#9DBB9F" },
+  { code: "poulet", motif: /poulet|volaille|dinde/i, icone: "drumstick", couleur: "#F7D98A" },
+  { code: "boeuf", motif: /b(œ|oe)uf|steak|veau/i, icone: "beef", couleur: "#F6B69A" },
+  { code: "porc", motif: /porc|lardon|bacon|jambon|chorizo|saucisse/i, icone: "ham", couleur: "#F4A7C2" },
+  { code: "poisson", motif: /poisson|saumon|thon|crevette|moule/i, icone: "fish", couleur: "#9FB4EE" },
+  { code: "oeuf", motif: /(œ|oe)uf/i, icone: "egg", couleur: "#FBE3A6" },
+  { code: "vege", motif: /végé|vege/i, icone: "leaf", couleur: "#8FC5A6" },
 ];
 
 function familleDe(recette) {
   return (
     FAMILLES_PROTEINE.find((f) => f.motif.test(recette.proteine || "")) ||
-    (recette.categorie === "Dessert" ? { code: "dessert", icone: "cake-slice", couleur: "#D7B8D6" } : null) ||
-    (recette.categorie === "Petit-déjeuner" ? { code: "matin", icone: "croissant", couleur: "#EBC9A0" } : null) ||
-    { code: "autre", icone: "utensils", couleur: "#D9CBB6" }
+    (recette.categorie === "Dessert" ? { code: "dessert", icone: "cake-slice", couleur: "#CDBDF5" } : null) ||
+    (recette.categorie === "Petit-déjeuner" ? { code: "matin", icone: "croissant", couleur: "#F9CDB0" } : null) ||
+    { code: "autre", icone: "utensils", couleur: "#D9D3F0" }
   );
 }
 
@@ -1450,16 +1450,14 @@ function chapitreDe(r) {
   return { poulet: "Volaille", boeuf: "Bœuf", porc: "Porc & saucisses", poisson: "Poisson & mer" }[code] || "Œufs & végétarien";
 }
 
-// Le petit brin de feuilles sauge, comme dans le carnet
+// Le petit séparateur étoilé (au lieu du brin de feuilles du carnet)
 function creerBrin() {
   const brin = document.createElementNS("http://www.w3.org/2000/svg", "svg");
   brin.setAttribute("viewBox", "0 0 80 20");
   brin.setAttribute("aria-hidden", "true");
   brin.classList.add("brin");
-  brin.innerHTML =
-    '<path d="M4 14 H76" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round"/>' +
-    [14, 28, 42, 56].map((x) => `<ellipse cx="${x}" cy="8" rx="4" ry="7" transform="rotate(25 ${x} 8)" fill="currentColor"/>`).join("") +
-    '<ellipse cx="70" cy="12" rx="6" ry="3" fill="currentColor"/>';
+  const etoile = (x, t) => `<path transform="translate(${x - t / 2} ${10 - t / 2}) scale(${t / 24})" d="M12 0C13 8 16 11 24 12C16 13 13 16 12 24C11 16 8 13 0 12C8 11 11 8 12 0Z" fill="currentColor"/>`;
+  brin.innerHTML = etoile(22, 9) + etoile(40, 16) + etoile(58, 9);
   return brin;
 }
 

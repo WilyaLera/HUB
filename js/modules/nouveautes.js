@@ -10,6 +10,14 @@
 
 const NOUVEAUTES = [
   {
+    version: 59,
+    date: "29 novembre 2026",
+    points: [
+      ["chef-hat", "Les recettes sous ton ciel", "La fiche recette et le carnet passent aux couleurs d'Astarée, avec un petit séparateur étoilé."],
+      ["palette", "L'atelier découverte", "Le meuble à tiroirs devient lavande et pervenche, avec des poignées dorées."],
+    ],
+  },
+  {
     version: 58,
     date: "29 novembre 2026",
     points: [

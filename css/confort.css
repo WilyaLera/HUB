@@ -881,9 +881,10 @@ button.envie-achat-haut {
   gap: 10px;
   padding: 10px;
   margin-bottom: 16px;
-  border-radius: 18px;
-  background: #d9c3a5;
-  box-shadow: inset 0 0 0 4px #c8ad8a;
+  border-radius: 22px;
+  /* Un petit meuble céleste : lavande et pervenche, liseré crème */
+  background: linear-gradient(160deg, #b9a6ee, #9fb4ee);
+  box-shadow: inset 0 0 0 4px rgba(255, 251, 242, 0.55), 0 6px 18px rgba(46, 42, 92, 0.12);
 }
 
 .tiroir {
@@ -894,7 +895,7 @@ button.envie-achat-haut {
   min-height: 104px;
   padding: 12px 12px 10px;
   border: none;
-  border-radius: 10px;
+  border-radius: 14px;
   background: var(--couleur-tiroir, var(--carte));
   box-shadow: inset 0 -4px 0 rgba(46, 42, 92, 0.12), 0 2px 4px rgba(46, 42, 92, 0.12);
   color: #2e2a5c; /* fond pastel : encre fixe, même la nuit */
@@ -925,7 +926,8 @@ button.envie-achat-haut {
   height: 8px;
   margin: 8px 0;
   border-radius: 999px;
-  background: rgba(46, 42, 92, 0.35);
+  background: var(--or);
+  box-shadow: 0 1px 0 rgba(46, 42, 92, 0.25);
 }
 
 .tiroir-bas {
@@ -942,8 +944,8 @@ button.envie-achat-haut {
 .tiroir-vide {
   align-items: center;
   justify-content: center;
-  background: rgba(255, 252, 247, 0.4);
-  border: 2px dashed rgba(46, 42, 92, 0.3);
+  background: rgba(255, 251, 242, 0.35);
+  border: 2px dashed rgba(255, 251, 242, 0.85);
   box-shadow: none;
 }
 
@@ -1033,8 +1035,8 @@ button.envie-achat-haut {
 }
 
 .carte-douceur {
-  background: #f3e6dc;
-  border: 1.5px solid #e8cbb8;
+  background: color-mix(in srgb, var(--lavande) 22%, var(--carte));
+  border: 1.5px solid color-mix(in srgb, var(--lavande) 50%, var(--carte));
 }
 
 .choix-besoins {
@@ -1161,12 +1163,12 @@ button.envie-achat-haut {
   color: #3b4d2a;
 }
 .pastille-repas-test {
-  background: #f4dccb;
-  color: #7a3a18;
+  background: #fde0d2;
+  color: #a4472a;
 }
 .pastille-repas-plaisir {
-  background: #f1e1b8;
-  color: #6b4a0a;
+  background: #fbeec4;
+  color: #7d5a0c;
 }
 .pastille-repas-note {
   background: none;
@@ -1180,7 +1182,7 @@ button.envie-achat-haut {
   margin: 8px 0;
   padding: 10px 14px;
   border-radius: 14px;
-  background: #f3e6dc;
+  background: color-mix(in srgb, var(--peche) 22%, var(--carte));
   font-size: 14px;
 }
 .alerte-repas svg,
@@ -1681,12 +1683,12 @@ body.en-cuisine .barre-nav {
   font-weight: 700;
 }
 .fiche-notes {
-  background: #fbf3dc;
+  background: color-mix(in srgb, var(--or) 14%, var(--carte));
 }
 
 /* ---------- La fiche recette, comme une page de ton carnet PDF ---------- */
 #feuille-recette {
-  background: #faf1e3;
+  background: var(--fond);
 }
 #feuille-recette .feuille-haut {
   min-height: 0;
@@ -1694,9 +1696,9 @@ body.en-cuisine .barre-nav {
 }
 #recette-contenu {
   padding: 14px 14px 16px;
-  border: 1.5px solid #e8d5b5;
+  border: 1.5px solid var(--trait);
   border-radius: 18px;
-  box-shadow: inset 0 0 0 4px #faf1e3, inset 0 0 0 5px #efe0c6;
+  box-shadow: inset 0 0 0 4px var(--fond), inset 0 0 0 5px var(--trait);
 }
 .fiche-etiquettes {
   display: flex;
@@ -1705,9 +1707,9 @@ body.en-cuisine .barre-nav {
 }
 .fiche-etiquette {
   padding: 3px 10px;
-  border: 1.5px solid #8fa37a;
+  border: 1.5px solid var(--lavande);
   border-radius: 999px;
-  color: #5d7148;
+  color: var(--texte-doux);
   font-size: 11px;
   font-weight: 800;
   letter-spacing: 0.06em;
@@ -1719,28 +1721,28 @@ body.en-cuisine .barre-nav {
   color: var(--sur-accent);
 }
 .fiche-etiquette-test {
-  border-color: #e3a07e;
-  color: #9a4a22;
+  border-color: var(--peche);
+  color: #b2553a;
 }
 .fiche-titre {
   margin: 10px 0 2px;
   font-family: var(--police-titre);
   font-size: 26px;
   line-height: 1.15;
-  color: #4a3326;
+  color: var(--texte);
 }
 .fiche-separateur {
   display: flex;
   align-items: center;
   gap: 8px;
-  color: #8fa37a;
+  color: var(--or);
 }
 .fiche-separateur::before,
 .fiche-separateur::after {
   content: "";
   flex: 1;
   height: 1px;
-  background: #e8d5b5;
+  background: var(--trait);
 }
 .brin {
   width: 64px;
@@ -1751,9 +1753,9 @@ body.en-cuisine .barre-nav {
 }
 #feuille-recette .fiche-info {
   min-height: 36px;
-  border: 1.5px solid #e8d5b5;
-  background: #f3e6d2;
-  color: #4a3326;
+  border: 1.5px solid var(--trait);
+  background: var(--carte);
+  color: var(--texte);
 }
 #feuille-recette .fiche-info svg,
 #feuille-recette .fiche-info i {
@@ -1773,7 +1775,7 @@ body.en-cuisine .barre-nav {
 }
 .fiche-prix {
   gap: 8px;
-  color: #8a7466 !important;
+  color: var(--texte-doux) !important;
   font-size: 11px !important;
   text-transform: uppercase;
   letter-spacing: 0.06em;
@@ -1783,11 +1785,11 @@ body.en-cuisine .barre-nav {
   min-height: 30px;
   border: none;
   border-radius: 8px;
-  background: #fdf3d6;
+  background: color-mix(in srgb, var(--or) 18%, var(--carte));
   font: inherit;
   font-size: 14px;
   text-align: right;
-  color: #4a3326;
+  color: var(--texte);
 }
 .fiche-colonnes {
   display: grid;
@@ -1795,9 +1797,9 @@ body.en-cuisine .barre-nav {
 }
 .fiche-ingredients {
   padding: 12px 14px;
-  border: 1.5px solid #e8d5b5;
+  border: 1.5px solid var(--trait);
   border-radius: 14px;
-  background: #f3e6d2;
+  background: var(--carte);
 }
 .fiche-ingredients h3,
 .fiche-preparation h3,
@@ -1815,7 +1817,7 @@ body.en-cuisine .barre-nav {
 .fiche-recalcule {
   margin: 8px 0 0;
   font-size: 12px;
-  color: #8a7466;
+  color: var(--texte-doux);
 }
 .fiche-notes-texte {
   margin: 10px 0 0;
@@ -1825,11 +1827,11 @@ body.en-cuisine .barre-nav {
   font-style: italic;
   font-size: 14px;
   line-height: 1.45;
-  color: #8a7466;
+  color: var(--texte-doux);
 }
 .fiche-preparation h3 {
   padding-bottom: 6px;
-  border-bottom: 1px solid #e8d5b5;
+  border-bottom: 1px solid var(--trait);
 }
 .fiche-preparation .liste-etapes {
   list-style: none;
@@ -1866,9 +1868,9 @@ body.en-cuisine .barre-nav {
 .fiche-avis {
   margin-top: 16px;
   padding: 12px 14px;
-  border: 1.5px solid #e8d5b5;
+  border: 1.5px solid var(--trait);
   border-radius: 14px;
-  background: #f3e6d2;
+  background: var(--carte);
 }
 .fiche-avis-entete {
   display: flex;
@@ -1897,13 +1899,13 @@ body.en-cuisine .barre-nav {
   font-weight: 800;
   letter-spacing: 0.05em;
   text-transform: uppercase;
-  color: #8a7466;
+  color: var(--texte-doux);
 }
 .fiche-avis-etiquette {
   margin-top: 10px;
 }
 .fiche-avis .champ-note {
-  background: #fdf3d6;
+  background: color-mix(in srgb, var(--or) 18%, var(--carte));
   border-color: #eedfb8;
   text-transform: none;
   letter-spacing: 0;
@@ -1914,7 +1916,7 @@ body.en-cuisine .barre-nav {
 .chapitre-carnet > summary {
   justify-content: space-between;
   padding-bottom: 4px;
-  border-bottom: 1px solid #e8d5b5;
+  border-bottom: 1px solid var(--trait);
   color: var(--accent);
 }
 .chapitre-nombre {
@@ -3155,8 +3157,8 @@ body.en-bienvenue .barre-nav {
     radial-gradient(circle at 16px 50%, var(--fond) 5px, transparent 6px) 0 0 / 32px 28px repeat-y,
     repeating-linear-gradient(transparent 0 31px, color-mix(in srgb, var(--trait) 70%, transparent) 31px 32px),
     #fffdf7;
-  box-shadow: 0 2px 10px rgba(60, 40, 20, 0.08);
-  color: #3a2f28;
+  box-shadow: 0 2px 10px rgba(46, 42, 92, 0.08);
+  color: #2e2a5c;
 }
 .page-carnet::before {
   content: "";
@@ -3237,7 +3239,7 @@ body.en-bienvenue .barre-nav {
   margin: 14px auto;
   padding: 10px 10px 34px;
   background: #fff;
-  box-shadow: 0 3px 10px rgba(60, 40, 20, 0.18);
+  box-shadow: 0 3px 10px rgba(46, 42, 92, 0.18);
   transform: rotate(-2deg);
 }
 .polaroid img {
@@ -3279,7 +3281,7 @@ body.en-bienvenue .barre-nav {
   line-height: 1.2;
   text-overflow: ellipsis;
   white-space: nowrap;
-  color: #3a2f28;
+  color: #2e2a5c;
 }
 
 /* Le post-it */
@@ -3287,8 +3289,8 @@ body.en-bienvenue .barre-nav {
   margin: 10px 0;
   padding: 12px 14px;
   background: #fbefb0;
-  box-shadow: 0 2px 6px rgba(60, 40, 20, 0.12);
-  color: #3a2f28;
+  box-shadow: 0 2px 6px rgba(46, 42, 92, 0.12);
+  color: #2e2a5c;
   font-family: "Kalam", var(--police-texte);
   font-size: 17px;
   transform: rotate(1deg);
@@ -3503,7 +3505,7 @@ body.en-bienvenue .barre-nav {
   }
   body.en-impression #impression {
     display: block;
-    color: #3a2f28;
+    color: #2e2a5c;
     font-family: var(--police-texte);
   }
   #impression h1 {
@@ -3776,10 +3778,10 @@ body.en-bienvenue .barre-nav {
   color: var(--trait);
 }
 .au-placard-batch {
-  color: #4e7a3c;
+  color: #3f7a5c;
 }
 .au-placard-batch svg {
-  color: #4e7a3c;
+  color: #3f7a5c;
 }
 .etape-batch {
   display: flex;
