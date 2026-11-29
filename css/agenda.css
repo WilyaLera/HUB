@@ -21,7 +21,7 @@
 
 .onglet-agenda.actif {
   background: var(--accent);
-  color: #ffffff;
+  color: var(--sur-accent);
 }
 
 /* ---------- Le titre avec ses flèches ---------- */
@@ -47,7 +47,7 @@
   border: none;
   border-radius: 50%;
   background: var(--carte);
-  box-shadow: 0 2px 8px rgba(58, 46, 40, 0.08);
+  box-shadow: 0 2px 8px rgba(46, 42, 92, 0.08);
   font-size: 24px;
   line-height: 1;
   color: var(--accent);
@@ -119,7 +119,7 @@
 
 .calendrier-jour.est-choisi {
   background: var(--accent);
-  color: #ffffff;
+  color: var(--sur-accent);
 }
 
 .calendrier-pastilles {
@@ -149,7 +149,7 @@
   padding: 8px;
   border-radius: 20px;
   background: var(--carte);
-  box-shadow: 0 4px 12px rgba(58, 46, 40, 0.06);
+  box-shadow: 0 4px 12px rgba(46, 42, 92, 0.06);
 }
 
 .bande-jour {
@@ -178,7 +178,7 @@
 }
 
 .carte-jour-semaine.est-aujourdhui {
-  box-shadow: inset 4px 0 0 var(--accent), 0 4px 12px rgba(58, 46, 40, 0.06);
+  box-shadow: inset 4px 0 0 var(--accent), 0 4px 12px rgba(46, 42, 92, 0.06);
 }
 
 /* ---------- Une ligne d'agenda ---------- */
@@ -341,7 +341,7 @@
   align-items: center;
   border-radius: 50%;
   background: var(--accent);
-  color: #ffffff;
+  color: var(--sur-accent);
   font-family: var(--police-titre);
 }
 
@@ -417,7 +417,7 @@
   justify-content: space-between;
   gap: 10px;
   padding: 4px 0;
-  border-bottom: 1px solid var(--bordure, rgba(58, 46, 40, 0.08));
+  border-bottom: 1px solid var(--bordure, rgba(46, 42, 92, 0.08));
 }
 
 .ligne-categorie-nom {

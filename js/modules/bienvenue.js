@@ -119,10 +119,10 @@ function afficherBienvenue() {
     champ.value = charger("prenom", "");
     const ambiance = document.createElement("div");
     ambiance.classList.add("choix-refaire", "bienvenue-ambiances");
-    [["", "Terracotta"], ["lagon", "Lagon"], ["lavande", "Lavande"], ["nature", "Nature"]].forEach(([code, nom]) => {
+    [["", "Clair"], ["aube", "Aube"], ["printemps", "Printemps"], ["crepuscule", "Crépuscule"], ["nuit", "Nuit douce"]].forEach(([code, nom]) => {
       const bouton = document.createElement("button");
       bouton.type = "button";
-      bouton.classList.add("pastille-temps", `ambiance-${code || "terracotta"}`);
+      bouton.classList.add("pastille-temps", "pastille-ciel", `ciel-${code || "clair"}`);
       bouton.classList.toggle("choisie", apparence.theme === code);
       bouton.textContent = nom;
       bouton.addEventListener("click", () => {

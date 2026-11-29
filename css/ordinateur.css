@@ -69,25 +69,30 @@
     padding: 32px 32px 48px;
   }
 
+  /* Sur ordinateur, le ciel et la feuille gardent leurs marges */
+  .ecran.avec-ciel {
+    padding: 24px 32px 48px;
+  }
+
   .carte {
     margin-top: 0;
   }
 
   /* L'Accueil : les cartes en deux colonnes */
-  #accueil.actif {
+  #accueil.actif > .feuille-ecran {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 20px;
     align-items: start;
   }
 
-  #accueil > :not(.carte) {
+  #accueil > .feuille-ecran > :not(.carte) {
     grid-column: 1 / -1;
     margin-bottom: 0;
   }
 
   /* L'Agenda : le calendrier à gauche, le reste à droite */
-  #agenda.actif {
+  #agenda.actif > .feuille-ecran {
     display: grid;
     grid-template-columns: minmax(0, 1fr) 340px;
     gap: 24px;
@@ -166,7 +171,7 @@
 
 /* Très grand écran : l'Accueil passe à trois colonnes */
 @media (min-width: 1300px) {
-  #accueil.actif {
+  #accueil.actif > .feuille-ecran {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
@@ -179,7 +184,7 @@
 
 /* Sur ordinateur, le lien des réglages de l'agenda prend toute la largeur, tout en bas */
 @media (min-width: 900px) {
-  #agenda > .lien-reglages {
+  #agenda > .feuille-ecran > .lien-reglages {
     grid-column: 1 / -1;
   }
 }

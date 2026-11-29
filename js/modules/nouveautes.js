@@ -10,6 +10,16 @@
 
 const NOUVEAUTES = [
   {
+    version: 54,
+    date: "29 novembre 2026",
+    points: [
+      ["sparkles", "Bienvenue dans Astarée", "Ton hub a un nom, une nouvelle icône et une nouvelle tenue : un petit ciel en haut de chaque page."],
+      ["moon", "Le ciel de l'accueil", "Il suit l'heure (aube, jour, soir, nuit) avec la vraie lune du jour et une petite bulle douce."],
+      ["star", "Ton astre", "Le rond en haut à droite, c'est toi : choisis ta lune, ton étoile ou ton nuage dans Réglages › Apparence."],
+      ["palette", "Cinq ciels", "Clair, Aube, Printemps, Crépuscule et Nuit douce, au choix."],
+    ],
+  },
+  {
     version: 53,
     date: "29 novembre 2026",
     points: [

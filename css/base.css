@@ -1,55 +1,109 @@
+/* =====================================================
+   Astarée : la charte céleste
+   Cinq ciels au choix (data-theme sur <html>) :
+   "" Clair (défaut) · aube · printemps · crepuscule · nuit
+   ===================================================== */
 :root {
-  --fond: #f6efe4;
-  --texte: #3a2e28;
-  --carte: #fffcf7;
-  --texte-doux: #6e5f57;
-  --accent: #b4582f;
-  --sauge: #7e9c80;
-  --miel: #e3b26a;
-  --trait: #e0d3c0;
-  --police-titre: "Fraunces", serif;
+  --fond: #f7f3ff;
+  --texte: #2e2a5c;
+  --carte: #ffffff;
+  --texte-doux: #6b66a6;
+  --accent: #2e2a5c;
+  --sur-accent: #fffbf2; /* le texte posé sur l'accent (boutons pleins) */
+  --sauge: #8fc5a6;
+  --miel: #f4c95d;
+  --trait: #e6e0f5;
+  --alerte: #f1a48c;
+  --or: #f4c95d;
+  --lavande: #cdbdf5;
+  --pervenche: #9fb4ee;
+  --peche: #f6b69a;
+  --rose: #f4a7c2;
+  --creme: #fffbf2;
+  /* Le petit ciel en haut des pages (chaque espace a sa nuance, voir confort.css) */
+  --ciel: linear-gradient(160deg, #8e9fe6, #b9a6ee);
+  --ciel-texte: #fffbf2;
+  --ombre: rgba(46, 42, 92, 0.08);
+  --police-titre: "Bagel Fat One", "Nunito Sans", sans-serif;
   --police-texte: "Nunito Sans", sans-serif;
 }
-[data-theme="lagon"] {
-  --fond: #edf3f1;
-  --texte: #20323a;
-  --carte: #fbfdfc;
-  --texte-doux: #56686e;
-  --accent: #2f7f86;
-  --sauge: #5fa8a0;
-  --miel: #e0a45e;
-  --trait: #d9e4e1;
+
+/* Aube : pêche, rose poudré et or, encre prune */
+[data-theme="aube"] {
+  --fond: #fff4ec;
+  --texte: #4a2a44;
+  --carte: #ffffff;
+  --texte-doux: #93667f;
+  --accent: #4a2a44;
+  --sauge: #9dcba8;
+  --miel: #ebb64a;
+  --trait: #f3ded6;
+  --alerte: #e98b78;
+  --or: #ebb64a;
+  --ciel: linear-gradient(160deg, #f1a48c, #e9a3bd);
+  --ciel-texte: #fffbf2;
+  --ombre: rgba(74, 42, 68, 0.08);
 }
 
-[data-theme="lavande"] {
-  --fond: #f2eff6;
-  --texte: #2d2738;
-  --carte: #fdfcfe;
-  --texte-doux: #645c70;
-  --accent: #7a5c9e;
-  --sauge: #8db39e;
-  --miel: #e3b26a;
-  --trait: #e2dcea;
+/* Printemps : lilas, matcha et beurre, encre vert nuit */
+[data-theme="printemps"] {
+  --fond: #f8f4e6;
+  --texte: #33401a;
+  --carte: #ffffff;
+  --texte-doux: #6e7d4a;
+  --accent: #4f6328;
+  --sauge: #9dbf5a;
+  --miel: #f2c95c;
+  --trait: #e5e2cf;
+  --alerte: #e9a07f;
+  --or: #f2c95c;
+  --lavande: #d9b3f5;
+  --ciel: linear-gradient(160deg, #c9a8ef, #a9c97a);
+  --ciel-texte: #33401a;
+  --ombre: rgba(51, 64, 26, 0.08);
 }
 
-/* Nature : vert mousse, comme une balade en forêt */
-[data-theme="nature"] {
-  --fond: #eef2e7;
-  --texte: #25301f;
-  --carte: #fbfcf6;
-  --texte-doux: #5a6750;
-  --accent: #4e7a3c;
-  --sauge: #9bb56f;
-  --miel: #d9a441;
-  --trait: #dbe4cf;
-  /* Ce qui manque reste d'une couleur chaude, pour ne pas se confondre avec le vert */
-  --alerte: #c0663e;
+/* Crépuscule : mauve et bleu ardoise, encore clair */
+[data-theme="crepuscule"] {
+  --fond: #e9e4f6;
+  --texte: #2a2550;
+  --carte: #f7f4fd;
+  --texte-doux: #635c93;
+  --accent: #4b4a8f;
+  --sauge: #8fc5a6;
+  --miel: #f2c25a;
+  --trait: #d6d0ec;
+  --alerte: #e8a6b8;
+  --or: #f2c25a;
+  --ciel: linear-gradient(160deg, #4b4a8f, #7c68b6);
+  --ciel-texte: #fff6e3;
+}
+
+/* Nuit douce : le mode sombre, velouté */
+[data-theme="nuit"] {
+  --fond: #2b2858;
+  --texte: #f3eeff;
+  --carte: #3a3670;
+  --texte-doux: #b3aad8;
+  --accent: #cdbdf5;
+  --sur-accent: #2b2858;
+  --sauge: #8fc5a6;
+  --miel: #f4c95d;
+  --trait: #4a4688;
+  --alerte: #f1a48c;
+  --or: #f4c95d;
+  --ciel: linear-gradient(180deg, #1e1b44, #3a3670);
+  --ciel-texte: #f3eeff;
+  --ombre: rgba(0, 0, 0, 0.25);
+  color-scheme: dark;
 }
 
 h1,
 h2,
 h3 {
   font-family: var(--police-titre);
+  font-weight: 400; /* Bagel n'a qu'une graisse : pas de faux gras */
+  letter-spacing: 0.01em;
 }
 
 body {
@@ -81,7 +135,7 @@ body {
   border-radius: 24px;
   padding: 16px 20px;
   margin-top: 16px;
-  box-shadow: 0 4px 12px rgba(58, 46, 40, 0.06);
+  box-shadow: 0 4px 12px var(--ombre);
 }
 .carte h2 {
   font-size: 18px;

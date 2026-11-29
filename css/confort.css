@@ -38,7 +38,7 @@
   font: inherit;
   font-weight: 800;
   cursor: pointer;
-  box-shadow: 0 4px 12px rgba(58, 46, 40, 0.06);
+  box-shadow: 0 4px 12px rgba(46, 42, 92, 0.06);
 }
 
 .bouton-rond:disabled {
@@ -294,7 +294,7 @@ svg.icone {
 
 .bouton-rond-plein {
   background: var(--accent);
-  color: #ffffff;
+  color: var(--sur-accent);
 }
 
 .carte-rayon h2,
@@ -896,8 +896,8 @@ button.envie-achat-haut {
   border: none;
   border-radius: 10px;
   background: var(--couleur-tiroir, var(--carte));
-  box-shadow: inset 0 -4px 0 rgba(58, 46, 40, 0.12), 0 2px 4px rgba(58, 46, 40, 0.12);
-  color: #3a2e28;
+  box-shadow: inset 0 -4px 0 rgba(46, 42, 92, 0.12), 0 2px 4px rgba(46, 42, 92, 0.12);
+  color: #2e2a5c; /* fond pastel : encre fixe, même la nuit */
   font: inherit;
   text-align: left;
   cursor: pointer;
@@ -925,7 +925,7 @@ button.envie-achat-haut {
   height: 8px;
   margin: 8px 0;
   border-radius: 999px;
-  background: rgba(58, 46, 40, 0.35);
+  background: rgba(46, 42, 92, 0.35);
 }
 
 .tiroir-bas {
@@ -943,7 +943,7 @@ button.envie-achat-haut {
   align-items: center;
   justify-content: center;
   background: rgba(255, 252, 247, 0.4);
-  border: 2px dashed rgba(58, 46, 40, 0.3);
+  border: 2px dashed rgba(46, 42, 92, 0.3);
   box-shadow: none;
 }
 
@@ -1553,7 +1553,7 @@ body.en-cuisine .barre-nav {
   min-height: 44px;
   padding: 6px 10px;
   background: var(--couleur-recette);
-  color: #3a2e28;
+  color: #2e2a5c; /* fond pastel : encre fixe, même la nuit */
 }
 .carte-recette-bandeau svg,
 .carte-recette-bandeau i {
@@ -1716,7 +1716,7 @@ body.en-cuisine .barre-nav {
 .fiche-etiquette-pleine {
   border-color: var(--accent);
   background: var(--accent);
-  color: #fff;
+  color: var(--sur-accent);
 }
 .fiche-etiquette-test {
   border-color: #e3a07e;
@@ -1858,7 +1858,7 @@ body.en-cuisine .barre-nav {
   justify-content: center;
   border-radius: 50%;
   background: var(--accent);
-  color: #fff;
+  color: var(--sur-accent);
   font-family: var(--police-texte);
   font-size: 12px;
   font-weight: 800;
@@ -2078,7 +2078,7 @@ body.en-cuisine .barre-nav {
   height: 26px;
   border-radius: 50%;
   background: #fff;
-  box-shadow: 0 1px 3px rgba(58, 46, 40, 0.25);
+  box-shadow: 0 1px 3px rgba(46, 42, 92, 0.25);
   transition: transform 0.2s;
 }
 .interrupteur:checked {
@@ -2152,7 +2152,7 @@ body.en-cuisine .barre-nav {
   margin: 8px 8px 6px;
   border-radius: 12px;
   background: var(--couleur-rangement);
-  color: rgba(58, 46, 40, 0.7);
+  color: rgba(46, 42, 92, 0.7);
   box-shadow: inset 0 0 0 4px rgba(255, 255, 255, 0.25);
 }
 .rangement-porte svg,
@@ -2168,7 +2168,7 @@ body.en-cuisine .barre-nav {
   height: 30px;
   margin-top: -15px;
   border-radius: 999px;
-  background: rgba(58, 46, 40, 0.35);
+  background: rgba(46, 42, 92, 0.35);
 }
 .rangement-nom {
   padding: 0 12px;
@@ -2234,7 +2234,7 @@ body.en-cuisine .barre-nav {
   position: relative;
   display: block;
   overflow: hidden;
-  border: 2.5px solid rgba(58, 46, 40, 0.45);
+  border: 2.5px solid rgba(46, 42, 92, 0.45);
   background: rgba(255, 255, 255, 0.55);
 }
 .pot-bocal .pot-forme {
@@ -2328,7 +2328,7 @@ body.en-cuisine .barre-nav {
 }
 .choix-etat .choix-etat-bientot.choisi {
   background: #e8c66a;
-  color: #3a2e28;
+  color: var(--texte);
 }
 .choix-etat .choix-etat-plus.choisi {
   background: var(--alerte, var(--accent));
@@ -2407,7 +2407,7 @@ body.en-cuisine .barre-nav {
 }
 #dicter-courses.en-ecoute {
   background: var(--accent);
-  color: #fff;
+  color: var(--sur-accent);
   animation: ecoute 1.2s ease-in-out infinite;
 }
 @keyframes ecoute {
@@ -2602,10 +2602,10 @@ body.en-cuisine .barre-nav {
   gap: 6px;
   min-height: 96px;
   padding: 12px 14px;
-  border: 1.5px solid color-mix(in srgb, var(--couleur-note) 70%, #3a2e28 8%);
+  border: 1.5px solid color-mix(in srgb, var(--couleur-note) 70%, #2e2a5c 8%);
   border-radius: 16px;
   background: var(--couleur-note);
-  color: #3a2e28;
+  color: #2e2a5c; /* fond pastel : encre fixe, même la nuit */
   font: inherit;
   text-align: left;
   cursor: pointer;
@@ -3875,4 +3875,285 @@ body.en-bienvenue .barre-nav {
 .boutons-journal-accueil svg {
   width: 16px;
   height: 16px;
+}
+
+/* =====================================================
+   v54 : Astarée, le petit ciel en haut de chaque page
+   (ciel.js range chaque écran en .ciel-ecran + .feuille-ecran)
+   ===================================================== */
+
+body {
+  margin: 0;
+}
+
+.ecran.avec-ciel {
+  padding: 0 0 120px;
+}
+
+.ciel-ecran {
+  position: relative;
+  overflow: hidden;
+  background: var(--ciel);
+  color: var(--ciel-texte);
+  padding: calc(14px + env(safe-area-inset-top)) 20px 46px;
+  min-height: 92px;
+  transition: background 0.6s ease;
+}
+
+.ciel-contenu {
+  position: relative;
+  z-index: 1;
+  padding-right: 64px; /* la place de ton astre */
+}
+
+.ciel-ecran h1 {
+  color: inherit;
+  margin: 6px 0 2px;
+  text-shadow: 0 1px 3px rgba(46, 42, 92, 0.18);
+}
+
+.ciel-ecran .sous-titre,
+.ciel-ecran .retour {
+  color: inherit;
+  opacity: 0.9;
+}
+
+.ciel-ecran .retour {
+  margin-left: -4px;
+}
+
+.ciel-ecran .bouton-rond,
+.ciel-ecran .bouton-notes {
+  background: rgba(255, 251, 242, 0.22);
+  border-color: rgba(255, 251, 242, 0.35);
+  color: inherit;
+}
+
+/* La feuille claire, posée sur le ciel */
+.feuille-ecran {
+  position: relative;
+  z-index: 2;
+  margin-top: -28px;
+  background: var(--fond);
+  border-radius: 28px 28px 0 0;
+  padding: 22px 20px 0;
+  min-height: 60vh;
+}
+
+#accueil.actif > .feuille-ecran {
+  display: flex;
+  flex-direction: column;
+}
+
+/* Les petites étoiles du ciel */
+.ciel-etoiles {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.ciel-etoiles svg {
+  position: absolute;
+  fill: rgba(255, 251, 242, 0.75);
+}
+
+.ciel-etoiles svg.etoile-or {
+  fill: var(--or);
+}
+
+/* Ton astre, en haut à droite */
+.avatar-astre {
+  position: absolute;
+  z-index: 3;
+  top: calc(12px + env(safe-area-inset-top));
+  right: 14px;
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 251, 242, 0.55);
+  background: rgba(255, 251, 242, 0.2);
+  display: grid;
+  place-items: center;
+  padding: 0;
+  overflow: hidden;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  box-shadow: 0 4px 14px rgba(46, 42, 92, 0.18);
+}
+
+.avatar-astre svg {
+  width: 100%;
+  height: 100%;
+}
+
+.astre-choix svg {
+  border-radius: 50%;
+}
+
+/* ---------- Chaque espace a sa nuance (dans le ciel Clair) ---------- */
+html:is([data-theme=""], :not([data-theme])) {
+  --ciel-foyer: linear-gradient(160deg, #8e9fe6, #e7b3c4);
+  --ciel-cuisine: linear-gradient(160deg, #8f9fe4, #efb59e);
+  --ciel-budget: linear-gradient(160deg, #7f9ee0, #8fcab4);
+  --ciel-maison: linear-gradient(160deg, #8f96e2, #c3b0ef);
+  --ciel-moi: linear-gradient(160deg, #a490e6, #eda6c6);
+  --ciel-etoile: linear-gradient(160deg, #4b4a8f, #8f7ad0);
+}
+
+html:is([data-theme=""], :not([data-theme])) :is(#foyer, #envies) .ciel-ecran {
+  background: var(--ciel-foyer);
+}
+html:is([data-theme=""], :not([data-theme])) :is(#repas, #placard, #courses) .ciel-ecran {
+  background: var(--ciel-cuisine);
+}
+html:is([data-theme=""], :not([data-theme])) #budget .ciel-ecran {
+  background: var(--ciel-budget);
+}
+html:is([data-theme=""], :not([data-theme])) #maison .ciel-ecran {
+  background: var(--ciel-maison);
+}
+html:is([data-theme=""], :not([data-theme])) :is(#moi, #journal, #soin, #atelier) .ciel-ecran {
+  background: var(--ciel-moi);
+}
+html:is([data-theme=""], :not([data-theme])) #jardin .ciel-ecran {
+  background: var(--ciel-etoile);
+}
+
+/* ---------- L'accueil : un ciel plus grand, qui suit l'heure ---------- */
+#accueil .ciel-ecran {
+  min-height: 196px;
+  padding-bottom: 46px;
+}
+
+#accueil[data-moment="aube"] .ciel-ecran {
+  background: linear-gradient(180deg, #8e9fe6 0%, #e9a3bd 62%, #f6c9a0 100%);
+  color: #fffbf2;
+}
+#accueil[data-moment="crepuscule"] .ciel-ecran {
+  background: linear-gradient(180deg, #4b4a8f 0%, #9a6fb0 58%, #f1a48c 100%);
+  color: #fffbf2;
+}
+#accueil[data-moment="nuit"] .ciel-ecran {
+  background: linear-gradient(180deg, #1e1b44 0%, #2e2a5c 55%, #4b4a8f 100%);
+  color: #f3eeff;
+}
+
+/* La lune du jour, sous ton astre */
+.lune-du-jour {
+  position: absolute;
+  z-index: 1;
+  top: calc(84px + env(safe-area-inset-top));
+  right: 18px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  width: 76px;
+  text-align: center;
+}
+
+.lune-du-jour span {
+  font-size: 10px;
+  line-height: 1.15;
+  opacity: 0.85;
+}
+
+/* La petite bulle : une seule chose, en douceur */
+.bulle-ciel {
+  position: relative;
+  z-index: 1;
+  margin: 16px 84px 0 0;
+  padding: 10px 14px;
+  border-radius: 18px 18px 18px 6px;
+  background: rgba(255, 251, 242, 0.92);
+  color: #2e2a5c;
+  font-size: 14px;
+  line-height: 1.35;
+  box-shadow: 0 4px 14px rgba(46, 42, 92, 0.15);
+  width: fit-content;
+}
+
+/* ---------- Réglages : les pastilles de ciel et le choix de l'astre ---------- */
+.pastille-ciel {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  box-sizing: border-box;
+}
+
+.pastille-ciel::before {
+  content: "";
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.8);
+  box-shadow: 0 0 0 1px var(--trait);
+}
+.ciel-clair::before { background: linear-gradient(160deg, #8e9fe6, #b9a6ee); }
+.ciel-aube::before { background: linear-gradient(160deg, #f1a48c, #e9a3bd); }
+.ciel-printemps::before { background: linear-gradient(160deg, #c9a8ef, #a9c97a); }
+.ciel-crepuscule::before { background: linear-gradient(160deg, #4b4a8f, #7c68b6); }
+.ciel-nuit::before { background: linear-gradient(180deg, #1e1b44, #3a3670); }
+
+.choix-astre {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+
+.astre-choix {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-height: 44px;
+  padding: 8px 4px;
+  border-radius: 18px;
+  border: 2px solid transparent;
+  background: var(--fond);
+  color: var(--texte);
+  font-family: var(--police-texte);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.astre-choix.choisi {
+  border-color: var(--accent);
+  background: var(--carte);
+}
+
+/* Sur ordinateur : le ciel s'arrondit, la feuille garde ses marges */
+@media (min-width: 900px) {
+  .ciel-ecran {
+    border-radius: 28px;
+    padding: 22px 28px 52px;
+  }
+
+  .feuille-ecran {
+    margin: -30px 12px 0;
+    padding: 24px 20px 0;
+    border-radius: 26px;
+    min-height: 0;
+  }
+
+  .avatar-astre {
+    top: 18px;
+    right: 20px;
+  }
+
+  .lune-du-jour {
+    top: 90px;
+    right: 24px;
+  }
+}
+
+/* L'Agenda : le titre sur sa ligne, les raccourcis Notes et Maison dessous */
+.ciel-ecran .entete-agenda {
+  flex-wrap: wrap;
+  justify-content: flex-start;
+}
+
+.ciel-ecran .entete-agenda h1 {
+  flex-basis: 100%;
 }

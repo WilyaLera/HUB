@@ -1,13 +1,13 @@
 {
-  "name": "Mon Hub",
-  "short_name": "Mon Hub",
-  "description": "Mon organisateur doux : budget, tâches, repas et le reste.",
+  "name": "Astarée",
+  "short_name": "Astarée",
+  "description": "Ton petit ciel du quotidien : agenda, repas, maison, journal et le reste, en douceur.",
   "lang": "fr",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#f6efe4",
-  "theme_color": "#f6efe4",
+  "background_color": "#F7F3FF",
+  "theme_color": "#A3A3EA",
   "icons": [
     {
       "src": "image/icone-192.png",

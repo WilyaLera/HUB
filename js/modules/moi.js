@@ -22,6 +22,12 @@ champPrenom.addEventListener("change", () => {
 // Elle s'applique sur la balise <html> : data-theme, data-texte, data-calme
 
 const apparence = charger("apparence", { theme: "", texte: "", calme: false });
+// Astarée (V54) : les anciens thèmes deviennent des ciels, et de nouveaux réglages arrivent
+const ANCIENS_THEMES = { lagon: "", lavande: "crepuscule", nature: "printemps" };
+if (apparence.theme in ANCIENS_THEMES) apparence.theme = ANCIENS_THEMES[apparence.theme];
+if (!apparence.astre) apparence.astre = "croissant"; // l'avatar, dans le rond en haut à droite
+if (!apparence.hemisphere) apparence.hemisphere = "auto"; // pour dessiner la lune dans le bon sens
+if (apparence.cielHeure === undefined) apparence.cielHeure = true; // le ciel de l'accueil suit l'heure
 
 function appliquerApparence() {
   const racine = document.documentElement;
@@ -33,6 +39,7 @@ function appliquerApparence() {
 function enregistrerApparence() {
   sauvegarder("apparence", apparence);
   appliquerApparence();
+  if (typeof rafraichirCiel === "function") rafraichirCiel(); // ciel.js
 }
 
 document.querySelectorAll('input[name="theme"]').forEach((bouton) => {
@@ -70,4 +77,19 @@ document.querySelectorAll("[data-reglages]").forEach((lien) => {
     carte.open = true;
     carte.scrollIntoView({ behavior: "smooth", block: "start" });
   });
+});
+
+// ---------- Ton astre, le ciel de l'accueil, l'hémisphère (ciel.js dessine) ----------
+
+const caseCielHeure = document.getElementById("reglage-ciel-heure");
+caseCielHeure.checked = apparence.cielHeure;
+caseCielHeure.addEventListener("change", () => {
+  apparence.cielHeure = caseCielHeure.checked;
+  enregistrerApparence();
+});
+const choixHemisphere = document.getElementById("reglage-hemisphere");
+choixHemisphere.value = apparence.hemisphere;
+choixHemisphere.addEventListener("change", () => {
+  apparence.hemisphere = choixHemisphere.value;
+  enregistrerApparence();
 });
