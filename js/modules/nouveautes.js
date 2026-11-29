@@ -10,6 +10,13 @@
 
 const NOUVEAUTES = [
   {
+    version: 60,
+    date: "29 novembre 2026",
+    points: [
+      ["hand", "Le + au doigt", "Plus de flèches : fais simplement glisser ton doigt sur l'arc pour faire tourner les raccourcis, même en partant d'une bulle."],
+    ],
+  },
+  {
     version: 59,
     date: "29 novembre 2026",
     points: [

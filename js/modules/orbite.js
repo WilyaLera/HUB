@@ -47,7 +47,7 @@ function surOrdinateur() {
 }
 
 // L'arc tourne : tous les raccourcis sont sur un anneau, 5 se voient à la fois.
-// On glisse à gauche ou à droite (ou les petites flèches) pour en faire apparaître d'autres.
+// On glisse le doigt à gauche ou à droite pour en faire apparaître d'autres.
 const PAS_ANGLE = 37.5; // l'écart entre deux bulles
 const RAYON_ORBITE = 150;
 let tourOrbite = 0; // de combien de crans l'anneau a tourné (à virgule pendant qu'on glisse)
@@ -111,7 +111,8 @@ function dessinerOrbite() {
     // l'apparition finie, on laisse la main au placement (pour pouvoir tourner)
     bouton.addEventListener("animationend", () => (bouton.style.animation = "none"), { once: true });
     bouton.addEventListener("click", (e) => {
-      if (aGlisse) {
+      // juste après un glissé, le « clic » du doigt ne compte pas
+      if (aGlisse || Date.now() - finDuGlisse < 400) {
         e.preventDefault();
         return;
       }
@@ -124,33 +125,14 @@ function dessinerOrbite() {
   });
   placerBulles(false);
 
-  // Au centre : les petites flèches pour faire tourner (s'il y a plus de 5 raccourcis)
-  if (tourne) {
-    const fleches = document.createElement("div");
-    fleches.classList.add("orbite-fleches");
-    const gauche = document.createElement("button");
-    gauche.type = "button";
-    gauche.setAttribute("aria-label", "Faire tourner vers la gauche");
-    gauche.appendChild(creerIcone("chevron-left"));
-    gauche.addEventListener("click", () => tournerOrbite(-1));
-    const texte = document.createElement("span");
-    texte.classList.add("orbite-fleches-point");
-    texte.setAttribute("aria-hidden", "true");
-    const droite = document.createElement("button");
-    droite.type = "button";
-    droite.setAttribute("aria-label", "Faire tourner vers la droite");
-    droite.appendChild(creerIcone("chevron-right"));
-    droite.addEventListener("click", () => tournerOrbite(1));
-    fleches.append(gauche, texte, droite);
-    zoneOrbite.appendChild(fleches);
-  }
 }
 
 // Glisser le doigt sur l'arc pour le faire tourner
 let departGlisse = null;
 let aGlisse = false;
+let finDuGlisse = 0;
 zoneOrbite.addEventListener("pointerdown", (e) => {
-  if (bullesOrbite.length <= MAX_ORBITE || e.target.closest(".orbite-fleches")) return;
+  if (bullesOrbite.length <= MAX_ORBITE) return;
   departGlisse = { x: e.clientX, tour: tourOrbite };
   aGlisse = false;
 });
@@ -162,14 +144,17 @@ window.addEventListener("pointermove", (e) => {
   tourOrbite = departGlisse.tour - dx / 70; // glisser vers la droite fait venir ceux de gauche
   placerBulles(false);
 });
-window.addEventListener("pointerup", () => {
+function finGlisse() {
   if (!departGlisse) return;
   departGlisse = null;
   if (aGlisse) {
     tournerOrbite(0); // on se cale sur le cran le plus proche
-    setTimeout(() => (aGlisse = false), 50); // le clic qui suit le glissé ne compte pas
+    finDuGlisse = Date.now();
+    aGlisse = false;
   }
-});
+}
+window.addEventListener("pointerup", finGlisse);
+window.addEventListener("pointercancel", finGlisse);
 
 function ouvrirOrbite(dateTexte) {
   datePourLePlus = dateTexte || aujourdhuiEnTexte();

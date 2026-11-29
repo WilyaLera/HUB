@@ -4413,8 +4413,8 @@ body.orbite-ouverte .barre-nav .bouton-plus .icone-page {
   position: absolute;
   left: -50vw;
   width: 100vw;
-  top: -230px;
-  height: 260px;
+  top: -280px;
+  height: 330px;
   touch-action: none;
 }
 
@@ -4735,4 +4735,11 @@ body.orbite-ouverte .barre-nav .bouton-plus {
   height: 6px;
   border-radius: 50%;
   background: var(--or);
+}
+
+/* Sur téléphone : le doigt fait tourner l'arc (le navigateur ne fait pas défiler la page) */
+.orbite-plus,
+.orbite-plus .orbite-choix,
+.orbite-plus .orbite-piste {
+  touch-action: none;
 }
