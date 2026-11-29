@@ -14,20 +14,28 @@
 // pas : [{ id, objectifId, ordre, nom, fait, dateFait }]
 
 const COULEURS_JARDIN = [
-  ["#C4704F", "Terracotta"],
-  ["#D98BA0", "Rose"],
-  ["#9A86B8", "Lavande"],
-  ["#E0B84F", "Soleil"],
-  ["#6E9CC4", "Bleu"],
-  ["#E08A6B", "Corail"],
+  ["#F4C95D", "Or"],
+  ["#F4A7C2", "Rose"],
+  ["#CDBDF5", "Lavande"],
+  ["#9FB4EE", "Pervenche"],
+  ["#F6B69A", "Pêche"],
+  ["#8FC5A6", "Menthe"],
 ];
+// Les couleurs d'avant (V51, le jardin) : on les traduit en couleurs du ciel
+const ANCIENNES_COULEURS = ["#C4704F", "#D98BA0", "#9A86B8", "#E0B84F", "#6E9CC4", "#E08A6B"];
+function couleurCiel(couleur) {
+  const i = ANCIENNES_COULEURS.indexOf(couleur);
+  if (i >= 0) return COULEURS_JARDIN[i][0];
+  return couleur || COULEURS_JARDIN[0][0];
+}
 const FOCUS_MAX = 3;
 
+// Les codes restent ceux du jardin (graine → fleur) : les données ne changent pas
 const STADES = [
-  { code: "graine", nom: "Graine", phrase: "Une petite graine est plantée. Le premier pas suffit." },
-  { code: "pousse", nom: "Pousse", phrase: "Ça pousse ! Chaque petit pas compte." },
-  { code: "bouton", nom: "Bouton", phrase: "Un bouton se prépare : tu y es presque." },
-  { code: "fleur", nom: "Fleur", phrase: "Elle a fleuri. Bravo à toi 🌸" },
+  { code: "graine", nom: "Poussière d'étoile", phrase: "Une constellation attend dans ton ciel. Le premier petit pas allume sa première étoile." },
+  { code: "pousse", nom: "Ça scintille", phrase: "Des étoiles s'allument ! Chaque petit pas compte." },
+  { code: "bouton", nom: "Presque complète", phrase: "Il ne manque plus que quelques étoiles : tu y es presque." },
+  { code: "fleur", nom: "Constellation", phrase: "Toutes les étoiles brillent. Bravo à toi 🌟" },
 ];
 
 let jardin = charger("jardin", null) || { objectifs: [], pas: [] };
@@ -74,43 +82,72 @@ function enSerre() {
   return jardin.objectifs.filter((o) => !o.cueilliLe && !o.focus);
 }
 
-// ---------- 2. Dessiner une plante ----------
+// ---------- 2. Dessiner une constellation ----------
+// Chaque petit pas est une étoile : allumée quand il est fait.
+// Les étoiles sont posées toujours au même endroit pour un objectif (selon son id).
 
-function dessinerPlante(objectif, taille) {
-  const stade = stadeDe(objectif).code;
-  const couleur = objectif.couleur || COULEURS_JARDIN[0][0];
-  const feuille = "#7E9C80";
-  let dessin = "";
-  if (stade === "graine") {
-    dessin = `<ellipse cx="50" cy="78" rx="9" ry="6" fill="#8a6a4a"/><path d="M50 72 q2 -6 6 -8" stroke="${feuille}" stroke-width="3" fill="none" stroke-linecap="round"/>`;
-  } else {
-    const hauteur = { pousse: 52, bouton: 34, fleur: 26 }[stade];
-    dessin = `<path d="M50 86 C50 70 49 ${hauteur + 14} 50 ${hauteur}" stroke="${feuille}" stroke-width="4" fill="none" stroke-linecap="round"/>
-      <path d="M50 70 C40 66 34 58 33 52 C42 52 48 60 50 70Z" fill="${feuille}"/>
-      <path d="M50 64 C60 60 66 52 67 46 C58 46 52 54 50 64Z" fill="${feuille}"/>`;
-    if (stade === "bouton") {
-      dessin += `<ellipse cx="50" cy="${hauteur - 4}" rx="7" ry="10" fill="${couleur}"/><path d="M43 ${hauteur} q7 6 14 0" fill="${feuille}"/>`;
-    }
-    if (stade === "fleur") {
-      const c = hauteur - 6;
-      for (let i = 0; i < 6; i++) {
-        const angle = (i * Math.PI) / 3;
-        dessin += `<ellipse cx="${50 + Math.cos(angle) * 11}" cy="${c + Math.sin(angle) * 11}" rx="8" ry="8" fill="${couleur}"/>`;
-      }
-      dessin += `<circle cx="50" cy="${c}" r="7" fill="#f2d27a"/>`;
-    }
+function graineDe(texte) {
+  let h = 7;
+  for (const c of String(texte)) h = (h * 31 + c.charCodeAt(0)) % 100003;
+  return h;
+}
+
+function pointEtoileCiel(cx, cy, R) {
+  const r = R * 0.45;
+  return Array.from({ length: 10 }, (_, i) => {
+    const a = ((-90 + i * 36) * Math.PI) / 180;
+    const rr = i % 2 === 0 ? R : r;
+    return `${(cx + rr * Math.cos(a)).toFixed(1)},${(cy + rr * Math.sin(a)).toFixed(1)}`;
+  }).join(" ");
+}
+
+function dessinerConstellation(objectif, taille) {
+  const couleur = couleurCiel(objectif.couleur);
+  const { faits, total } = avancement(objectif);
+  // 9 étoiles au plus : au-delà, chaque étoile compte pour plusieurs petits pas
+  const n = Math.max(1, Math.min(total, 9));
+  const allumees = total ? Math.round((faits / total) * n) : 0;
+  const complete = total > 0 && faits === total;
+  let x = graineDe(objectif.id);
+  const hasard = () => {
+    x = (x * 9301 + 49297) % 233280;
+    return x / 233280;
+  };
+  const points = Array.from({ length: n }, (_, i) => ({
+    x: n === 1 ? 50 : 16 + (68 * i) / (n - 1) + (hasard() - 0.5) * 8,
+    y: n === 1 ? 50 : 50 + (hasard() - 0.5) * 50 * (i % 2 ? 1 : -0.8),
+  }));
+  let dessin = `<rect width="100" height="100" rx="20" fill="#2E2A5C"/>`;
+  // de toutes petites étoiles de fond
+  for (let i = 0; i < 7; i++) dessin += `<circle cx="${(hasard() * 90 + 5).toFixed(1)}" cy="${(hasard() * 90 + 5).toFixed(1)}" r="0.9" fill="#FFFBF2" opacity="0.5"/>`;
+  // les traits entre les étoiles
+  for (let i = 1; i < n; i++) {
+    const a = points[i - 1];
+    const b = points[i];
+    const allume = i < allumees;
+    dessin += `<line x1="${a.x.toFixed(1)}" y1="${a.y.toFixed(1)}" x2="${b.x.toFixed(1)}" y2="${b.y.toFixed(1)}" stroke="${couleur}" stroke-width="${allume ? 2.2 : 1.4}" stroke-linecap="round" ${allume ? "" : 'stroke-dasharray="2 4" opacity="0.5"'}/>`;
   }
-  const pot = `<path d="M30 86 h40 l-5 22 h-30z" fill="#c98a5a"/><rect x="27" y="82" width="46" height="8" rx="3" fill="#b5764a"/>`;
+  // les étoiles
+  points.forEach((p, i) => {
+    if (i < allumees) {
+      if (complete) dessin += `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="9" fill="${couleur}" opacity="0.25"/>`;
+      dessin += `<polygon points="${pointEtoileCiel(p.x, p.y, n === 1 ? 14 : 7)}" fill="#F4C95D" stroke="#F4C95D" stroke-width="1.5" stroke-linejoin="round"/>`;
+    } else {
+      dessin += `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${n === 1 ? 6 : 3.4}" fill="none" stroke="${couleur}" stroke-width="1.6" opacity="0.8"/>`;
+    }
+  });
+  if (complete) dessin += `<path transform="translate(76 8) scale(0.5)" d="M12 0C13 8 16 11 24 12C16 13 13 16 12 24C11 16 8 13 0 12C8 11 11 8 12 0Z" fill="#FFFBF2"/>`;
   const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-  svg.setAttribute("viewBox", "0 0 100 110");
+  svg.setAttribute("viewBox", "0 0 100 100");
   svg.setAttribute("width", taille);
-  svg.setAttribute("height", taille * 1.1);
+  svg.setAttribute("height", taille);
   svg.setAttribute("aria-hidden", "true");
-  svg.innerHTML = dessin + pot;
+  svg.classList.add("constellation");
+  svg.innerHTML = dessin;
   return svg;
 }
 
-// ---------- 3. Le jardin ----------
+// ---------- 3. Mon ciel ----------
 
 function afficherJardin() {
   const zone = document.getElementById("contenu-jardin");
@@ -118,10 +155,10 @@ function afficherJardin() {
   const focus = enJardin();
   const fleuries = jardin.objectifs.filter((o) => o.cueilliLe).length;
   const resume = focus.length
-    ? `${focus.length} plante${focus.length > 1 ? "s" : ""} au soleil${enSerre().length ? `, ${enSerre().length} dans la serre` : ""}`
-    : "Plante un objectif, il grandira avec tes petits pas";
+    ? `${focus.length} constellation${focus.length > 1 ? "s" : ""} dans ton ciel${enSerre().length ? `, ${enSerre().length} dans la nébuleuse` : ""}`
+    : "Ajoute un objectif : chaque petit pas allume une étoile";
   document.getElementById("jardin-resume").textContent = resume;
-  document.getElementById("moi-jardin-resume").textContent = fleuries ? `${resume} · ${fleuries} fleur${fleuries > 1 ? "s" : ""} cueillie${fleuries > 1 ? "s" : ""}` : resume;
+  document.getElementById("moi-jardin-resume").textContent = fleuries ? `${resume} · ${fleuries} constellation${fleuries > 1 ? "s" : ""} complète${fleuries > 1 ? "s" : ""}` : resume;
 
   // Le premier plan : 3 places
   const scene = document.createElement("div");
@@ -134,7 +171,7 @@ function afficherJardin() {
     if (objectif) {
       const stade = stadeDe(objectif);
       const { faits, total } = avancement(objectif);
-      place.appendChild(dessinerPlante(objectif, 86));
+      place.appendChild(dessinerConstellation(objectif, 86));
       const nom = document.createElement("span");
       nom.classList.add("etiquette-plante");
       nom.textContent = objectif.nom;
@@ -146,8 +183,8 @@ function afficherJardin() {
       place.addEventListener("click", () => ouvrirObjectif(objectif.id));
     } else {
       place.classList.add("place-vide");
-      place.append(creerIcone("plus"), "Planter");
-      place.setAttribute("aria-label", "Planter un objectif");
+      place.append(creerIcone("plus"), "Un objectif");
+      place.setAttribute("aria-label", "Ajouter un objectif");
       place.addEventListener("click", nouvelObjectif);
     }
     scene.appendChild(place);
@@ -155,7 +192,7 @@ function afficherJardin() {
   zone.appendChild(scene);
   const regle = document.createElement("p");
   regle.classList.add("sous-titre", "petit", "regle-jardin");
-  regle.textContent = "Trois plantes au soleil, pas plus. Les autres attendent dans la serre, sans pression. Rien ne fane.";
+  regle.textContent = "Trois constellations dans ton ciel, pas plus. Les autres attendent dans la nébuleuse, sans pression. Rien ne s'éteint.";
   zone.appendChild(regle);
 
   // La serre
@@ -164,20 +201,20 @@ function afficherJardin() {
   blocSerre.classList.add("carte", "carte-repliable", "serre");
   const titreSerre = document.createElement("summary");
   const h2Serre = document.createElement("h2");
-  h2Serre.textContent = `La serre (${serre.length})`;
+  h2Serre.textContent = `La nébuleuse (${serre.length})`;
   titreSerre.appendChild(h2Serre);
   blocSerre.appendChild(titreSerre);
   if (!serre.length) {
     const vide = document.createElement("p");
     vide.classList.add("sous-titre", "petit");
-    vide.textContent = "Les objectifs en pause attendent ici. Tu y mets une plante quand tu veux faire de la place.";
+    vide.textContent = "Les objectifs en pause attendent ici, tout doucement. Tu en mets un ici quand tu veux faire de la place.";
     blocSerre.appendChild(vide);
   }
   serre.forEach((objectif) => blocSerre.appendChild(creerLigneObjectif(objectif)));
   const planter = document.createElement("button");
   planter.type = "button";
   planter.classList.add("lien");
-  planter.textContent = "Planter un objectif dans la serre";
+  planter.textContent = "Ajouter un objectif dans la nébuleuse";
   planter.addEventListener("click", () => nouvelObjectif(true));
   blocSerre.appendChild(planter);
   zone.appendChild(blocSerre);
@@ -189,7 +226,7 @@ function afficherJardin() {
     bouquet.classList.add("carte", "carte-repliable", "bouquet");
     const titre = document.createElement("summary");
     const h2 = document.createElement("h2");
-    h2.textContent = `Mon bouquet (${cueillis.length})`;
+    h2.textContent = `Mes constellations (${cueillis.length})`;
     titre.appendChild(h2);
     bouquet.appendChild(titre);
     const fleurs = document.createElement("div");
@@ -198,7 +235,7 @@ function afficherJardin() {
       const fleur = document.createElement("button");
       fleur.type = "button";
       fleur.classList.add("fleur-bouquet");
-      fleur.appendChild(dessinerPlante(objectif, 52));
+      fleur.appendChild(dessinerConstellation(objectif, 52));
       const nom = document.createElement("span");
       nom.textContent = objectif.nom;
       const date = document.createElement("span");
@@ -217,7 +254,7 @@ function afficherJardin() {
 function creerLigneObjectif(objectif) {
   const ligne = document.createElement("div");
   ligne.classList.add("ligne-serre");
-  ligne.appendChild(dessinerPlante(objectif, 40));
+  ligne.appendChild(dessinerConstellation(objectif, 40));
   const texte = document.createElement("button");
   texte.type = "button";
   texte.classList.add("ligne-tache-texte", "bouton-texte");
@@ -232,7 +269,7 @@ function creerLigneObjectif(objectif) {
   const sortir = document.createElement("button");
   sortir.type = "button";
   sortir.classList.add("bouton", "bouton-petit");
-  sortir.textContent = "Au soleil";
+  sortir.textContent = "Dans mon ciel";
   sortir.addEventListener("click", () => changerFocus(objectif, true));
   ligne.append(texte, sortir);
   return ligne;
@@ -240,12 +277,12 @@ function creerLigneObjectif(objectif) {
 
 function changerFocus(objectif, auSoleil) {
   if (auSoleil && enJardin().length >= FOCUS_MAX) {
-    montrerPetitMessage("Trois plantes au soleil déjà : mets-en une dans la serre d'abord 🌱");
+    montrerPetitMessage("Trois constellations dans ton ciel déjà : mets-en une dans la nébuleuse d'abord 🌙");
     return;
   }
   agirAvecAnnuler({
     tiroir: jardin,
-    message: auSoleil ? `${objectif.nom} est au soleil 🌱` : `${objectif.nom} se repose dans la serre`,
+    message: auSoleil ? `${objectif.nom} brille dans ton ciel 🌙` : `${objectif.nom} se repose dans la nébuleuse`,
     action: () => {
       objectifDe(objectif.id).focus = auSoleil;
     },
@@ -260,11 +297,11 @@ function changerFocus(objectif, auSoleil) {
 function nouvelObjectif(dansLaSerre) {
   const auSoleil = dansLaSerre !== true && enJardin().length < FOCUS_MAX;
   ouvrirEdition({
-    titre: "Planter un objectif",
+    titre: "Un nouvel objectif",
     champs: [
       { cle: "nom", nom: "Mon objectif", valeur: "" },
       { cle: "pas", nom: "Un tout premier petit pas (facultatif)", valeur: "" },
-      { cle: "couleur", nom: "La couleur de sa fleur", type: "select", valeur: COULEURS_JARDIN[jardin.objectifs.length % COULEURS_JARDIN.length][0], options: COULEURS_JARDIN },
+      { cle: "couleur", nom: "La couleur de sa constellation", type: "select", valeur: COULEURS_JARDIN[jardin.objectifs.length % COULEURS_JARDIN.length][0], options: COULEURS_JARDIN },
       { cle: "dateCible", nom: "Pour une date ? (facultatif)", type: "date", valeur: "" },
     ],
     enregistrer: (v) => {
@@ -283,7 +320,7 @@ function nouvelObjectif(dansLaSerre) {
       if (v.pas.trim()) ajouterPas(objectif, v.pas.trim());
       sauvegarderJardin();
       afficherJardin();
-      montrerPetitMessage(auSoleil ? "Une graine de plus dans ton jardin 🌱" : "Ta graine attend dans la serre 🌱");
+      montrerPetitMessage(auSoleil ? "Une nouvelle constellation dans ton ciel 🌙" : "Ton objectif attend dans la nébuleuse 🌙");
     },
   });
 }
@@ -334,7 +371,7 @@ function faireLePas(objectif, pas) {
   const apres = stadeDe(objectif);
   vrai.fait = !vrai.fait;
   let message = vrai.fait ? "Petit pas à refaire, pas de souci" : "C'est fait 🌱";
-  if (STADES.indexOf(apres) > avant) message = apres.code === "fleur" ? `${objectif.nom} a fleuri 🌸` : `${objectif.nom} devient ${apres.nom.toLowerCase()} 🌱`;
+  if (STADES.indexOf(apres) > avant) message = apres.code === "fleur" ? `${objectif.nom} : toutes les étoiles brillent 🌟` : `${objectif.nom} : ${apres.nom.toLowerCase()} ✨`;
   agirAvecAnnuler({
     tiroir: jardin,
     message,
@@ -398,7 +435,7 @@ function afficherFicheObjectif() {
   // La plante, la jauge et la phrase douce
   const haut = document.createElement("div");
   haut.classList.add("fiche-objectif-haut");
-  haut.appendChild(dessinerPlante(objectif, 110));
+  haut.appendChild(dessinerConstellation(objectif, 110));
   const droite = document.createElement("div");
   droite.classList.add("fiche-objectif-texte");
   const phrase = document.createElement("p");
@@ -407,7 +444,7 @@ function afficherFicheObjectif() {
   const jauge = document.createElement("div");
   jauge.classList.add("jauge-objectif");
   jauge.style.setProperty("--part", `${Math.round(part * 100)}%`);
-  jauge.style.setProperty("--couleur", objectif.couleur);
+  jauge.style.setProperty("--couleur", couleurCiel(objectif.couleur));
   jauge.setAttribute("role", "progressbar");
   jauge.setAttribute("aria-valuenow", Math.round(part * 100));
   const compte = document.createElement("p");
@@ -447,13 +484,13 @@ function afficherFicheObjectif() {
     const bloc = document.createElement("div");
     bloc.classList.add("carte", "prochain-pas");
     const texte = document.createElement("p");
-    texte.textContent = "Tous les petits pas sont faits. Tu peux la cueillir pour la garder dans ton bouquet, et faire de la place au soleil.";
+    texte.textContent = "Tous les petits pas sont faits. Tu peux la ranger dans « Mes constellations » pour la garder, et faire de la place dans ton ciel.";
     const cueillir = creerBoutonEnvie(
-      "Cueillir et garder dans mon bouquet",
+      "La garder dans mes constellations",
       () =>
         agirAvecAnnuler({
           tiroir: jardin,
-          message: `${objectif.nom} rejoint ton bouquet 🌸`,
+          message: `${objectif.nom} rejoint tes constellations 🌟`,
           action: () => {
             const o = objectifDe(objectif.id);
             o.cueilliLe = aujourdhuiEnTexte();
@@ -569,7 +606,7 @@ function afficherFicheObjectif() {
         titre: "Modifier l'objectif",
         champs: [
           { cle: "nom", nom: "Mon objectif", valeur: objectif.nom },
-          { cle: "couleur", nom: "La couleur de sa fleur", type: "select", valeur: objectif.couleur, options: COULEURS_JARDIN },
+          { cle: "couleur", nom: "La couleur de sa constellation", type: "select", valeur: objectif.couleur, options: COULEURS_JARDIN },
           { cle: "dateCible", nom: "Pour une date ? (facultatif)", type: "date", valeur: objectif.dateCible },
         ],
         enregistrer: (v) => {
@@ -586,12 +623,12 @@ function afficherFicheObjectif() {
   if (!objectif.cueilliLe) {
     actions.appendChild(
       objectif.focus
-        ? creerBoutonEnvie("Mettre dans la serre", () => changerFocus(objectif, false))
-        : creerBoutonEnvie("Mettre au soleil", () => changerFocus(objectif, true)),
+        ? creerBoutonEnvie("Mettre dans la nébuleuse", () => changerFocus(objectif, false))
+        : creerBoutonEnvie("Mettre dans mon ciel", () => changerFocus(objectif, true)),
     );
   } else {
     actions.appendChild(
-      creerBoutonEnvie("La replanter", () => {
+      creerBoutonEnvie("La remettre dans mon ciel", () => {
         objectif.cueilliLe = "";
         objectif.focus = enJardin().length < FOCUS_MAX;
         sauvegarderJardin();
@@ -753,7 +790,7 @@ function afficherCarteJardin() {
     const pas = prochainPas(objectif);
     const ligne = document.createElement("div");
     ligne.classList.add("accueil-jardin-ligne");
-    ligne.appendChild(dessinerPlante(objectif, 48));
+    ligne.appendChild(dessinerConstellation(objectif, 48));
     const texte = document.createElement("span");
     texte.classList.add("ligne-tache-texte");
     const fort = document.createElement("strong");

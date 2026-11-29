@@ -15,7 +15,7 @@ const MODULES = [
   { code: "maison", nom: "Maison", espace: "foyer", icone: "house", detail: "Le ménage pièce par pièce, et « J'ai 15 minutes »" },
   { code: "envies", nom: "Envies", espace: "foyer", icone: "gift", detail: "Cadeaux, achats, choses à vivre" },
   { code: "journal", nom: "Mon journal", espace: "moi", icone: "book-heart", detail: "Un petit carnet de souvenirs, une photo ou une phrase" },
-  { code: "jardin", nom: "Mon jardin d'objectifs", espace: "moi", icone: "sprout", detail: "Des objectifs qui grandissent pas à pas, sans pression" },
+  { code: "jardin", nom: "Mon ciel", espace: "moi", icone: "sparkles", detail: "Tes objectifs en constellations : chaque petit pas allume une étoile" },
   { code: "atelier", nom: "Atelier découverte", espace: "moi", icone: "palette", detail: "Tester de nouveaux loisirs" },
   { code: "soin", nom: "Coin douceur", espace: "moi", icone: "flower-2", detail: "Les douceurs et la Journée difficile" },
 ];

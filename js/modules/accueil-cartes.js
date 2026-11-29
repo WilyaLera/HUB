@@ -11,7 +11,7 @@ const CARTES_ACCUEIL = [
   { code: "idee", nom: "Une idée du pense-bête", detail: "Une tâche sans date, piochée au hasard" },
   { code: "budget", nom: "Mon mois", detail: "Ce qu'il te reste pour vivre" },
   { code: "journal", nom: "Mon journal", detail: "Prendre une photo en un tap, le rappel d'une sortie, un souvenir qui remonte" },
-  { code: "jardin", nom: "Ton prochain petit pas", detail: "Un petit pas d'un objectif du jardin" },
+  { code: "jardin", nom: "Ton prochain petit pas", detail: "Un petit pas d'un objectif de ton ciel" },
   { code: "maison", nom: "La maison", detail: "Les pièces qui attendent, et « J'ai 15 minutes »" },
   { code: "courses", nom: "Courses", detail: "Ce qu'il reste à prendre" },
   { code: "cadeaux", nom: "Cadeaux", detail: "Quand une occasion approche (Noël, anniversaires)" },

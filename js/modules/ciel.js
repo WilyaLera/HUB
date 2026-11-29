@@ -244,7 +244,30 @@ function rafraichirCiel() {
   afficherChoixAstre();
 }
 
+// ---------- 5. Les icônes des pages (les petites tuiles pastel) ----------
+function poserIconesPages() {
+  if (typeof dessinerIconePage !== "function") return;
+  // Les cartes qui mènent à une page (Foyer, Moi)
+  document.querySelectorAll(".carte-lien[data-ecran] .carte-lien-icone").forEach((zone) => {
+    const icone = dessinerIconePage(zone.closest("[data-ecran]").dataset.ecran, 52);
+    if (!icone) return;
+    zone.replaceChildren(icone);
+    zone.classList.add("avec-tuile");
+  });
+  // La barre du bas
+  document.querySelectorAll(".barre-nav .onglet[data-ecran]").forEach((onglet) => {
+    const icone = dessinerIconePage(onglet.dataset.ecran, 34);
+    const ancienne = onglet.querySelector("i, svg");
+    if (icone && ancienne) ancienne.replaceWith(icone);
+  });
+  // Le + : une étoile (sur téléphone)
+  const plus = document.querySelector(".barre-nav .bouton-plus");
+  const etoile = dessinerIconePage("ajouter", 58);
+  if (plus && etoile && !plus.querySelector(".icone-page")) plus.prepend(etoile);
+}
+
 document.querySelectorAll("section.ecran").forEach(rangerEcran);
+poserIconesPages();
 rafraichirCiel();
 setInterval(afficherCielAccueil, 10 * 60000);
 document.addEventListener("visibilitychange", () => {

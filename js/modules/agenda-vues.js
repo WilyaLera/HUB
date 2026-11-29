@@ -279,7 +279,7 @@ function afficherVueJour() {
 
   // ----- Ma journée, par moments -----
   const carteJournee = document.createElement("article");
-  carteJournee.classList.add("carte");
+  carteJournee.classList.add("carte", "frise-jour");
   const titreJournee = document.createElement("h2");
   titreJournee.textContent = "Ma journée";
   carteJournee.appendChild(titreJournee);
@@ -294,25 +294,30 @@ function afficherVueJour() {
     // « Toute la journée » n'apparaît que s'il y a quelque chose dedans
     if (moment.code === "journee" && duMoment.length === 0) return;
 
+    // La frise : chaque moment a sa petite couleur de ciel, sur un fil
+    const groupe = document.createElement("div");
+    groupe.classList.add("moment-frise");
+    groupe.dataset.moment = moment.code;
     const titre = document.createElement("p");
     titre.classList.add("titre-moment");
     titre.textContent = moment.nom;
-    carteJournee.appendChild(titre);
+    groupe.appendChild(titre);
+    carteJournee.appendChild(groupe);
 
     // Le trait « maintenant », seulement aujourd'hui, dans le bon moment
     const ici = estAujourdhui && moment.code !== "journee" && momentDe(maintenant) === moment.code;
     let traitPlace = false;
     duMoment.forEach((ev) => {
       if (ici && !traitPlace && ev.heure > maintenant) {
-        carteJournee.appendChild(creerTraitMaintenant());
+        groupe.appendChild(creerTraitMaintenant());
         traitPlace = true;
       }
-      carteJournee.appendChild(creerLigneElement(ev, { date: jourChoisi }));
+      groupe.appendChild(creerLigneElement(ev, { date: jourChoisi }));
     });
     if (duMoment.length === 0) {
-      carteJournee.appendChild(creerMessageVide(moment.vide));
+      groupe.appendChild(creerMessageVide(moment.vide));
     }
-    if (ici && !traitPlace) carteJournee.appendChild(creerTraitMaintenant());
+    if (ici && !traitPlace) groupe.appendChild(creerTraitMaintenant());
   });
 
   carteJournee.appendChild(

@@ -4218,3 +4218,376 @@ html:is([data-theme=""], :not([data-theme])) #jardin .ciel-ecran {
 .agenda-heure:has(.icone) {
   min-width: 22px;
 }
+
+/* =====================================================
+   v56 : les icônes des pages (petites tuiles pastel)
+   ===================================================== */
+.icone-page {
+  display: block;
+  flex-shrink: 0;
+}
+
+.carte-lien-icone.avec-tuile {
+  background: transparent;
+  overflow: hidden;
+}
+
+.carte-lien-icone.avec-tuile .icone-page {
+  border-radius: 16px;
+}
+
+/* La barre du bas : la tuile, et son petit nom dessous */
+.barre-nav {
+  height: 72px;
+}
+
+.onglet {
+  flex-direction: column;
+  gap: 2px;
+  height: 62px;
+  border-radius: 22px;
+  font-family: var(--police-texte);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.onglet span {
+  position: static;
+  width: auto;
+  height: auto;
+  overflow: visible;
+  clip-path: none;
+}
+
+.onglet .icone-page {
+  border-radius: 11px;
+  opacity: 0.8;
+  transition: opacity 0.2s, transform 0.2s;
+}
+
+.onglet.actif .icone-page {
+  opacity: 1;
+  transform: translateY(-1px);
+}
+
+.onglet.actif {
+  color: var(--texte);
+}
+
+/* Le + : l'étoile, un peu plus grande, qui dépasse de la barre */
+.barre-nav .bouton-plus {
+  width: 58px;
+  height: 58px;
+  overflow: hidden;
+  padding: 0;
+  box-shadow: 0 6px 16px rgba(46, 42, 92, 0.25);
+}
+
+.barre-nav .bouton-plus .icone-page + i,
+.barre-nav .bouton-plus .icone-page + svg {
+  display: none;
+}
+
+@media (min-width: 900px) {
+  .onglet {
+    flex-direction: row;
+    height: 52px;
+    font-size: 15px;
+    border-radius: 999px;
+  }
+
+  .onglet .icone-page {
+    width: 32px;
+    height: 32px;
+    border-radius: 10px;
+  }
+
+  /* Sur ordinateur, le + reste le grand bouton « Ajouter » */
+  .barre-nav .bouton-plus {
+    width: 100%;
+    height: 48px;
+    box-shadow: none;
+  }
+
+  .barre-nav .bouton-plus .icone-page {
+    display: none;
+  }
+
+  .barre-nav .bouton-plus .icone-page + i,
+  .barre-nav .bouton-plus .icone-page + svg {
+    display: block;
+  }
+}
+
+/* ---------- Le menu + en orbite ---------- */
+.orbite-plus {
+  position: fixed;
+  z-index: 16; /* au-dessus du voile */
+  left: 50%;
+  bottom: calc(46px + env(safe-area-inset-bottom));
+  width: 0;
+  height: 0;
+}
+
+.orbite-plus[hidden] {
+  display: none;
+}
+
+/* Le + reste au-dessus du voile et devient une croix */
+body.orbite-ouverte .barre-nav {
+  z-index: 17;
+  background: transparent;
+  box-shadow: none;
+}
+
+body.orbite-ouverte .barre-nav .onglet {
+  visibility: hidden;
+}
+
+body.orbite-ouverte .barre-nav .bouton-plus .icone-page {
+  transform: rotate(45deg);
+}
+
+.barre-nav .bouton-plus .icone-page {
+  transition: transform 0.25s ease;
+}
+
+.orbite-choix {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 76px;
+  margin-left: -38px;
+  margin-top: -32px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  border: none;
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+  font-family: var(--police-texte);
+  transform: translate(var(--x), var(--y));
+  animation: sortir-orbite 0.28s ease-out both;
+  animation-delay: var(--delai);
+  -webkit-tap-highlight-color: transparent;
+}
+
+@keyframes sortir-orbite {
+  from {
+    opacity: 0;
+    transform: translate(0, 0) scale(0.4);
+  }
+}
+
+.orbite-bulle {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: #2e2a5c;
+  border: 3px solid #fffbf2;
+  box-shadow: 0 6px 16px rgba(46, 42, 92, 0.25);
+}
+
+.orbite-bulle .icone,
+.orbite-bulle svg {
+  width: 24px;
+  height: 24px;
+  margin: 0;
+}
+
+.orbite-nom {
+  font-size: 12px;
+  font-weight: 800;
+  color: #fffbf2;
+  text-shadow: 0 1px 4px rgba(46, 42, 92, 0.6);
+}
+
+.orbite-tout {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform: translate(-50%, -74px);
+  min-height: 40px;
+  padding: 0 16px;
+  border-radius: 999px;
+  border: none;
+  background: #fffbf2;
+  color: #2e2a5c;
+  font-family: var(--police-texte);
+  font-weight: 800;
+  font-size: 13px;
+  white-space: nowrap;
+  box-shadow: 0 4px 12px rgba(46, 42, 92, 0.2);
+  cursor: pointer;
+  animation: sortir-orbite 0.28s ease-out both;
+}
+
+/* Le voile un peu plus nuit quand l'orbite est ouverte */
+body.orbite-ouverte .voile {
+  background: rgba(30, 27, 68, 0.62);
+}
+
+[data-calme] .orbite-choix,
+[data-calme] .orbite-tout {
+  animation: none;
+}
+
+.pastille-orbite {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  box-sizing: border-box;
+}
+
+.pastille-orbite .icone {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+}
+
+/* ---------- Mon ciel : les objectifs en constellations ---------- */
+.jardin-scene {
+  background: linear-gradient(180deg, #1e1b44 0%, #2e2a5c 60%, #4b4a8f 100%);
+  border-radius: 26px;
+  padding: 18px 10px 12px;
+}
+
+.jardin-scene .place-plante {
+  color: #fffbf2;
+  justify-content: flex-start;
+  min-height: 150px;
+}
+
+.jardin-scene .place-plante .sous-titre {
+  color: #cdbdf5;
+}
+
+.jardin-scene .etiquette-plante {
+  font-family: var(--police-texte);
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.jardin-scene .constellation rect {
+  fill: transparent;
+}
+
+.jardin-scene .place-vide {
+  margin: 0;
+  min-height: 120px;
+  border-color: rgba(205, 189, 245, 0.5);
+  color: #cdbdf5;
+}
+
+.constellation {
+  flex-shrink: 0;
+  border-radius: 20%;
+}
+
+.fiche-objectif-haut .constellation {
+  box-shadow: 0 6px 18px rgba(46, 42, 92, 0.2);
+}
+
+/* ---------- L'Agenda, vue Jour : la frise ---------- */
+.frise-jour .moment-frise {
+  position: relative;
+  padding-left: 40px;
+  padding-bottom: 6px;
+}
+
+/* le fil de la journée */
+.frise-jour .moment-frise::before {
+  content: "";
+  position: absolute;
+  left: 13px;
+  top: 30px;
+  bottom: -14px;
+  width: 2px;
+  background: var(--trait);
+}
+
+.frise-jour .moment-frise:last-of-type::before {
+  bottom: 8px;
+}
+
+/* la petite pastille de ciel de chaque moment */
+.frise-jour .titre-moment {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 28px;
+  margin: 12px 0 2px;
+}
+
+.frise-jour .titre-moment::before {
+  content: "";
+  position: absolute;
+  left: -40px;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 3px solid var(--carte);
+  box-sizing: border-box;
+  box-shadow: 0 2px 6px rgba(46, 42, 92, 0.15);
+}
+
+.frise-jour [data-moment="journee"] .titre-moment::before {
+  background: linear-gradient(160deg, #cdbdf5, #9fb4ee);
+}
+.frise-jour [data-moment="matin"] .titre-moment::before {
+  background: linear-gradient(180deg, #9fb4ee, #f6c9a0);
+}
+.frise-jour [data-moment="apres-midi"] .titre-moment::before {
+  background: radial-gradient(circle at 50% 50%, #f4c95d 0 34%, #9fb4ee 36%);
+}
+.frise-jour [data-moment="soir"] .titre-moment::before {
+  background: radial-gradient(circle at 62% 38%, #fff3d6 0 22%, #2e2a5c 24%);
+}
+
+/* chaque élément : un petit point sur le fil */
+.frise-jour .moment-frise .ligne-agenda {
+  position: relative;
+  border-bottom: none;
+}
+
+.frise-jour .moment-frise .ligne-agenda::before {
+  content: "";
+  position: absolute;
+  left: -31px;
+  top: 50%;
+  width: 8px;
+  height: 8px;
+  margin-top: -4px;
+  border-radius: 50%;
+  background: var(--accent);
+  opacity: 0.5;
+}
+
+.frise-jour .moment-frise .agenda-vide {
+  margin: 2px 0 6px;
+}
+
+/* « maintenant » : une petite étoile dorée sur le fil */
+.frise-jour .trait-maintenant {
+  position: relative;
+  color: var(--texte);
+}
+
+.frise-jour .trait-maintenant::before {
+  position: absolute;
+  left: -34px;
+  width: 14px;
+  height: 14px;
+  background: var(--or);
+  clip-path: polygon(50% 0, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+}
+
+.frise-jour .trait-maintenant::after {
+  background: var(--or);
+  height: 2px;
+}

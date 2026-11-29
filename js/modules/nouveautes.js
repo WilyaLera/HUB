@@ -10,6 +10,16 @@
 
 const NOUVEAUTES = [
   {
+    version: 56,
+    date: "29 novembre 2026",
+    points: [
+      ["sparkles", "Les icônes d'Astarée", "De petites tuiles pastel pour chaque page, dans la barre du bas et les espaces Foyer et Moi."],
+      ["star", "Le + en orbite", "Sur téléphone, le + ouvre un arc de 5 raccourcis. Choisis-les dans Réglages › Le bouton +."],
+      ["moon-star", "Mon ciel", "Le jardin devient un ciel : chaque petit pas allume une étoile de ta constellation. Les objectifs en pause attendent dans la nébuleuse."],
+      ["calendar-days", "La frise du Jour", "Dans l'Agenda, la vue Jour suit le fil de ta journée, du matin au soir."],
+    ],
+  },
+  {
     version: 55,
     date: "29 novembre 2026",
     points: [
