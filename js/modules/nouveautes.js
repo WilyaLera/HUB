@@ -10,6 +10,13 @@
 
 const NOUVEAUTES = [
   {
+    version: 58,
+    date: "29 novembre 2026",
+    points: [
+      ["rotate-cw", "Le + qui tourne", "Glisse à gauche ou à droite sur l'arc (ou touche les petites flèches) pour faire apparaître les autres raccourcis."],
+    ],
+  },
+  {
     version: 57,
     date: "29 novembre 2026",
     points: [

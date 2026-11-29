@@ -1,7 +1,7 @@
 // =====================================================
 // Le menu + en orbite
-//   Sur téléphone, le + ouvre un petit arc de 5 raccourcis (au choix dans
-//   Réglages › Le bouton +). « Tout voir » ouvre la liste complète.
+//   Sur téléphone, le + ouvre un petit arc de 5 raccourcis (les premiers au choix
+//   dans Réglages › Le bouton +). On le fait tourner pour voir les autres.
 //   Sur ordinateur, on garde la liste (il y a la place).
 //   Chaque raccourci « appuie » sur le vrai bouton de la liste :
 //   comme ça, tout ce qu'il fait déjà continue de marcher.
@@ -41,28 +41,65 @@ zoneOrbite.classList.add("orbite-plus");
 zoneOrbite.hidden = true;
 document.body.appendChild(zoneOrbite);
 
-const ouvrirListePlus = ouvrirMenuPlus; // la liste complète (agenda-feuille.js)
 
 function surOrdinateur() {
   return window.matchMedia("(min-width: 900px)").matches;
 }
 
+// L'arc tourne : tous les raccourcis sont sur un anneau, 5 se voient à la fois.
+// On glisse à gauche ou à droite (ou les petites flèches) pour en faire apparaître d'autres.
+const PAS_ANGLE = 37.5; // l'écart entre deux bulles
+const RAYON_ORBITE = 150;
+let tourOrbite = 0; // de combien de crans l'anneau a tourné (à virgule pendant qu'on glisse)
+let bullesOrbite = [];
+
+// Les 5 choisis d'abord (dans l'arc à l'ouverture), puis les autres
+function anneauOrbite() {
+  const dispo = raccourcisDisponibles();
+  const choisis = raccourcisDeLOrbite();
+  return [...choisis, ...dispo.filter((r) => !choisis.includes(r))];
+}
+
+function placerBulles(enDouceur) {
+  const n = bullesOrbite.length;
+  bullesOrbite.forEach((bouton, i) => {
+    // place sur l'arc : 0 à gauche … 4 à droite ; au-delà, la bulle passe sous l'horizon
+    let place = i - tourOrbite;
+    if (n > MAX_ORBITE) place = ((((place + 1) % n) + n) % n) - 1;
+    const angle = 165 - PAS_ANGLE * place;
+    const x = Math.cos((angle * Math.PI) / 180) * RAYON_ORBITE;
+    const y = Math.sin((angle * Math.PI) / 180) * RAYON_ORBITE;
+    const visible = Math.max(0, Math.min(1, 3 - Math.abs(place - 2)));
+    bouton.style.setProperty("--x", `${x.toFixed(1)}px`);
+    bouton.style.setProperty("--y", `${(-y).toFixed(1)}px`);
+    bouton.style.opacity = visible;
+    bouton.style.pointerEvents = visible > 0.6 ? "" : "none";
+    bouton.tabIndex = visible > 0.6 ? 0 : -1;
+    bouton.classList.toggle("en-douceur", enDouceur);
+  });
+}
+
+function tournerOrbite(crans) {
+  tourOrbite = Math.round(tourOrbite + crans);
+  placerBulles(true);
+}
+
 function dessinerOrbite() {
   zoneOrbite.replaceChildren();
-  const liste = raccourcisDeLOrbite();
-  const n = liste.length;
-  liste.forEach(([code, nom, idBouton, icone, couleur], i) => {
-    // De gauche à droite, sur un demi-cercle au-dessus du +
-    const angle = n === 1 ? 90 : 165 - (150 * i) / (n - 1);
-    const rayon = 150;
-    const x = Math.cos((angle * Math.PI) / 180) * rayon;
-    const y = Math.sin((angle * Math.PI) / 180) * rayon;
+  tourOrbite = 0;
+  const liste = anneauOrbite();
+  const tourne = liste.length > MAX_ORBITE;
+
+  // La piste invisible où l'on glisse le doigt
+  const piste = document.createElement("div");
+  piste.classList.add("orbite-piste");
+  zoneOrbite.appendChild(piste);
+
+  bullesOrbite = liste.map(([code, nom, idBouton, icone, couleur], i) => {
     const bouton = document.createElement("button");
     bouton.type = "button";
     bouton.classList.add("orbite-choix");
-    bouton.style.setProperty("--x", `${x.toFixed(1)}px`);
-    bouton.style.setProperty("--y", `${(-y).toFixed(1)}px`);
-    bouton.style.setProperty("--delai", `${i * 30}ms`);
+    bouton.style.setProperty("--delai", `${Math.min(i, 4) * 30}ms`);
     const bulle = document.createElement("span");
     bulle.classList.add("orbite-bulle");
     bulle.style.background = couleur;
@@ -71,23 +108,68 @@ function dessinerOrbite() {
     texte.classList.add("orbite-nom");
     texte.textContent = nom;
     bouton.append(bulle, texte);
-    bouton.addEventListener("click", () => {
+    // l'apparition finie, on laisse la main au placement (pour pouvoir tourner)
+    bouton.addEventListener("animationend", () => (bouton.style.animation = "none"), { once: true });
+    bouton.addEventListener("click", (e) => {
+      if (aGlisse) {
+        e.preventDefault();
+        return;
+      }
       fermerOrbite();
       // datePourLePlus est déjà réglé : le vrai bouton fait le reste
       document.getElementById(idBouton).click();
     });
     zoneOrbite.appendChild(bouton);
+    return bouton;
   });
-  const tout = document.createElement("button");
-  tout.type = "button";
-  tout.classList.add("orbite-tout");
-  tout.textContent = "Tout voir…";
-  tout.addEventListener("click", () => {
-    fermerOrbite();
-    ouvrirListePlus(datePourLePlus);
-  });
-  zoneOrbite.appendChild(tout);
+  placerBulles(false);
+
+  // Au centre : les petites flèches pour faire tourner (s'il y a plus de 5 raccourcis)
+  if (tourne) {
+    const fleches = document.createElement("div");
+    fleches.classList.add("orbite-fleches");
+    const gauche = document.createElement("button");
+    gauche.type = "button";
+    gauche.setAttribute("aria-label", "Faire tourner vers la gauche");
+    gauche.appendChild(creerIcone("chevron-left"));
+    gauche.addEventListener("click", () => tournerOrbite(-1));
+    const texte = document.createElement("span");
+    texte.classList.add("orbite-fleches-point");
+    texte.setAttribute("aria-hidden", "true");
+    const droite = document.createElement("button");
+    droite.type = "button";
+    droite.setAttribute("aria-label", "Faire tourner vers la droite");
+    droite.appendChild(creerIcone("chevron-right"));
+    droite.addEventListener("click", () => tournerOrbite(1));
+    fleches.append(gauche, texte, droite);
+    zoneOrbite.appendChild(fleches);
+  }
 }
+
+// Glisser le doigt sur l'arc pour le faire tourner
+let departGlisse = null;
+let aGlisse = false;
+zoneOrbite.addEventListener("pointerdown", (e) => {
+  if (bullesOrbite.length <= MAX_ORBITE || e.target.closest(".orbite-fleches")) return;
+  departGlisse = { x: e.clientX, tour: tourOrbite };
+  aGlisse = false;
+});
+window.addEventListener("pointermove", (e) => {
+  if (!departGlisse) return;
+  const dx = e.clientX - departGlisse.x;
+  if (Math.abs(dx) > 8) aGlisse = true;
+  if (!aGlisse) return;
+  tourOrbite = departGlisse.tour - dx / 70; // glisser vers la droite fait venir ceux de gauche
+  placerBulles(false);
+});
+window.addEventListener("pointerup", () => {
+  if (!departGlisse) return;
+  departGlisse = null;
+  if (aGlisse) {
+    tournerOrbite(0); // on se cale sur le cran le plus proche
+    setTimeout(() => (aGlisse = false), 50); // le clic qui suit le glissé ne compte pas
+  }
+});
 
 function ouvrirOrbite(dateTexte) {
   datePourLePlus = dateTexte || aujourdhuiEnTexte();

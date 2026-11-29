@@ -4406,24 +4406,57 @@ body.orbite-ouverte .barre-nav .bouton-plus .icone-page {
   text-shadow: 0 1px 4px rgba(46, 42, 92, 0.6);
 }
 
-.orbite-tout {
+/* La piste où l'on glisse pour faire tourner */
+.orbite-piste {
+  position: absolute;
+  left: -50vw;
+  width: 100vw;
+  top: -230px;
+  height: 260px;
+  touch-action: none;
+}
+
+.orbite-choix.en-douceur {
+  transition: transform 0.28s ease, opacity 0.28s ease;
+}
+
+/* Au centre : ‹ Fais tourner › */
+.orbite-fleches {
   position: absolute;
   left: 0;
   top: 0;
-  transform: translate(-50%, -74px);
-  min-height: 40px;
-  padding: 0 16px;
+  transform: translate(-50%, -66px);
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 0 4px;
   border-radius: 999px;
-  border: none;
-  background: #fffbf2;
+  background: rgba(255, 251, 242, 0.95);
   color: #2e2a5c;
   font-family: var(--police-texte);
+  font-size: 12px;
   font-weight: 800;
-  font-size: 13px;
   white-space: nowrap;
   box-shadow: 0 4px 12px rgba(46, 42, 92, 0.2);
-  cursor: pointer;
   animation: sortir-orbite 0.28s ease-out both;
+}
+
+.orbite-fleches button {
+  width: 44px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border: none;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.orbite-fleches .icone,
+.orbite-fleches svg {
+  width: 18px;
+  height: 18px;
+  margin: 0;
 }
 
 /* Le voile un peu plus nuit quand l'orbite est ouverte */
@@ -4432,7 +4465,7 @@ body.orbite-ouverte .voile {
 }
 
 [data-calme] .orbite-choix,
-[data-calme] .orbite-tout {
+[data-calme] .orbite-fleches {
   animation: none;
 }
 
@@ -4678,4 +4711,26 @@ body.orbite-ouverte .voile {
 
 .bienvenue.bienvenue-ciel .bienvenue-contenu {
   text-align: center;
+}
+
+/* Orbite ouverte : seule l'étoile de la barre reste touchable (les bulles du bord passent devant) */
+body.orbite-ouverte .barre-nav {
+  pointer-events: none;
+}
+
+body.orbite-ouverte .barre-nav .bouton-plus {
+  pointer-events: auto;
+}
+
+.orbite-plus {
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* entre les deux flèches, un petit point doré */
+.orbite-fleches-point {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--or);
 }
