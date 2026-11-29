@@ -177,6 +177,7 @@ function afficherVueMois() {
   titreJour.textContent = `${majuscule(jourEnLettres(jourChoisi))} ›`;
   titreJour.addEventListener("click", () => ouvrirJour(jourChoisi));
   carteJour.appendChild(titreJour);
+  if (jourChoisi === aujourdhuiEnTexte() && typeof creerLuneDuJour === "function") carteJour.appendChild(creerLuneDuJour());
 
   if (elementsDuJour(jourChoisi).length === 0) {
     carteJour.appendChild(
@@ -282,6 +283,7 @@ function afficherVueJour() {
   const titreJournee = document.createElement("h2");
   titreJournee.textContent = "Ma journée";
   carteJournee.appendChild(titreJournee);
+  if (jourChoisi === aujourdhui && typeof creerLuneDuJour === "function") carteJournee.appendChild(creerLuneDuJour());
 
   const evenements = evenementsDuJour(jourChoisi);
   const maintenant = new Date().toTimeString().slice(0, 5); // "16:20"

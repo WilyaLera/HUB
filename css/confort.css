@@ -4021,8 +4021,8 @@ html:is([data-theme=""], :not([data-theme])) #jardin .ciel-ecran {
 
 /* ---------- L'accueil : un ciel plus grand, qui suit l'heure ---------- */
 #accueil .ciel-ecran {
-  min-height: 196px;
-  padding-bottom: 46px;
+  min-height: 0;
+  padding-bottom: 48px;
 }
 
 #accueil[data-moment="aube"] .ciel-ecran {
@@ -4148,12 +4148,73 @@ html:is([data-theme=""], :not([data-theme])) #jardin .ciel-ecran {
   }
 }
 
-/* L'Agenda : le titre sur sa ligne, les raccourcis Notes et Maison dessous */
-.ciel-ecran .entete-agenda {
-  flex-wrap: wrap;
-  justify-content: flex-start;
+/* L'Agenda : le titre et Notes sur la même ligne */
+.ciel-ecran .entete-agenda h1 {
+  margin: 0;
 }
 
-.ciel-ecran .entete-agenda h1 {
-  flex-basis: 100%;
+/* Le petit compteur des notes, bien lisible sur le ciel */
+.ciel-ecran .compte-notes {
+  background: var(--or);
+  color: #2e2a5c;
+  font-weight: 800;
+}
+
+/* La lune du jour dans l'Agenda */
+.lune-agenda {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: -2px 0 8px;
+  font-size: 13px;
+  color: var(--texte-doux);
+}
+
+/* ---------- L'en-tête de l'accueil, bien rangé ----------
+   En haut : la date, et les deux petits boutons à côté de ton astre.
+   Dessous : le bonjour, puis la bulle. */
+#accueil .ciel-contenu {
+  position: static;
+}
+
+#accueil .accueil-entete {
+  display: block;
+}
+
+#accueil .accueil-entete #date-du-jour {
+  white-space: nowrap;
+  min-height: 40px;
+  display: flex;
+  align-items: center;
+  padding-right: 92px;
+}
+
+#accueil .accueil-entete .salutation {
+  font-size: 34px;
+  line-height: 1.1;
+  margin-top: 8px;
+}
+
+#accueil .entete-boutons {
+  position: absolute;
+  z-index: 3;
+  top: calc(18px + env(safe-area-inset-top));
+  right: 82px;
+  display: flex;
+  gap: 6px;
+}
+
+#accueil .entete-boutons .bouton-rond {
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+}
+
+#accueil .bulle-ciel {
+  margin-right: 0;
+}
+
+/* Un anniversaire : juste le petit gâteau, sans grand blanc à côté */
+.agenda-heure:has(.icone) {
+  min-width: 22px;
 }

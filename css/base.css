@@ -58,7 +58,7 @@
   --alerte: #e9a07f;
   --or: #f2c95c;
   --lavande: #d9b3f5;
-  --ciel: linear-gradient(160deg, #c9a8ef, #a9c97a);
+  --ciel: linear-gradient(160deg, #c3a6ee 0%, #dccbf4 55%, #cfe4a6 100%);
   --ciel-texte: #33401a;
   --ombre: rgba(51, 64, 26, 0.08);
 }

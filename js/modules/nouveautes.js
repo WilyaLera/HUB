@@ -10,6 +10,14 @@
 
 const NOUVEAUTES = [
   {
+    version: 55,
+    date: "29 novembre 2026",
+    points: [
+      ["moon", "La lune du jour", "Elle s'est installée dans l'Agenda, sur aujourd'hui (vues Mois et Jour)."],
+      ["wand-sparkles", "Petites retouches", "En-tête de l'accueil mieux rangé, Agenda plus léger, compteur des notes lisible, ciel Printemps plus doux."],
+    ],
+  },
+  {
     version: 54,
     date: "29 novembre 2026",
     points: [

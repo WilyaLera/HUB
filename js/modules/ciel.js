@@ -61,8 +61,20 @@ function dessinerLune(taille, age = ageDeLaLune(), sud = hemisphereSud()) {
   svg.setAttribute("height", taille);
   svg.setAttribute("role", "img");
   svg.setAttribute("aria-label", nomDeLaPhase(age));
-  svg.innerHTML = `<circle cx="50" cy="50" r="${r}" fill="#FFFBF2" opacity="0.18"/><path d="${tour} ${limite}" fill="#FFF3D6" transform="${aDroite ? "" : "translate(100 0) scale(-1 1)"}"/><circle cx="50" cy="50" r="${r}" fill="none" stroke="#FFFBF2" stroke-opacity="0.35" stroke-width="1.5"/>`;
+  svg.innerHTML = `<circle cx="50" cy="50" r="${r}" fill="#2E2A5C" opacity="0.14"/><path d="${tour} ${limite}" fill="#F4C95D" transform="${aDroite ? "" : "translate(100 0) scale(-1 1)"}"/><circle cx="50" cy="50" r="${r}" fill="none" stroke="#2E2A5C" stroke-opacity="0.18" stroke-width="1.5"/>`;
   return svg;
+}
+
+// La lune du jour, en petit, pour l'Agenda (sur « aujourd'hui »)
+function creerLuneDuJour() {
+  const zone = document.createElement("span");
+  zone.classList.add("lune-agenda");
+  const age = ageDeLaLune();
+  zone.appendChild(dessinerLune(22, age));
+  const nom = document.createElement("span");
+  nom.textContent = nomDeLaPhase(age);
+  zone.appendChild(nom);
+  return zone;
 }
 
 // ---------- 1. Le petit ciel en haut de chaque page ----------
@@ -190,17 +202,6 @@ function afficherCielAccueil() {
   if (!ciel) return;
   const moment = apparence.cielHeure ? momentDuCiel() : "jour";
   ecran.dataset.moment = moment;
-  let lune = ciel.querySelector(".lune-du-jour");
-  if (!lune) {
-    lune = document.createElement("div");
-    lune.classList.add("lune-du-jour");
-    ciel.appendChild(lune);
-  }
-  const age = ageDeLaLune();
-  lune.replaceChildren(dessinerLune(46, age));
-  const nom = document.createElement("span");
-  nom.textContent = nomDeLaPhase(age);
-  lune.appendChild(nom);
   let bulle = ciel.querySelector(".bulle-ciel");
   if (!bulle) {
     bulle = document.createElement("p");
