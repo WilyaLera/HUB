@@ -584,7 +584,7 @@ function afficherPourMoi() {
   zone.replaceChildren();
   const miennes = idees("moi").filter((e) => e.statut === "notee");
   if (miennes.length === 0) {
-    zone.appendChild(creerMessageVide("Note ici ce qui te ferait plaisir : pratique quand on te demande une idée."));
+    zone.appendChild(creerPageVide({ titre: "Tes petites envies", texte: "Note ici ce qui te ferait plaisir : pratique quand on te demande une idée." }));
   }
   miennes.forEach((idee) => zone.appendChild(creerLigneIdee(idee, true)));
   document.getElementById("copier-pour-moi").hidden = miennes.length === 0;
@@ -1209,7 +1209,7 @@ function afficherVivre() {
   const idees = ideesAVivre();
   if (idees.length === 0) {
     zone.appendChild(
-      creerMessageVide("Note ici les sorties et les petites aventures qui te font envie, pour qu'elles ne dorment plus."),
+      creerPageVide({ titre: "Rien à vivre pour l'instant", texte: "Note ici les sorties et les petites aventures qui te font envie, pour qu'elles ne dorment plus." }),
     );
   }
   idees.forEach((idee) => zone.appendChild(creerLigneVivre(idee)));

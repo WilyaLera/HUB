@@ -243,14 +243,11 @@ function afficherCourses() {
   }
 
   if (necessaires.length === 0 && placardSeul.length === 0) {
-    const vide = document.createElement("article");
-    vide.classList.add("carte");
-    vide.appendChild(
-      creerMessageVide(
-        panier.length > 0 ? "Tout est dans le panier 🌱" : "Ta liste est vide. Ajoute ce qui manque au fil de la semaine.",
-      ),
+    listeCourses.appendChild(
+      panier.length > 0
+        ? creerPageVide({ icone: "fait", titre: "Tout est dans le panier", texte: "Bravo, il ne reste plus rien à prendre 🌟" })
+        : creerPageVide({ titre: "Rien à acheter", texte: "Le panier se repose. Ajoute un article au fil de la semaine, ou envoie les repas prévus." }),
     );
-    listeCourses.appendChild(vide);
   }
 
   // Le panier : ce qui est déjà pris

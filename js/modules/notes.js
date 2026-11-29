@@ -94,7 +94,9 @@ function afficherNotes() {
     .sort((a, b) => Number(b.epinglee) - Number(a.epinglee) || (b.modifieLe || "").localeCompare(a.modifieLe || ""));
   if (actives.length === 0) {
     zone.appendChild(
-      creerMessageVide(rechercheNotes ? "Aucune note ne correspond." : "Pas encore de note. Une liste de questions, un code, une idée : note-la ici 🌱"),
+      rechercheNotes
+        ? creerMessageVide("Aucune note ne correspond.")
+        : creerPageVide({ titre: "Pas encore de note", texte: "Une liste de questions, un code, une idée : note-la ici 🌱" }),
     );
   }
   actives.forEach((n) => zone.appendChild(creerCarteNote(n)));

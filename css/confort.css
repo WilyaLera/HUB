@@ -4591,3 +4591,91 @@ body.orbite-ouverte .voile {
   background: var(--or);
   height: 2px;
 }
+
+/* =====================================================
+   v57 : finitions
+   ===================================================== */
+
+/* Les pages vides : la petite lune qui dort */
+.vide-ciel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 26px 16px 22px;
+  text-align: center;
+}
+
+.vide-ciel .icone-page {
+  border-radius: 28px;
+  margin-bottom: 6px;
+  box-shadow: 0 8px 20px rgba(46, 42, 92, 0.1);
+}
+
+.vide-ciel h3 {
+  margin: 0;
+  font-size: 20px;
+}
+
+.vide-ciel p {
+  margin: 0;
+  max-width: 300px;
+  color: var(--texte-doux);
+  line-height: 1.45;
+}
+
+.vide-ciel .bouton {
+  margin-top: 10px;
+}
+
+/* Le petit message : avec son étoile dorée */
+.petit-message::before {
+  content: "";
+  flex-shrink: 0;
+  width: 14px;
+  height: 14px;
+  margin-right: 8px;
+  background: var(--or);
+  clip-path: polygon(50% 0, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+}
+
+/* La bienvenue : sous un ciel qui passe de la nuit à l'aube */
+.bienvenue.bienvenue-ciel {
+  background: linear-gradient(180deg, #1e1b44 0%, #4b4a8f 45%, #b9a6ee 75%, #f6c9a0 100%);
+  color: #fffbf2;
+}
+
+.bienvenue.bienvenue-ciel .sous-titre,
+.bienvenue.bienvenue-ciel p {
+  color: #fffbf2;
+}
+
+.bienvenue.bienvenue-ciel .bouton {
+  background: #fffbf2;
+  color: #2e2a5c;
+  border-color: #fffbf2;
+}
+
+.bienvenue.bienvenue-ciel .lien {
+  color: #fffbf2;
+}
+
+.bienvenue-logo {
+  display: block;
+  width: 150px;
+  height: auto;
+  margin: 8vh auto 18px;
+  filter: drop-shadow(0 10px 24px rgba(30, 27, 68, 0.45));
+}
+
+.petit-message #petit-message-texte {
+  flex: 1;
+}
+
+.liste-notes > .vide-ciel {
+  grid-column: 1 / -1;
+}
+
+.bienvenue.bienvenue-ciel .bienvenue-contenu {
+  text-align: center;
+}

@@ -90,6 +90,7 @@ function afficherBienvenue() {
   const fil = document.getElementById("bienvenue-fil");
   fil.replaceChildren();
   fil.hidden = etape === "accueil";
+  ecranBienvenue.classList.toggle("bienvenue-ciel", etape === "accueil");
   etapes.slice(1).forEach((e, i) => {
     const point = document.createElement("span");
     point.classList.add("fil-point");
@@ -99,13 +100,14 @@ function afficherBienvenue() {
   });
 
   if (etape === "accueil") {
-    const feuille = document.createElement("div");
-    feuille.classList.add("bienvenue-feuille");
-    feuille.appendChild(creerIcone("sprout"));
+    const logo = document.createElement("img");
+    logo.src = "image/logo-astaree.png";
+    logo.alt = "";
+    logo.classList.add("bienvenue-logo");
     zone.append(
-      feuille,
-      titreBienvenue("Bienvenue"),
-      texteBienvenue("Un petit coin pour organiser ta vie, à ton rythme. Pas besoin de tout remplir."),
+      logo,
+      titreBienvenue("Bienvenue sous ton ciel"),
+      texteBienvenue("Un petit endroit doux pour ta journée, ta maison et toi. Pas besoin de tout remplir : on prend deux minutes pour l'installer ?"),
       boutonsBienvenue("C'est parti", etapeSuivante, "Juste regarder d'abord", afficherRegarder),
     );
   }

@@ -287,7 +287,7 @@ document.getElementById("tourner-roue").addEventListener("click", () => {
   zone.replaceChildren();
   const possibles = atelier.loisirs.filter((l) => l.etape === "envie");
   if (possibles.length === 0) {
-    zone.appendChild(creerMessageVide("Pas d'envie d'essayer pour l'instant. Ajoute un tiroir !"));
+    zone.appendChild(creerPageVide({ titre: "L'atelier se repose", texte: "Pas d'envie d'essayer pour l'instant. Ajoute un tiroir !" }));
     return;
   }
   const autres = possibles.length > 1 ? possibles.filter((l) => l !== loisirTire) : possibles;

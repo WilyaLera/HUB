@@ -10,6 +10,15 @@
 
 const NOUVEAUTES = [
   {
+    version: 57,
+    date: "29 novembre 2026",
+    points: [
+      ["moon", "Les pages vides", "Une petite lune qui dort, une phrase douce : une page vide n'est jamais triste."],
+      ["piggy-bank", "Budget", "Ce qu'il te reste ce mois s'affiche tout en haut, dans le ciel."],
+      ["star", "Les petits messages", "Ils ont leur étoile dorée, et la bienvenue se fait sous un ciel qui passe de la nuit à l'aube."],
+    ],
+  },
+  {
     version: 56,
     date: "29 novembre 2026",
     points: [

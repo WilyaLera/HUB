@@ -327,10 +327,7 @@ function afficherCarnetJournal(zone) {
   const page = document.createElement("article");
   page.classList.add("page-carnet");
   if (!jours.length) {
-    const vide = document.createElement("p");
-    vide.classList.add("ecriture-main", "page-vide");
-    vide.textContent = "Ton carnet attend son premier souvenir. Une photo ou une phrase suffit 🌱";
-    page.appendChild(vide);
+    page.appendChild(creerPageVide({ icone: "photo", titre: "Ton carnet attend", texte: "Son premier souvenir : une photo ou une phrase suffit 🌱" }));
     zone.appendChild(page);
     return;
   }

@@ -221,6 +221,11 @@ function afficherResume(prefixe, periode, depensesPeriode, avecFiltre) {
   // LE grand chiffre : tout ce qu'il reste à dépenser ce mois-ci
   element("reste").textContent = formaterMontant(resteTotal);
   element("reste").classList.toggle("montant-attention", resteTotal < 0);
+  // Dans le ciel du Budget : ce qu'il reste ce mois, en un coup d'œil
+  const resumeBudget = document.getElementById("budget-resume");
+  if (prefixe !== "accueil" && !avecFiltre && resumeBudget) {
+    resumeBudget.textContent = `Reste pour ${nomMois} : ${formaterMontant(resteTotal)}`;
+  }
 
   // Le détail, en deux lignes « étiquette …… valeur »
   const detail = element("detail");
