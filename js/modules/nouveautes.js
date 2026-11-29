@@ -10,6 +10,13 @@
 
 const NOUVEAUTES = [
   {
+    version: 61,
+    date: "29 novembre 2026",
+    points: [
+      ["image", "L'icône d'Astarée", "Les fichiers de l'icône ont un nouveau nom, pour que ton téléphone voie bien qu'elle a changé."],
+    ],
+  },
+  {
     version: 60,
     date: "29 novembre 2026",
     points: [

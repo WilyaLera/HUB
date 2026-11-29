@@ -8,7 +8,7 @@
 // Comme ça, une mise à jour ne mélange jamais l'ancien et le nouveau code.
 // =====================================================
 
-const VERSION = "mon-hub-v60";
+const VERSION = "mon-hub-v61";
 const CACHE_RESUME = "hub-resume"; // le résumé préparé par l'appli (agenda-notifs.js)
 
 // Installation : la nouvelle version prend la main tout de suite
@@ -106,7 +106,7 @@ async function envoyerResume() {
 
   await self.registration.showNotification(titre, {
     body: texteResumeSW(jour),
-    icon: "image/icone-192.png",
+    icon: "image/astaree-192.png",
     badge: "image/badge-96.png",
     tag: "resume-du-jour",
   });

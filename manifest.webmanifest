@@ -10,17 +10,17 @@
   "theme_color": "#A3A3EA",
   "icons": [
     {
-      "src": "image/icone-192.png",
+      "src": "image/astaree-192.png",
       "sizes": "192x192",
       "type": "image/png"
     },
     {
-      "src": "image/icone-512.png",
+      "src": "image/astaree-512.png",
       "sizes": "512x512",
       "type": "image/png"
     },
     {
-      "src": "image/icone-maskable-512.png",
+      "src": "image/astaree-maskable-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
@@ -34,7 +34,7 @@
       "url": "./index.html?action=courses",
       "icons": [
         {
-          "src": "image/icone-192.png",
+          "src": "image/astaree-192.png",
           "sizes": "192x192",
           "type": "image/png"
         }
@@ -47,7 +47,7 @@
       "url": "./index.html?action=ce-soir",
       "icons": [
         {
-          "src": "image/icone-192.png",
+          "src": "image/astaree-192.png",
           "sizes": "192x192",
           "type": "image/png"
         }
@@ -60,7 +60,7 @@
       "url": "./index.html?action=menage",
       "icons": [
         {
-          "src": "image/icone-192.png",
+          "src": "image/astaree-192.png",
           "sizes": "192x192",
           "type": "image/png"
         }
@@ -73,7 +73,7 @@
       "url": "./index.html?action=note",
       "icons": [
         {
-          "src": "image/icone-192.png",
+          "src": "image/astaree-192.png",
           "sizes": "192x192",
           "type": "image/png"
         }
@@ -86,7 +86,7 @@
       "url": "./index.html?action=souvenir",
       "icons": [
         {
-          "src": "image/icone-192.png",
+          "src": "image/astaree-192.png",
           "sizes": "192x192",
           "type": "image/png"
         }
