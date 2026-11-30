@@ -10,6 +10,20 @@
 
 const NOUVEAUTES = [
   {
+    version: 65,
+    date: "30 novembre 2026",
+    points: [
+      ["book-open", "12 nouvelles recettes", "Le carnet s'agrandit avec des salades et plats froids, parfaits en gamelle : lentilles-saucisses, pâtes au thon, frittata froide, taboulé, nouilles façon thaï…"],
+    ],
+  },
+  {
+    version: 64,
+    date: "30 novembre 2026",
+    points: [
+      ["chevrons-down-up", "Des réglages qui se rangent", "Quand tu ouvres une partie des réglages, les autres se replient toutes seules."],
+    ],
+  },
+  {
     version: 63,
     date: "30 novembre 2026",
     points: [

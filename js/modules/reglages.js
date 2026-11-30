@@ -76,6 +76,16 @@ function creerFamille([tuile, titre, resume, idsCartes]) {
     const repliables = cartes.filter((c) => c.tagName === "DETAILS" && !c.hidden);
     if (famille.open && repliables.length === 1) repliables[0].open = true;
   });
+  // Dans une famille : ouvrir une carte range les autres (sauf pendant une recherche)
+  cartes.forEach((carte) => {
+    if (carte.tagName !== "DETAILS") return;
+    carte.addEventListener("toggle", () => {
+      if (!carte.open || rechercheEnCours()) return;
+      cartes.forEach((autre) => {
+        if (autre !== carte && autre.tagName === "DETAILS") autre.open = false;
+      });
+    });
+  });
   return famille;
 }
 
@@ -90,6 +100,27 @@ champRecherche.setAttribute("aria-label", "Chercher un réglage");
 zoneRecherche.appendChild(champRecherche);
 
 const famillesReglages = FAMILLES_REGLAGES.map(creerFamille);
+
+function rechercheEnCours() {
+  return champRecherche.value.trim() !== "";
+}
+
+// Ouvrir une famille range les autres (sauf pendant une recherche),
+// et la famille ouverte remonte en haut de l'écran pour qu'on la voie bien
+famillesReglages.forEach((famille) => {
+  famille.addEventListener("toggle", () => {
+    if (!famille.open || rechercheEnCours()) return;
+    famillesReglages.forEach((autre) => {
+      if (autre !== famille) autre.open = false;
+    });
+    requestAnimationFrame(() => {
+      const haut = famille.getBoundingClientRect().top;
+      if (haut < 0 || haut > window.innerHeight * 0.6) {
+        famille.scrollIntoView({ behavior: document.documentElement.hasAttribute("data-calme") ? "auto" : "smooth", block: "start" });
+      }
+    });
+  });
+});
 (function rangerLesReglages() {
   const titre = ecranReglages.querySelector("h1");
   titre.after(zoneRecherche);
