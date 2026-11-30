@@ -25,24 +25,31 @@
 // ajouter, en modifier, en supprimer. Voici celles du départ.
 
 const CATEGORIES_DE_DEPART = [
-  { code: "perso", nom: "Perso", couleur: "#C4704F" },
-  { code: "maison", nom: "Maison", couleur: "#7E9C80" },
-  { code: "travail", nom: "Travail", couleur: "#5E7FA3" },
-  { code: "sorties", nom: "Sorties", couleur: "#C98B8B" },
-  { code: "sante", nom: "Santé & soin", couleur: "#C99A3E" },
-  { code: "admin", nom: "Administratif", couleur: "#7abfd4" },
+  { code: "perso", nom: "Perso", couleur: "#E58FA8" },
+  { code: "maison", nom: "Maison", couleur: "#6FB394" },
+  { code: "travail", nom: "Travail", couleur: "#7B8FDB" },
+  { code: "sorties", nom: "Sorties", couleur: "#E8967A" },
+  { code: "sante", nom: "Santé & soin", couleur: "#E0B13F" },
+  { code: "admin", nom: "Administratif", couleur: "#6FB3D6" },
 ];
 
 // Les couleurs qu'on peut choisir pour une nouvelle catégorie
+// (les pastels du ciel d'Astarée, assez soutenus pour se voir en petit point)
 const COULEURS_CATEGORIES = [
-  "#C4704F", "#7E9C80", "#5E7FA3", "#C98B8B", "#C99A3E",
-  "#7abfd4", "#9A86B8", "#8A9A5B", "#B89B72", "#D08C60",
+  "#E58FA8", "#6FB394", "#7B8FDB", "#E8967A", "#E0B13F",
+  "#6FB3D6", "#A78BE0", "#C58BD6", "#5FA8A0", "#D9A066",
 ];
+// Les couleurs d'avant (charte terracotta) → leur équivalent dans le ciel
+const ANCIENNES_COULEURS_CATEGORIES = {
+  "#c4704f": "#E58FA8", "#7e9c80": "#6FB394", "#5e7fa3": "#7B8FDB", "#c98b8b": "#E8967A",
+  "#c99a3e": "#E0B13F", "#7abfd4": "#6FB3D6", "#9a86b8": "#A78BE0", "#8a9a5b": "#5FA8A0",
+  "#b89b72": "#D9A066", "#d08c60": "#E8967A",
+};
 
 // Deux « catégories » à part, qu'on ne peut pas supprimer :
 // les anniversaires (un type à eux) et les jours fériés
-const ANNIVERSAIRE = { code: "anniversaire", nom: "Anniversaire", couleur: "#B06A9C" };
-const FERIE = { code: "ferie", nom: "Jour férié", couleur: "#9C8F86" };
+const ANNIVERSAIRE = { code: "anniversaire", nom: "Anniversaire", couleur: "#C46FA8" };
+const FERIE = { code: "ferie", nom: "Jour férié", couleur: "#A39DBF" };
 
 // "maison" → { code, nom, couleur } (la première catégorie si on ne trouve pas)
 function categorieDe(code) {
@@ -86,6 +93,16 @@ if (agenda.paysFeries === undefined) {
 }
 if (!agenda.feriesMasques) agenda.feriesMasques = [];
 if (!agenda.feriesPerso) agenda.feriesPerso = [];
+// V63 : les catégories passent une fois dans les couleurs du ciel
+// (seulement les couleurs d'origine : une couleur choisie à la main reste)
+if (!agenda.couleursCiel) {
+  agenda.categories.forEach((c) => {
+    const nouvelle = ANCIENNES_COULEURS_CATEGORIES[String(c.couleur).toLowerCase()];
+    if (nouvelle) c.couleur = nouvelle;
+  });
+  agenda.couleursCiel = true;
+  sauvegarder("agenda", agenda);
+}
 
 function sauvegarderAgenda() {
   sauvegarder("agenda", agenda);

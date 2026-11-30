@@ -95,6 +95,7 @@ function afficherListeCartesAccueil() {
 
     const caseACocher = document.createElement("input");
     caseACocher.type = "checkbox";
+    caseACocher.classList.add("interrupteur");
     caseACocher.checked = !reglagesAccueil.masquees.includes(code);
     caseACocher.setAttribute("aria-label", `Afficher ${carte.nom}`);
     caseACocher.addEventListener("change", () => {

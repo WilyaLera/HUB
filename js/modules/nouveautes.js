@@ -10,6 +10,17 @@
 
 const NOUVEAUTES = [
   {
+    version: 63,
+    date: "30 novembre 2026",
+    points: [
+      ["moon", "Mon petit coin", "Touche ton astre : Journée difficile, mode calme, ton ciel en un geste, Quoi de neuf et tous les réglages. L'en-tête de l'accueil s'allège."],
+      ["settings", "Des réglages rangés", "Sept familles repliées, et une recherche en haut pour aller droit au but."],
+      ["layout-dashboard", "Mon accueil", "Les cartes de l'accueil se règlent maintenant dans Réglages › Mon accueil, avec la roue du + : choisis ce qui tourne."],
+      ["palette", "Les couleurs de l'agenda", "Tes catégories passent dans les pastels du ciel (une couleur choisie à la main reste la tienne)."],
+      ["message-circle", "Plus de mots doux", "La bulle du ciel a maintenant 8 phrases par moment de la journée."],
+    ],
+  },
+  {
     version: 62,
     date: "30 novembre 2026",
     points: [

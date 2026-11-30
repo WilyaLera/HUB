@@ -1,7 +1,8 @@
 // =====================================================
 // Le menu + en orbite
-//   Sur téléphone, le + ouvre un petit arc de 5 raccourcis (les premiers au choix
-//   dans Réglages › Le bouton +). On le fait tourner pour voir les autres.
+//   Sur téléphone, le + ouvre un arc : 5 raccourcis se voient à la fois,
+//   on le fait tourner au doigt pour voir les autres.
+//   Réglages › Mon accueil › La roue du + : on choisit ceux qui tournent.
 //   Sur ordinateur, on garde la liste (il y a la place).
 //   Chaque raccourci « appuie » sur le vrai bouton de la liste :
 //   comme ça, tout ce qu'il fait déjà continue de marcher.
@@ -18,19 +19,24 @@ const RACCOURCIS_PLUS = [
   ["courses", "Courses", "plus-courses", "shopping-basket", "#8FC5A6", "courses"],
   ["depense", "Dépense", "plus-depense", "wallet", "#B9A6EE", "budget"],
 ];
-const MAX_ORBITE = 5;
+const MAX_ORBITE = 5; // combien de bulles se voient à la fois sur l'arc
 
-const orbite = charger("orbite", { choix: ["tache", "evenement", "note", "souvenir", "courses"] });
+const orbite = charger("orbite", { choix: RACCOURCIS_PLUS.map((r) => r[0]), roue: true });
+// V63 : avant, on choisissait « les 5 de devant ». Maintenant tout tourne :
+// on remet tous les raccourcis dans la roue (chacun peut ensuite en enlever).
+if (!orbite.roue) {
+  orbite.choix = RACCOURCIS_PLUS.map((r) => r[0]);
+  orbite.roue = true;
+  sauvegarder("orbite", orbite);
+}
 
 function raccourcisDisponibles() {
   return RACCOURCIS_PLUS.filter(([, , , , , module]) => !module || typeof moduleActif !== "function" || moduleActif(module));
 }
 
-// Les raccourcis de l'arc : ceux choisis, puis on complète si un module est éteint
+// Les raccourcis de la roue : ceux choisis (dans l'ordre de la liste), si leur module est allumé
 function raccourcisDeLOrbite() {
-  const dispo = raccourcisDisponibles();
-  const choisis = orbite.choix.map((code) => dispo.find((r) => r[0] === code)).filter(Boolean);
-  return choisis.slice(0, MAX_ORBITE);
+  return raccourcisDisponibles().filter((r) => orbite.choix.includes(r[0]));
 }
 
 // ---------- L'arc ----------
@@ -55,9 +61,8 @@ let bullesOrbite = [];
 
 // Les 5 choisis d'abord (dans l'arc à l'ouverture), puis les autres
 function anneauOrbite() {
-  const dispo = raccourcisDisponibles();
-  const choisis = raccourcisDeLOrbite();
-  return [...choisis, ...dispo.filter((r) => !choisis.includes(r))];
+  const roue = raccourcisDeLOrbite();
+  return roue.length ? roue : raccourcisDisponibles().slice(0, 1); // jamais une roue vide
 }
 
 function placerBulles(enDouceur) {
@@ -66,6 +71,7 @@ function placerBulles(enDouceur) {
     // place sur l'arc : 0 à gauche … 4 à droite ; au-delà, la bulle passe sous l'horizon
     let place = i - tourOrbite;
     if (n > MAX_ORBITE) place = ((((place + 1) % n) + n) % n) - 1;
+    else place = i + (MAX_ORBITE - n) / 2; // moins de 5 : bien centrés, et ça ne tourne pas
     const angle = 165 - PAS_ANGLE * place;
     const x = Math.cos((angle * Math.PI) / 180) * RAYON_ORBITE;
     const y = Math.sin((angle * Math.PI) / 180) * RAYON_ORBITE;
@@ -199,35 +205,34 @@ function afficherReglagesOrbite() {
   const zone = document.getElementById("choix-orbite");
   if (!zone) return;
   zone.replaceChildren();
-  const dispo = raccourcisDisponibles();
-  dispo.forEach(([code, nom, , icone]) => {
-    const label = document.createElement("label");
-    label.classList.add("pastille", "pastille-orbite");
-    const caseACocher = document.createElement("input");
-    caseACocher.type = "checkbox";
-    caseACocher.checked = orbite.choix.includes(code);
-    caseACocher.addEventListener("change", () => {
-      if (caseACocher.checked) {
-        if (orbite.choix.filter((c) => dispo.some((r) => r[0] === c)).length >= MAX_ORBITE) {
-          caseACocher.checked = false;
-          montrerPetitMessage(`${MAX_ORBITE} raccourcis maximum : enlève-en un d'abord`);
-          return;
-        }
-        // On garde l'ordre de la liste
-        orbite.choix = RACCOURCIS_PLUS.map((r) => r[0]).filter((c) => c === code || orbite.choix.includes(c));
-      } else {
-        orbite.choix = orbite.choix.filter((c) => c !== code);
+  raccourcisDisponibles().forEach(([code, nom, , , couleur]) => {
+    const dedans = orbite.choix.includes(code);
+    const bouton = document.createElement("button");
+    bouton.type = "button";
+    bouton.classList.add("pastille-roue");
+    bouton.classList.toggle("hors-roue", !dedans);
+    bouton.setAttribute("aria-pressed", dedans);
+    const point = document.createElement("span");
+    point.classList.add("pastille-roue-point");
+    point.style.background = couleur;
+    bouton.append(point, nom);
+    bouton.addEventListener("click", () => {
+      if (dedans && raccourcisDeLOrbite().length <= 1) {
+        montrerPetitMessage("Il faut au moins un raccourci dans la roue");
+        return;
       }
+      orbite.choix = dedans
+        ? orbite.choix.filter((c) => c !== code)
+        : RACCOURCIS_PLUS.map((r) => r[0]).filter((c) => c === code || orbite.choix.includes(c));
       sauvegarder("orbite", orbite);
       afficherReglagesOrbite();
     });
-    label.append(caseACocher, creerIcone(icone), nom);
-    zone.appendChild(label);
+    zone.appendChild(bouton);
   });
   const compte = document.getElementById("compte-orbite");
   if (compte) {
     const n = raccourcisDeLOrbite().length;
-    compte.textContent = `${n} sur ${MAX_ORBITE}`;
+    compte.textContent = n > MAX_ORBITE ? `${n} dans la roue.` : `${n} dans la roue (elle tourne à partir de 6).`;
   }
 }
 

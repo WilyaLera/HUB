@@ -7,7 +7,7 @@
       content="width=device-width, initial-scale=1.0, viewport-fit=cover"
     />
     <!-- L'appli installable (PWA) -->
-    <link rel="manifest" href="manifest.webmanifest?v=62" />
+    <link rel="manifest" href="manifest.webmanifest?v=63" />
     <meta name="theme-color" content="#A3A3EA" />
     <link rel="icon" href="image/astaree-favicon-48.png" />
     <link rel="apple-touch-icon" href="image/astaree-apple-180.png" />
@@ -20,12 +20,12 @@
       href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Nunito+Sans:ital,opsz,wght@0,6..12,200..1000;1,6..12,200..1000&family=Kalam:wght@400;700&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="css/base.css?v=62" />
-    <link rel="stylesheet" href="css/navigation.css?v=62" />
-    <link rel="stylesheet" href="css/budget.css?v=62" />
-    <link rel="stylesheet" href="css/agenda.css?v=62" />
-    <link rel="stylesheet" href="css/confort.css?v=62" />
-    <link rel="stylesheet" href="css/ordinateur.css?v=62" />
+    <link rel="stylesheet" href="css/base.css?v=63" />
+    <link rel="stylesheet" href="css/navigation.css?v=63" />
+    <link rel="stylesheet" href="css/budget.css?v=63" />
+    <link rel="stylesheet" href="css/agenda.css?v=63" />
+    <link rel="stylesheet" href="css/confort.css?v=63" />
+    <link rel="stylesheet" href="css/ordinateur.css?v=63" />
   </head>
 
   <body>
@@ -1538,7 +1538,7 @@
         <h1>Réglages</h1>
 
         <!-- Mon prénom -->
-        <article class="carte">
+        <article id="carte-profil" class="carte">
           <h2>Mon profil</h2>
           <label class="champ">
             Mon prénom
@@ -1608,11 +1608,22 @@
           </label>
         </details>
 
-        <!-- Le bouton + : les 5 raccourcis de l'orbite (orbite.js) -->
+        <!-- La roue du + : les raccourcis qui tournent dans l'arc (orbite.js) -->
         <details id="carte-orbite" class="carte carte-repliable">
-          <summary><h2>Le bouton +</h2></summary>
-          <p class="sous-titre petit">Sur téléphone, le + ouvre un arc avec tes 5 raccourcis préférés. Glisse le doigt à gauche ou à droite pour le faire tourner et voir les autres. <strong id="compte-orbite"></strong></p>
+          <summary><h2>La roue du +</h2></summary>
+          <p class="sous-titre petit">Ceux qui tournent dans la roue du + (sur téléphone). Touche pour enlever ou remettre. <strong id="compte-orbite"></strong></p>
           <div id="choix-orbite" class="choix choix-orbite"></div>
+        </details>
+
+        <!-- Les cartes de l'accueil : ordre et affichage (accueil-cartes.js) -->
+        <details id="carte-accueil-cartes" class="carte carte-repliable">
+          <summary><h2>Les cartes de l'accueil</h2></summary>
+          <p class="sous-titre petit">Change l'ordre avec les flèches, et éteins ce dont tu n'as pas besoin.</p>
+        </details>
+
+        <!-- Le ciel et la lune de l'accueil (les réglages viennent de l'apparence) -->
+        <details id="carte-ciel-accueil" class="carte carte-repliable">
+          <summary><h2>Le ciel et la lune</h2></summary>
         </details>
 
         <!-- Les réglages de l'agenda (une carte qui se replie) -->
@@ -1909,7 +1920,7 @@
         </details>
 
         <!-- Mes données : sauvegarder et restaurer -->
-        <article class="carte">
+        <article id="carte-donnees" class="carte">
           <div class="titre-carte">
             <h2>Mes données</h2>
             <button
@@ -2684,52 +2695,53 @@
     </nav>
 
     <script src="https://unpkg.com/lucide@latest"></script>
-    <script src="js/donnees/stockage.js?v=62"></script>
-    <script src="js/outils/dates.js?v=62"></script>
-    <script src="js/outils/annuler.js?v=62"></script>
-    <script src="js/outils/icones.js?v=62"></script>
-    <script src="js/donnees/astres.js?v=62"></script>
-    <script src="js/donnees/icones-pages.js?v=62"></script>
-    <script src="js/outils/vide.js?v=62"></script>
-    <script src="js/modules/modules.js?v=62"></script>
-    <script src="js/modules/navigation.js?v=62"></script>
-    <script src="js/outils/modifier.js?v=62"></script>
-    <script src="js/modules/infos.js?v=62"></script>
-    <script src="js/modules/accueil.js?v=62"></script>
-    <script src="js/modules/budget.js?v=62"></script>
-    <script src="js/modules/budget-repartition.js?v=62"></script>
-    <script src="js/modules/budget-mois.js?v=62"></script>
-    <script src="js/modules/budget-raccourcis.js?v=62"></script>
-    <script src="js/modules/budget-epargne.js?v=62"></script>
-    <script src="js/modules/budget-point.js?v=62"></script>
-    <script src="js/donnees/sauvegarde.js?v=62"></script>
-    <script src="js/modules/agenda.js?v=62"></script>
-    <script src="js/modules/agenda-vues.js?v=62"></script>
-    <script src="js/modules/agenda-feuille.js?v=62"></script>
-    <script src="js/modules/agenda-reglages.js?v=62"></script>
-    <script src="js/modules/agenda-notifs.js?v=62"></script>
-    <script src="js/modules/accueil-cartes.js?v=62"></script>
-    <script src="js/modules/courses.js?v=62"></script>
-    <script src="js/modules/envies.js?v=62"></script>
-    <script src="js/modules/atelier.js?v=62"></script>
-    <script src="js/modules/soin.js?v=62"></script>
-    <script src="js/donnees/recettes-import.js?v=62"></script>
-    <script src="js/modules/repas.js?v=62"></script>
-    <script src="js/modules/batch.js?v=62"></script>
-    <script src="js/modules/famille.js?v=62"></script>
-    <script src="js/modules/placard.js?v=62"></script>
-    <script src="js/modules/notes.js?v=62"></script>
-    <script src="js/modules/maison.js?v=62"></script>
-    <script src="js/outils/photos.js?v=62"></script>
-    <script src="js/modules/journal.js?v=62"></script>
-    <script src="js/modules/impression.js?v=62"></script>
-    <script src="js/modules/jardin.js?v=62"></script>
-    <script src="js/modules/bienvenue.js?v=62"></script>
-    <script src="js/modules/nouveautes.js?v=62"></script>
-    <script src="js/modules/raccourcis.js?v=62"></script>
-    <script src="js/modules/orbite.js?v=62"></script>
-    <script src="js/modules/moi.js?v=62"></script>
-    <script src="js/modules/ciel.js?v=62"></script>
-    <script src="js/app.js?v=62"></script>
+    <script src="js/donnees/stockage.js?v=63"></script>
+    <script src="js/outils/dates.js?v=63"></script>
+    <script src="js/outils/annuler.js?v=63"></script>
+    <script src="js/outils/icones.js?v=63"></script>
+    <script src="js/donnees/astres.js?v=63"></script>
+    <script src="js/donnees/icones-pages.js?v=63"></script>
+    <script src="js/outils/vide.js?v=63"></script>
+    <script src="js/modules/modules.js?v=63"></script>
+    <script src="js/modules/navigation.js?v=63"></script>
+    <script src="js/outils/modifier.js?v=63"></script>
+    <script src="js/modules/infos.js?v=63"></script>
+    <script src="js/modules/accueil.js?v=63"></script>
+    <script src="js/modules/budget.js?v=63"></script>
+    <script src="js/modules/budget-repartition.js?v=63"></script>
+    <script src="js/modules/budget-mois.js?v=63"></script>
+    <script src="js/modules/budget-raccourcis.js?v=63"></script>
+    <script src="js/modules/budget-epargne.js?v=63"></script>
+    <script src="js/modules/budget-point.js?v=63"></script>
+    <script src="js/donnees/sauvegarde.js?v=63"></script>
+    <script src="js/modules/agenda.js?v=63"></script>
+    <script src="js/modules/agenda-vues.js?v=63"></script>
+    <script src="js/modules/agenda-feuille.js?v=63"></script>
+    <script src="js/modules/agenda-reglages.js?v=63"></script>
+    <script src="js/modules/agenda-notifs.js?v=63"></script>
+    <script src="js/modules/accueil-cartes.js?v=63"></script>
+    <script src="js/modules/courses.js?v=63"></script>
+    <script src="js/modules/envies.js?v=63"></script>
+    <script src="js/modules/atelier.js?v=63"></script>
+    <script src="js/modules/soin.js?v=63"></script>
+    <script src="js/donnees/recettes-import.js?v=63"></script>
+    <script src="js/modules/repas.js?v=63"></script>
+    <script src="js/modules/batch.js?v=63"></script>
+    <script src="js/modules/famille.js?v=63"></script>
+    <script src="js/modules/placard.js?v=63"></script>
+    <script src="js/modules/notes.js?v=63"></script>
+    <script src="js/modules/maison.js?v=63"></script>
+    <script src="js/outils/photos.js?v=63"></script>
+    <script src="js/modules/journal.js?v=63"></script>
+    <script src="js/modules/impression.js?v=63"></script>
+    <script src="js/modules/jardin.js?v=63"></script>
+    <script src="js/modules/bienvenue.js?v=63"></script>
+    <script src="js/modules/nouveautes.js?v=63"></script>
+    <script src="js/modules/raccourcis.js?v=63"></script>
+    <script src="js/modules/orbite.js?v=63"></script>
+    <script src="js/modules/moi.js?v=63"></script>
+    <script src="js/modules/reglages.js?v=63"></script>
+    <script src="js/modules/ciel.js?v=63"></script>
+    <script src="js/app.js?v=63"></script>
   </body>
 </html>

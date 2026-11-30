@@ -107,9 +107,14 @@ function creerBoutonAstre() {
   const bouton = document.createElement("button");
   bouton.type = "button";
   bouton.classList.add("avatar-astre");
-  bouton.setAttribute("aria-label", "Ton astre : le changer dans les réglages");
+  bouton.setAttribute("aria-label", "Mon petit coin");
+  bouton.setAttribute("aria-haspopup", "dialog");
   bouton.appendChild(dessinerAstre(apparence.astre, 52));
-  bouton.addEventListener("click", ouvrirChoixAstre);
+  bouton.addEventListener("click", (e) => {
+    if (typeof ouvrirPetitCoin === "function") ouvrirPetitCoin(bouton);
+    else ouvrirChoixAstre();
+    e.stopPropagation();
+  });
   return bouton;
 }
 
@@ -117,8 +122,8 @@ function ouvrirChoixAstre() {
   afficherEcran("reglages");
   const carte = document.getElementById("carte-apparence");
   if (carte) {
-    carte.open = true;
-    setTimeout(() => document.getElementById("choix-astre").scrollIntoView({ behavior: "smooth", block: "center" }), 80);
+    carte.open = true; // (reglages.js ouvre aussi sa famille)
+    setTimeout(() => document.getElementById("choix-astre").scrollIntoView({ behavior: "smooth", block: "center" }), 120);
   }
 }
 
@@ -187,13 +192,52 @@ function messageDuCiel() {
     // pas grave : on passe au mot doux
   }
   const mots = {
-    aube: ["Une nouvelle journée se lève, tout doux.", "Bien dormi ? Une chose à la fois aujourd'hui.", "Le ciel s'éclaire, prends ton temps."],
-    jour: ["Une étoile à la fois.", "Tu avances, même tout doucement.", "Pense à boire un verre d'eau."],
-    crepuscule: ["La journée se pose doucement.", "Ce qui n'est pas fait attendra demain.", "Un petit moment pour toi ?"],
-    nuit: ["Belle soirée sous les étoiles.", "Le ciel veille, tu peux te reposer.", "Une étoile pour ton journal ?"],
+    aube: [
+      "Une nouvelle journée se lève, tout doux.",
+      "Bien dormi ? Une chose à la fois aujourd'hui.",
+      "Le ciel s'éclaire, prends ton temps.",
+      "Un verre d'eau, une respiration, et on y va.",
+      "Aujourd'hui n'a pas besoin d'être parfait.",
+      "Le soleil se lève aussi doucement que toi.",
+      "Une petite étoile pour bien commencer ?",
+      "Commence par la chose la plus douce.",
+    ],
+    jour: [
+      "Une étoile à la fois.",
+      "Tu avances, même tout doucement.",
+      "Pense à boire un verre d'eau.",
+      "Une pause compte aussi comme un pas.",
+      "Ce que tu as fait ce matin compte déjà.",
+      "Respire : rien ne presse vraiment.",
+      "Un petit pas vaut mieux qu'un grand plan.",
+      "Tu as le droit de faire moins aujourd'hui.",
+    ],
+    crepuscule: [
+      "La journée se pose doucement.",
+      "Ce qui n'est pas fait attendra demain.",
+      "Un petit moment pour toi ?",
+      "Le ciel rosit, tu peux ralentir.",
+      "Regarde tout ce que tu as déjà traversé.",
+      "Un thé, une musique douce, et c'est bien.",
+      "Les étoiles arrivent, la journée se range.",
+      "Tu en as fait assez pour aujourd'hui.",
+    ],
+    nuit: [
+      "Belle soirée sous les étoiles.",
+      "Le ciel veille, tu peux te reposer.",
+      "Une étoile pour ton journal ?",
+      "Ce soir, rien d'autre à porter.",
+      "Demain est une page toute neuve.",
+      "Éteins doucement les écrans, la lune s'occupe du reste.",
+      "Merci à toi pour cette journée.",
+      "Dors bien, petite étoile.",
+    ],
   };
+  // Une phrase différente chaque jour (selon le jour de l'année)
+  const debutAnnee = new Date(new Date().getFullYear(), 0, 0);
+  const jourDeLAnnee = Math.floor((Date.now() - debutAnnee) / 86400000);
   const liste = mots[momentDuCiel()];
-  return liste[new Date().getDate() % liste.length];
+  return liste[jourDeLAnnee % liste.length];
 }
 
 function afficherCielAccueil() {

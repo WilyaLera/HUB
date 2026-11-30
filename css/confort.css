@@ -4812,3 +4812,375 @@ body.orbite-ouverte .barre-nav .bouton-plus {
   font-family: var(--police-texte);
   font-weight: 700;
 }
+
+/* =====================================================
+   v63 : les réglages rangés, et « Mon petit coin »
+   ===================================================== */
+
+/* L'en-tête de l'accueil s'allège : ces boutons vivent dans le petit coin et les réglages */
+#accueil .entete-boutons {
+  display: none;
+}
+
+/* La recherche */
+.recherche-reglages {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 46px;
+  padding: 0 16px;
+  margin-bottom: 12px;
+  border-radius: 999px;
+  background: var(--carte);
+  color: var(--texte-doux);
+  box-shadow: var(--ombre);
+}
+
+.recherche-reglages .icone,
+.recherche-reglages svg {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
+
+.recherche-reglages input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  background: transparent;
+  font: inherit;
+  font-size: 15px;
+  color: var(--texte);
+  outline: none;
+}
+
+/* Une famille : sa tuile, son titre, un petit résumé */
+.famille-reglages {
+  padding: 8px 14px;
+  margin-bottom: 10px;
+}
+
+.famille-reglages[hidden] {
+  display: none;
+}
+
+.famille-entete {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 52px;
+  list-style: none;
+  cursor: pointer;
+}
+
+.famille-entete::-webkit-details-marker {
+  display: none;
+}
+
+.famille-entete .icone-page {
+  border-radius: 13px;
+}
+
+.famille-texte {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
+}
+
+.famille-texte strong {
+  font-size: 16px;
+}
+
+.famille-texte span {
+  font-size: 13px;
+  color: var(--texte-doux);
+}
+
+.famille-entete > .icone,
+.famille-entete > svg:last-child {
+  width: 20px;
+  height: 20px;
+  color: var(--texte-doux);
+  transition: transform 0.2s;
+}
+
+.famille-reglages[open] > .famille-entete > .icone,
+.famille-reglages[open] > .famille-entete > svg:last-child {
+  transform: rotate(180deg);
+}
+
+/* Les cartes, dedans : de simples lignes */
+.famille-reglages > .dans-famille {
+  margin: 0;
+  padding: 4px 2px 6px;
+  border-radius: 0;
+  border-top: 1px solid var(--trait);
+  box-shadow: none;
+  background: transparent;
+}
+
+.famille-reglages > .dans-famille > summary h2,
+.famille-reglages > .dans-famille > h2 {
+  font-family: var(--police-texte);
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.famille-reglages > .dans-famille.cachee-recherche {
+  display: none;
+}
+
+/* La roue du + : des pastilles qu'on enlève ou remet */
+.choix-orbite {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.pastille-roue {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1.5px solid var(--lavande);
+  background: var(--carte);
+  color: var(--texte);
+  font-family: var(--police-texte);
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.pastille-roue.hors-roue {
+  border-style: dashed;
+  background: transparent;
+  color: var(--texte-doux);
+}
+
+.pastille-roue-point {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+}
+
+.pastille-roue.hors-roue .pastille-roue-point {
+  opacity: 0.45;
+}
+
+/* Les cartes de l'accueil : interrupteur, nom, flèches */
+.ligne-carte-accueil {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 52px;
+  border-top: 1px solid var(--trait);
+  border-bottom: none;
+}
+
+.ligne-carte-accueil input.interrupteur {
+  width: 52px;
+  height: 32px;
+  order: 3;
+  flex-shrink: 0;
+  margin-left: 4px;
+}
+
+.ligne-carte-accueil .bouton-rond-petit {
+  order: 2;
+  flex-shrink: 0;
+}
+
+.ligne-carte-accueil-texte {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ---------- Mon petit coin ---------- */
+.voile-coin {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  background: rgba(30, 27, 68, 0.4);
+}
+
+.voile-coin[hidden],
+.petit-coin[hidden] {
+  display: none;
+}
+
+.petit-coin {
+  position: fixed;
+  z-index: 41;
+  width: min(340px, calc(100vw - 24px));
+  box-sizing: border-box;
+  padding: 16px 18px 10px;
+  border-radius: 26px;
+  background: var(--fond);
+  color: var(--texte);
+  box-shadow: 0 16px 40px rgba(30, 27, 68, 0.35);
+  animation: ouvrir-coin 0.2s ease-out;
+}
+
+@keyframes ouvrir-coin {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.97);
+  }
+}
+
+[data-calme] .petit-coin {
+  animation: none;
+}
+
+.petit-coin-pointe {
+  position: absolute;
+  right: 26px;
+  top: -7px;
+  width: 16px;
+  height: 16px;
+  background: var(--fond);
+  transform: rotate(45deg);
+  border-radius: 3px;
+}
+
+.petit-coin-haut {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-bottom: 12px;
+  margin-bottom: 4px;
+  border-bottom: 1px solid var(--trait);
+}
+
+.petit-coin-haut svg {
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.petit-coin-haut strong {
+  display: block;
+  font-family: var(--police-titre);
+  font-weight: 400;
+  font-size: 20px;
+}
+
+.petit-coin-sous {
+  font-size: 13px;
+  color: var(--texte-doux);
+}
+
+.petit-coin-sous .lien {
+  font-size: 13px;
+  padding: 0;
+  min-height: 0;
+}
+
+.ligne-coin {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 52px;
+  padding: 4px 0;
+  border: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.ligne-coin-icone {
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 14px;
+  color: #2e2a5c;
+  overflow: hidden;
+}
+
+.ligne-coin-icone .icone,
+.ligne-coin-icone > svg:not(.icone-page) {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+}
+
+.ligne-coin-texte {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
+}
+
+.ligne-coin-texte strong {
+  font-size: 15px;
+}
+
+.ligne-coin-texte span {
+  font-size: 12px;
+  color: var(--texte-doux);
+}
+
+.ligne-coin > .icone,
+.ligne-coin > svg:last-child {
+  width: 18px;
+  height: 18px;
+  color: var(--texte-doux);
+}
+
+.petit-coin-etiquette {
+  margin: 8px 0 8px;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--texte-doux);
+}
+
+.petit-coin-ciels {
+  display: flex;
+  gap: 10px;
+  padding-bottom: 12px;
+  margin-bottom: 4px;
+  border-bottom: 1px solid var(--trait);
+}
+
+.pastille-ciel-ronde {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 3px solid var(--carte);
+  padding: 0;
+  cursor: pointer;
+  box-shadow: 0 0 0 1px var(--trait);
+}
+
+.pastille-ciel-ronde.choisi {
+  box-shadow: 0 0 0 3px var(--texte);
+}
+
+.pastille-ciel-ronde.ciel-clair { background: linear-gradient(160deg, #8e9fe6, #b9a6ee); }
+.pastille-ciel-ronde.ciel-aube { background: linear-gradient(160deg, #f1a48c, #e9a3bd); }
+.pastille-ciel-ronde.ciel-printemps { background: linear-gradient(160deg, #c3a6ee, #cfe4a6); }
+.pastille-ciel-ronde.ciel-crepuscule { background: linear-gradient(160deg, #4b4a8f, #7c68b6); }
+.pastille-ciel-ronde.ciel-nuit { background: linear-gradient(180deg, #1e1b44, #3a3670); }
+
+/* les pastilles de ciel rondes n'ont pas besoin du petit rond de .pastille-ciel */
+.pastille-ciel-ronde::before {
+  display: none;
+}
+
+.petit-coin-version {
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: var(--or);
+  color: #2e2a5c;
+  font-size: 12px;
+  font-weight: 800;
+}
