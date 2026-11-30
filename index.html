@@ -7,7 +7,7 @@
       content="width=device-width, initial-scale=1.0, viewport-fit=cover"
     />
     <!-- L'appli installable (PWA) -->
-    <link rel="manifest" href="manifest.webmanifest?v=61" />
+    <link rel="manifest" href="manifest.webmanifest?v=62" />
     <meta name="theme-color" content="#A3A3EA" />
     <link rel="icon" href="image/astaree-favicon-48.png" />
     <link rel="apple-touch-icon" href="image/astaree-apple-180.png" />
@@ -20,12 +20,12 @@
       href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Nunito+Sans:ital,opsz,wght@0,6..12,200..1000;1,6..12,200..1000&family=Kalam:wght@400;700&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="css/base.css?v=61" />
-    <link rel="stylesheet" href="css/navigation.css?v=61" />
-    <link rel="stylesheet" href="css/budget.css?v=61" />
-    <link rel="stylesheet" href="css/agenda.css?v=61" />
-    <link rel="stylesheet" href="css/confort.css?v=61" />
-    <link rel="stylesheet" href="css/ordinateur.css?v=61" />
+    <link rel="stylesheet" href="css/base.css?v=62" />
+    <link rel="stylesheet" href="css/navigation.css?v=62" />
+    <link rel="stylesheet" href="css/budget.css?v=62" />
+    <link rel="stylesheet" href="css/agenda.css?v=62" />
+    <link rel="stylesheet" href="css/confort.css?v=62" />
+    <link rel="stylesheet" href="css/ordinateur.css?v=62" />
   </head>
 
   <body>
@@ -2586,7 +2586,19 @@
         </label>
 
         <div id="bloc-element-heure">
-          <input id="element-heure" class="champ-date" type="time" />
+          <input id="element-heure" class="champ-date" type="time" aria-label="Heure de début" />
+          <!-- L'heure de fin : facultative (un rendez-vous peut n'avoir qu'un début) -->
+          <div id="bloc-element-fin" class="bloc-fin">
+            <label class="etiquette-fin" for="element-fin">Jusqu'à <span class="petit">(si tu veux)</span></label>
+            <div class="ligne-fin">
+              <input id="element-fin" class="champ-date" type="time" />
+              <div class="choix-duree" aria-label="Durée rapide">
+                <button type="button" class="pastille" data-duree="30">30 min</button>
+                <button type="button" class="pastille" data-duree="60">1 h</button>
+                <button type="button" class="pastille" data-duree="120">2 h</button>
+              </div>
+            </div>
+          </div>
           <label class="point-oubli">
             <input type="checkbox" id="element-journee" />
             Toute la journée
@@ -2672,52 +2684,52 @@
     </nav>
 
     <script src="https://unpkg.com/lucide@latest"></script>
-    <script src="js/donnees/stockage.js?v=61"></script>
-    <script src="js/outils/dates.js?v=61"></script>
-    <script src="js/outils/annuler.js?v=61"></script>
-    <script src="js/outils/icones.js?v=61"></script>
-    <script src="js/donnees/astres.js?v=61"></script>
-    <script src="js/donnees/icones-pages.js?v=61"></script>
-    <script src="js/outils/vide.js?v=61"></script>
-    <script src="js/modules/modules.js?v=61"></script>
-    <script src="js/modules/navigation.js?v=61"></script>
-    <script src="js/outils/modifier.js?v=61"></script>
-    <script src="js/modules/infos.js?v=61"></script>
-    <script src="js/modules/accueil.js?v=61"></script>
-    <script src="js/modules/budget.js?v=61"></script>
-    <script src="js/modules/budget-repartition.js?v=61"></script>
-    <script src="js/modules/budget-mois.js?v=61"></script>
-    <script src="js/modules/budget-raccourcis.js?v=61"></script>
-    <script src="js/modules/budget-epargne.js?v=61"></script>
-    <script src="js/modules/budget-point.js?v=61"></script>
-    <script src="js/donnees/sauvegarde.js?v=61"></script>
-    <script src="js/modules/agenda.js?v=61"></script>
-    <script src="js/modules/agenda-vues.js?v=61"></script>
-    <script src="js/modules/agenda-feuille.js?v=61"></script>
-    <script src="js/modules/agenda-reglages.js?v=61"></script>
-    <script src="js/modules/agenda-notifs.js?v=61"></script>
-    <script src="js/modules/accueil-cartes.js?v=61"></script>
-    <script src="js/modules/courses.js?v=61"></script>
-    <script src="js/modules/envies.js?v=61"></script>
-    <script src="js/modules/atelier.js?v=61"></script>
-    <script src="js/modules/soin.js?v=61"></script>
-    <script src="js/donnees/recettes-import.js?v=61"></script>
-    <script src="js/modules/repas.js?v=61"></script>
-    <script src="js/modules/batch.js?v=61"></script>
-    <script src="js/modules/famille.js?v=61"></script>
-    <script src="js/modules/placard.js?v=61"></script>
-    <script src="js/modules/notes.js?v=61"></script>
-    <script src="js/modules/maison.js?v=61"></script>
-    <script src="js/outils/photos.js?v=61"></script>
-    <script src="js/modules/journal.js?v=61"></script>
-    <script src="js/modules/impression.js?v=61"></script>
-    <script src="js/modules/jardin.js?v=61"></script>
-    <script src="js/modules/bienvenue.js?v=61"></script>
-    <script src="js/modules/nouveautes.js?v=61"></script>
-    <script src="js/modules/raccourcis.js?v=61"></script>
-    <script src="js/modules/orbite.js?v=61"></script>
-    <script src="js/modules/moi.js?v=61"></script>
-    <script src="js/modules/ciel.js?v=61"></script>
-    <script src="js/app.js?v=61"></script>
+    <script src="js/donnees/stockage.js?v=62"></script>
+    <script src="js/outils/dates.js?v=62"></script>
+    <script src="js/outils/annuler.js?v=62"></script>
+    <script src="js/outils/icones.js?v=62"></script>
+    <script src="js/donnees/astres.js?v=62"></script>
+    <script src="js/donnees/icones-pages.js?v=62"></script>
+    <script src="js/outils/vide.js?v=62"></script>
+    <script src="js/modules/modules.js?v=62"></script>
+    <script src="js/modules/navigation.js?v=62"></script>
+    <script src="js/outils/modifier.js?v=62"></script>
+    <script src="js/modules/infos.js?v=62"></script>
+    <script src="js/modules/accueil.js?v=62"></script>
+    <script src="js/modules/budget.js?v=62"></script>
+    <script src="js/modules/budget-repartition.js?v=62"></script>
+    <script src="js/modules/budget-mois.js?v=62"></script>
+    <script src="js/modules/budget-raccourcis.js?v=62"></script>
+    <script src="js/modules/budget-epargne.js?v=62"></script>
+    <script src="js/modules/budget-point.js?v=62"></script>
+    <script src="js/donnees/sauvegarde.js?v=62"></script>
+    <script src="js/modules/agenda.js?v=62"></script>
+    <script src="js/modules/agenda-vues.js?v=62"></script>
+    <script src="js/modules/agenda-feuille.js?v=62"></script>
+    <script src="js/modules/agenda-reglages.js?v=62"></script>
+    <script src="js/modules/agenda-notifs.js?v=62"></script>
+    <script src="js/modules/accueil-cartes.js?v=62"></script>
+    <script src="js/modules/courses.js?v=62"></script>
+    <script src="js/modules/envies.js?v=62"></script>
+    <script src="js/modules/atelier.js?v=62"></script>
+    <script src="js/modules/soin.js?v=62"></script>
+    <script src="js/donnees/recettes-import.js?v=62"></script>
+    <script src="js/modules/repas.js?v=62"></script>
+    <script src="js/modules/batch.js?v=62"></script>
+    <script src="js/modules/famille.js?v=62"></script>
+    <script src="js/modules/placard.js?v=62"></script>
+    <script src="js/modules/notes.js?v=62"></script>
+    <script src="js/modules/maison.js?v=62"></script>
+    <script src="js/outils/photos.js?v=62"></script>
+    <script src="js/modules/journal.js?v=62"></script>
+    <script src="js/modules/impression.js?v=62"></script>
+    <script src="js/modules/jardin.js?v=62"></script>
+    <script src="js/modules/bienvenue.js?v=62"></script>
+    <script src="js/modules/nouveautes.js?v=62"></script>
+    <script src="js/modules/raccourcis.js?v=62"></script>
+    <script src="js/modules/orbite.js?v=62"></script>
+    <script src="js/modules/moi.js?v=62"></script>
+    <script src="js/modules/ciel.js?v=62"></script>
+    <script src="js/app.js?v=62"></script>
   </body>
 </html>

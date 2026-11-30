@@ -10,6 +10,13 @@
 
 const NOUVEAUTES = [
   {
+    version: 62,
+    date: "30 novembre 2026",
+    points: [
+      ["clock", "Une heure de fin", "Un événement peut maintenant avoir une heure de fin (si tu veux) : tape-la, ou choisis 30 min, 1 h ou 2 h. Dans la vue Jour, le rendez-vous en cours brille un peu."],
+    ],
+  },
+  {
     version: 61,
     date: "29 novembre 2026",
     points: [

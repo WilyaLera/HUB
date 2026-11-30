@@ -18,7 +18,7 @@ const etatResume = document.getElementById("etat-resume");
 function resumeDuJour(dateTexte) {
   return {
     evenements: evenementsDuJour(dateTexte).map((ev) => ({
-      heure: ev.heure,
+      heure: ev.heure && ev.heureFin ? `${ev.heure}–${ev.heureFin}` : ev.heure,
       titre: titreAffiche(ev, dateTexte),
     })),
     taches: tachesDuJour(dateTexte).filter((t) => !estFait(t, dateTexte)).length,

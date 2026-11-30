@@ -54,6 +54,32 @@ const elementDate = document.getElementById("element-date");
 const elementSansDate = document.getElementById("element-sans-date");
 const elementHeure = document.getElementById("element-heure");
 const elementJournee = document.getElementById("element-journee");
+const elementFin = document.getElementById("element-fin");
+
+// "10:30" + 90 → "12:00" (on s'arrête à 23:59 : pas de rendez-vous sur deux jours ici)
+function ajouterMinutes(heure, minutes) {
+  const [h, m] = heure.split(":").map(Number);
+  const total = Math.min(h * 60 + m + minutes, 23 * 60 + 59);
+  return `${String(Math.floor(total / 60)).padStart(2, "0")}:${String(total % 60).padStart(2, "0")}`;
+}
+
+// Les petites durées rapides : remplissent l'heure de fin à partir du début
+document.querySelectorAll(".choix-duree [data-duree]").forEach((bouton) => {
+  bouton.addEventListener("click", () => {
+    elementFin.value = ajouterMinutes(elementHeure.value || "09:00", Number(bouton.dataset.duree));
+  });
+});
+// Si on avance le début, la fin suit (la durée reste la même)
+let ancienDebut = "";
+elementHeure.addEventListener("focus", () => (ancienDebut = elementHeure.value));
+elementHeure.addEventListener("change", () => {
+  if (!elementFin.value || !ancienDebut || !elementHeure.value) return;
+  const [h1, m1] = ancienDebut.split(":").map(Number);
+  const [h2, m2] = elementFin.value.split(":").map(Number);
+  const duree = h2 * 60 + m2 - (h1 * 60 + m1);
+  if (duree > 0) elementFin.value = ajouterMinutes(elementHeure.value, duree);
+  ancienDebut = elementHeure.value;
+});
 const elementUrgent = document.getElementById("element-urgent");
 const elementLimite = document.getElementById("element-limite");
 const elementNaissance = document.getElementById("element-naissance");
@@ -139,6 +165,7 @@ function adapterFeuilleElement() {
   document.getElementById("bloc-element-heure").hidden = tache || anniversaire;
 
   elementHeure.hidden = elementJournee.checked;
+  document.getElementById("bloc-element-fin").hidden = elementJournee.checked;
   document.getElementById("supprimer-element").hidden = !enModification;
 
   // Les dates rapides (pas pour un anniversaire : on choisit sa vraie date)
@@ -236,6 +263,7 @@ function ouvrirFeuilleElement(element, propose = {}) {
   // « Toute la journée » : seulement pour un événement existant sans heure
   elementJournee.checked = Boolean(element) && element.type === "evenement" && !element.heure;
   elementHeure.value = valeurs.heure || "09:00";
+  elementFin.value = valeurs.heureFin || "";
   elementDehors.checked = Boolean(element && element.repasDehors);
   dehorsTouche = Boolean(element); // un événement existant garde ton choix
   elementUrgent.checked = Boolean(valeurs.urgent);
@@ -308,6 +336,9 @@ formElement.addEventListener("submit", (evenement) => {
     // Une tâche « sans date » va dans le pense-bête
     date: tache && elementSansDate.checked ? "" : elementDate.value,
     heure: !tache && !elementJournee.checked ? elementHeure.value : "",
+    // La fin n'a de sens qu'après le début
+    heureFin:
+      !tache && !elementJournee.checked && elementFin.value && elementFin.value > elementHeure.value ? elementFin.value : "",
     categorie: categorieCochee ? categorieCochee.value : agenda.categories[0].code,
     urgent: tache && elementUrgent.checked,
     dateLimite: tache ? elementLimite.value : "",
@@ -318,11 +349,17 @@ formElement.addEventListener("submit", (evenement) => {
     repasDehors: !tache && !anniversaire && elementDehors.checked,
   };
 
+  // Une fin avant le début : on ne la garde pas, et on le dit gentiment
+  if (!tache && !anniversaire && !elementJournee.checked && elementFin.value && !valeurs.heureFin) {
+    setTimeout(() => montrerPetitMessage("L'heure de fin était avant le début : je l'ai laissée de côté"), 400);
+  }
+
   // Un anniversaire : chaque année, toute la journée, sa couleur à lui
   if (anniversaire) {
     valeurs.recurrence = "annee";
     valeurs.finRepetition = "";
     valeurs.heure = "";
+    valeurs.heureFin = "";
     valeurs.categorie = ANNIVERSAIRE.code;
   }
 

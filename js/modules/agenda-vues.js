@@ -312,7 +312,12 @@ function afficherVueJour() {
         groupe.appendChild(creerTraitMaintenant());
         traitPlace = true;
       }
-      groupe.appendChild(creerLigneElement(ev, { date: jourChoisi }));
+      const ligne = creerLigneElement(ev, { date: jourChoisi });
+      // En ce moment : commencé, et pas encore fini
+      if (estAujourdhui && ev.heure && ev.heureFin && ev.heure <= maintenant && maintenant < ev.heureFin) {
+        ligne.classList.add("en-ce-moment");
+      }
+      groupe.appendChild(ligne);
     });
     if (duMoment.length === 0) {
       groupe.appendChild(creerMessageVide(moment.vide));

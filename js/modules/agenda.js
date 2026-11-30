@@ -333,6 +333,13 @@ function creerLigneElement(element, options = {}) {
     const heure = document.createElement("span");
     heure.classList.add("agenda-heure");
     heure.textContent = element.heure || "Journée";
+    if (element.heure && element.heureFin) {
+      const fin = document.createElement("span");
+      fin.classList.add("agenda-heure-fin");
+      fin.textContent = element.heureFin;
+      heure.appendChild(fin);
+      heure.setAttribute("aria-label", `De ${element.heure} à ${element.heureFin}`);
+    }
     if (element.anniversaire) heure.replaceChildren(creerIcone("cake"));
     if (element.estFerie) heure.textContent = "Férié";
     ligne.appendChild(heure);

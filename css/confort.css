@@ -4743,3 +4743,72 @@ body.orbite-ouverte .barre-nav .bouton-plus {
 .orbite-plus .orbite-piste {
   touch-action: none;
 }
+
+/* ---------- Événements : l'heure de fin (facultative) ---------- */
+.bloc-fin {
+  margin-top: 10px;
+}
+
+.bloc-fin[hidden] {
+  display: none;
+}
+
+.etiquette-fin {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--texte-doux);
+}
+
+.etiquette-fin .petit {
+  font-weight: 400;
+}
+
+.ligne-fin {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.choix-duree {
+  display: flex;
+  gap: 6px;
+}
+
+.choix-duree .pastille {
+  min-height: 44px;
+}
+
+/* Dans les listes : le début, et la fin juste dessous en plus petit */
+.agenda-heure-fin {
+  display: block;
+  font-size: 11px;
+  font-weight: 600;
+  opacity: 0.75;
+}
+
+/* La frise : le rendez-vous en cours brille un peu */
+.frise-jour .ligne-agenda.en-ce-moment {
+  background: color-mix(in srgb, var(--or) 16%, var(--carte));
+  border-radius: 14px;
+  padding-left: 8px;
+  padding-right: 8px;
+}
+
+.frise-jour .moment-frise .ligne-agenda.en-ce-moment::before {
+  background: var(--or);
+  opacity: 1;
+  width: 12px;
+  height: 12px;
+  margin-top: -6px;
+  left: -33px;
+}
+
+.choix-duree .pastille {
+  background: var(--carte);
+  color: var(--texte);
+  font-family: var(--police-texte);
+  font-weight: 700;
+}
