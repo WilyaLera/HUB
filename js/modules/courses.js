@@ -56,32 +56,108 @@ function rayonDe(id) {
 // sinon quelques mots-clés, sinon « Autre » (le dernier rayon).
 
 const MOTS_DES_RAYONS = {
-  "Fruits & légumes": ["pomme", "banane", "tomate", "salade", "carotte", "oignon", "ail", "citron", "avocat", "courgette", "concombre", "poivron", "chou", "fruit", "légume", "patate", "papaye", "mangue", "ananas", "orange", "herbe", "persil", "gingembre", "manioc", "igname"],
-  "Boulangerie": ["pain", "baguette", "brioche", "croissant", "viennoiserie"],
-  "Frais & crèmerie": ["lait", "beurre", "yaourt", "fromage", "crème", "oeuf", "œuf", "jambon", "lardon", "margarine"],
-  "Viande & poisson": ["poulet", "boeuf", "bœuf", "steak", "viande", "poisson", "saumon", "crevette", "cerf", "porc", "saucisse", "dinde", "agneau"],
-  "Épicerie salée": ["riz", "pâte", "pates", "farine", "huile", "sel", "poivre", "conserve", "sauce", "thon", "lentille", "haricot", "épice", "bouillon", "vinaigre", "moutarde", "ketchup", "mayonnaise", "nouille", "semoule", "chips"],
-  "Épicerie sucrée": ["sucre", "chocolat", "biscuit", "gâteau", "café", "thé", "confiture", "céréale", "miel", "compote", "nutella"],
-  "Surgelés": ["glace", "surgelé", "frite", "pizza surgelée"],
-  "Boissons": ["eau", "jus", "soda", "coca", "bière", "vin", "sirop"],
+  "Fruits & légumes": [
+    "pomme", "banane", "tomate", "salade", "laitue", "roquette", "mâche", "carotte", "oignon", "échalote", "ail", "citron", "lime",
+    "avocat", "courgette", "concombre", "poivron", "piment", "chou", "brocoli", "épinard", "poireau", "champignon", "aubergine",
+    "haricot vert", "haricots verts", "patate", "pomme de terre", "pommes de terre", "navet", "radis", "betterave", "potiron",
+    "citrouille", "butternut", "céleri", "fenouil", "pak-choï", "pak choï", "pak choi", "bok choy", "fruit", "légume", "papaye",
+    "mangue", "ananas", "orange", "mandarine", "kiwi", "fraise", "framboise", "raisin", "poire", "pêche", "abricot", "cerise",
+    "melon", "pastèque", "litchi", "fruit de la passion", "herbe", "persil", "coriandre", "basilic", "menthe", "ciboulette",
+    "aneth", "thym", "romarin", "gingembre", "manioc", "igname", "taro", "germes de soja", "pousses",
+  ],
+  "Boulangerie": ["pain", "baguette", "brioche", "croissant", "viennoiserie", "pain de mie", "pains burger"],
+  "Frais & crèmerie": [
+    "lait", "beurre", "yaourt", "skyr", "fromage", "fromage blanc", "crème", "crème fraîche", "oeuf", "œuf", "jambon", "lardon",
+    "bacon", "chorizo", "margarine", "mozzarella", "feta", "parmesan", "emmental", "gruyère", "comté", "cheddar", "chèvre",
+    "ricotta", "mascarpone", "raclette", "tofu", "gnocchi", "pâte feuilletée", "pâte brisée", "pâte à pizza", "pâte sablée",
+  ],
+  "Viande & poisson": [
+    "poulet", "boeuf", "bœuf", "steak", "viande", "haché", "hachée", "escalope", "poisson", "saumon", "thon frais", "crevette",
+    "cabillaud", "colin", "calamar", "moule", "crabe", "cerf", "porc", "saucisse", "merguez", "chipolata", "dinde", "agneau",
+    "canard", "veau", "côte", "filet mignon",
+  ],
+  "Épicerie salée": [
+    "riz", "pâte", "pâtes", "pates", "spaghetti", "tagliatelle", "penne", "macaroni", "coquillettes", "farine", "huile", "sel",
+    "poivre", "conserve", "sauce", "sauce soja", "thon", "lentille", "haricot", "haricots rouges", "pois chiche", "maïs",
+    "épice", "curry", "paprika", "cumin", "curcuma", "bouillon", "vinaigre", "moutarde", "ketchup", "mayonnaise", "nouille",
+    "vermicelle", "ramen", "udon", "semoule", "boulgour", "quinoa", "chips", "olive", "câpre", "cornichon", "lait de coco",
+    "crème de coco", "coulis de tomate", "tomates concassées", "tomate concassée", "tomates pelées", "concentré de tomate",
+    "chapelure", "levure", "fécule", "maïzena", "tortilla", "wrap", "sésame", "cacahuète", "mirin", "panko", "bouillon cube",
+  ],
+  "Épicerie sucrée": [
+    "sucre", "chocolat", "biscuit", "gâteau", "café", "thé", "confiture", "céréale", "miel", "compote", "nutella", "cannelle",
+    "vanille", "amande", "noisette", "noix", "raisins secs", "flocons d'avoine", "pépites",
+  ],
+  "Surgelés": ["glace", "surgelé", "surgelés", "frite", "pizza surgelée", "petits pois surgelés"],
+  "Boissons": ["eau", "eau gazeuse", "jus", "soda", "coca", "bière", "vin", "sirop", "limonade"],
   "Hygiène": ["savon", "shampoing", "shampooing", "dentifrice", "brosse à dent", "déodorant", "papier toilette", "coton", "rasoir", "gel douche", "serviette hygiénique", "mouchoir"],
   "Entretien": ["lessive", "éponge", "liquide vaisselle", "javel", "sac poubelle", "nettoyant", "adoucissant", "essuie-tout", "sopalin", "pastille lave-vaisselle"],
   "Animaux": ["croquette", "litière", "pâtée", "friandise"],
 };
+
+// Un mot-clé compte seulement au début d'un mot : « eau » trouve « eau gazeuse »,
+// mais plus « poireau » (avant, le poireau finissait dans les boissons !).
+// Et c'est le mot-clé le plus long qui gagne : « lait de coco » bat « lait ».
+function motDansLeNom(cle, mot) {
+  let i = cle.indexOf(mot);
+  while (i >= 0) {
+    if (i === 0 || !/[a-zà-ÿœ]/.test(cle[i - 1])) return true;
+    i = cle.indexOf(mot, i + 1);
+  }
+  return false;
+}
+
+function devinerRayonParMots(cle) {
+  let meilleur = null;
+  let longueur = 0;
+  for (const [nomRayon, mots] of Object.entries(MOTS_DES_RAYONS)) {
+    const rayon = courses.rayons.find((r) => r.nom === nomRayon);
+    if (!rayon) continue; // seulement si tu as gardé ce rayon
+    mots.forEach((mot) => {
+      if (mot.length > longueur && motDansLeNom(cle, mot)) {
+        meilleur = rayon.id;
+        longueur = mot.length;
+      }
+    });
+  }
+  return meilleur;
+}
 
 function devinerRayon(nom) {
   const cle = nom.trim().toLowerCase();
   // 1. La mémoire (si le rayon existe encore)
   const memorise = courses.memoire[cle];
   if (memorise && courses.rayons.some((r) => r.id === memorise)) return memorise;
-  // 2. Les mots-clés (seulement si tu as gardé ce rayon)
-  for (const [nomRayon, mots] of Object.entries(MOTS_DES_RAYONS)) {
-    const rayon = courses.rayons.find((r) => r.nom === nomRayon);
-    if (rayon && mots.some((mot) => cle.includes(mot))) return rayon.id;
-  }
-  // 3. Le dernier rayon (« Autre », sauf si tu l'as renommé)
-  return courses.rayons[courses.rayons.length - 1].id;
+  // 2. Les mots-clés
+  // 3. Sinon le dernier rayon (« Autre », sauf si tu l'as renommé)
+  return devinerRayonParMots(cle) || courses.rayons[courses.rayons.length - 1].id;
 }
+
+// V69 : on range à nouveau ce que l'ancienne devinette avait mal placé
+// (seulement si le rayon venait de la devinette, pas d'un choix à toi)
+(function rerangerUneFois() {
+  if (courses.rayonsV69) return;
+  const ancienneDevinette = (cle) => {
+    for (const [nomRayon, mots] of Object.entries({ Boissons: ["eau", "vin"], "Frais & crèmerie": ["lait"], "Fruits & légumes": ["ail"] })) {
+      const rayon = courses.rayons.find((r) => r.nom === nomRayon);
+      if (rayon && mots.some((m) => cle.includes(m) && !motDansLeNom(cle, m))) return rayon.id;
+    }
+    return null;
+  };
+  const autre = courses.rayons[courses.rayons.length - 1].id;
+  courses.articles.forEach((article) => {
+    const cle = article.nom.trim().toLowerCase();
+    const mal = ancienneDevinette(cle);
+    const nouveau = devinerRayonParMots(cle);
+    // mal rangé par un bout de mot, ou resté dans « Autre » alors qu'on sait maintenant où il va
+    if (nouveau && ((mal && article.rayonId === mal) || article.rayonId === autre) && nouveau !== article.rayonId) {
+      article.rayonId = nouveau;
+      if (courses.memoire[cle] === mal || courses.memoire[cle] === autre) delete courses.memoire[cle];
+    }
+  });
+  courses.rayonsV69 = true;
+  sauvegarderCourses();
+})();
 
 // ---------- 3. Afficher la liste ----------
 

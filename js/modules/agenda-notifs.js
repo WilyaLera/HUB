@@ -70,7 +70,7 @@ async function activerResume() {
   preparerResume();
 
   // Un premier résumé tout de suite, pour voir à quoi ça ressemble
-  sw.showNotification("Mon Hub · Aujourd'hui", {
+  sw.showNotification("Astarée · Aujourd'hui", {
     body: texteResume(resumeDuJour(aujourdhuiEnTexte())),
     icon: "image/astaree-192.png",
     badge: "image/badge-96.png", // la petite icône de la barre du haut

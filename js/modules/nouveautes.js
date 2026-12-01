@@ -10,6 +10,35 @@
 
 const NOUVEAUTES = [
   {
+    version: 69,
+    date: "1er décembre 2026",
+    points: [
+      ["shopping-basket", "Des courses mieux rangées", "Le poireau ne finit plus dans les boissons ! L'appli reconnaît beaucoup plus d'articles (herbes, champignons, olives, fromages, lait de coco…) et range à nouveau ceux qu'elle avait mal placés."],
+    ],
+  },
+  {
+    version: 68,
+    date: "1er décembre 2026",
+    points: [
+      ["star", "Le journal en étoiles", "L'objectif doux du journal devient une petite constellation : une étoile dorée s'allume pour chaque semaine réussie."],
+      ["palette", "Printemps plus doux", "Le ciel Printemps passe du lilas au matcha par une touche crème, sans gris."],
+    ],
+  },
+  {
+    version: 67,
+    date: "1er décembre 2026",
+    points: [
+      ["printer", "Un menu du frigo tout joli", "Le menu imprimé a son petit ciel en bandeau, ton logo, une carte par jour (le week-end en pêche), et un soleil ou une lune pour chaque repas."],
+    ],
+  },
+  {
+    version: 66,
+    date: "1er décembre 2026",
+    points: [
+      ["printer", "Imprimer toute la semaine", "Dans Repas, le bouton d'impression propose le menu pour le frigo, les recettes de la semaine (au bon nombre de portions) et la liste de courses qui va avec, rangée par rayon, sans ce qui est déjà au placard."],
+    ],
+  },
+  {
     version: 65,
     date: "30 novembre 2026",
     points: [

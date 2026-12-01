@@ -7,7 +7,7 @@
       content="width=device-width, initial-scale=1.0, viewport-fit=cover"
     />
     <!-- L'appli installable (PWA) -->
-    <link rel="manifest" href="manifest.webmanifest?v=65" />
+    <link rel="manifest" href="manifest.webmanifest?v=69" />
     <meta name="theme-color" content="#A3A3EA" />
     <link rel="icon" href="image/astaree-favicon-48.png" />
     <link rel="apple-touch-icon" href="image/astaree-apple-180.png" />
@@ -20,12 +20,12 @@
       href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Nunito+Sans:ital,opsz,wght@0,6..12,200..1000;1,6..12,200..1000&family=Kalam:wght@400;700&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="css/base.css?v=65" />
-    <link rel="stylesheet" href="css/navigation.css?v=65" />
-    <link rel="stylesheet" href="css/budget.css?v=65" />
-    <link rel="stylesheet" href="css/agenda.css?v=65" />
-    <link rel="stylesheet" href="css/confort.css?v=65" />
-    <link rel="stylesheet" href="css/ordinateur.css?v=65" />
+    <link rel="stylesheet" href="css/base.css?v=69" />
+    <link rel="stylesheet" href="css/navigation.css?v=69" />
+    <link rel="stylesheet" href="css/budget.css?v=69" />
+    <link rel="stylesheet" href="css/agenda.css?v=69" />
+    <link rel="stylesheet" href="css/confort.css?v=69" />
+    <link rel="stylesheet" href="css/ordinateur.css?v=69" />
   </head>
 
   <body>
@@ -341,7 +341,7 @@
           <div id="prets-repas" class="carte" hidden></div>
           <div id="reserve-repas" class="carte" hidden></div>
           <button type="button" id="imprimer-repas" class="lien lien-imprimer">
-            <i data-lucide="printer"></i> Imprimer le menu pour le frigo
+            <i data-lucide="printer"></i> Imprimer la semaine (menu, recettes, courses)
           </button>
           <button type="button" id="repas-vers-courses" class="bouton bouton-large" data-module="courses">
             <i data-lucide="shopping-basket"></i> Ajouter des jours aux courses
@@ -2282,6 +2282,34 @@
       <button type="button" id="valider-courses-repas" class="bouton bouton-large">Ajouter aux courses</button>
     </div>
 
+    <!-- Imprimer la semaine : ce qu'on veut sur papier (impression.js) -->
+    <div id="feuille-impression" class="feuille" hidden>
+      <div class="feuille-haut">
+        <h2>Imprimer la semaine</h2>
+        <button type="button" id="fermer-impression" class="bouton-supprimer" aria-label="Fermer"><i data-lucide="x"></i></button>
+      </div>
+      <p id="impression-semaine" class="sous-titre petit"></p>
+      <div class="choix-impression">
+        <label class="ligne-impression">
+          <input type="checkbox" id="imprimer-menu" class="interrupteur" />
+          <span><strong>Le menu</strong><small>Une page à mettre sur le frigo</small></span>
+        </label>
+        <label class="ligne-impression">
+          <input type="checkbox" id="imprimer-recettes" class="interrupteur" />
+          <span><strong>Les recettes</strong><small id="detail-imprimer-recettes">Celles de la semaine, pour le bon nombre de portions</small></span>
+        </label>
+        <label class="ligne-impression" data-module="courses">
+          <input type="checkbox" id="imprimer-courses" class="interrupteur" />
+          <span><strong>Les courses</strong><small id="detail-imprimer-courses">Ce qu'il faut pour ces repas, rangé par rayon</small></span>
+        </label>
+        <label class="ligne-impression sous-option" data-module="courses">
+          <input type="checkbox" id="imprimer-liste-en-plus" class="interrupteur" />
+          <span><strong>+ ce qui est déjà sur ma liste</strong><small>Les articles notés à la main</small></span>
+        </label>
+      </div>
+      <button type="button" id="lancer-impression" class="bouton bouton-large"><i data-lucide="printer"></i> Imprimer</button>
+    </div>
+
     <!-- La fiche d'une recette (repas.js) -->
     <div id="feuille-recette" class="feuille feuille-haute" hidden>
       <div class="feuille-haut">
@@ -2695,53 +2723,53 @@
     </nav>
 
     <script src="https://unpkg.com/lucide@latest"></script>
-    <script src="js/donnees/stockage.js?v=65"></script>
-    <script src="js/outils/dates.js?v=65"></script>
-    <script src="js/outils/annuler.js?v=65"></script>
-    <script src="js/outils/icones.js?v=65"></script>
-    <script src="js/donnees/astres.js?v=65"></script>
-    <script src="js/donnees/icones-pages.js?v=65"></script>
-    <script src="js/outils/vide.js?v=65"></script>
-    <script src="js/modules/modules.js?v=65"></script>
-    <script src="js/modules/navigation.js?v=65"></script>
-    <script src="js/outils/modifier.js?v=65"></script>
-    <script src="js/modules/infos.js?v=65"></script>
-    <script src="js/modules/accueil.js?v=65"></script>
-    <script src="js/modules/budget.js?v=65"></script>
-    <script src="js/modules/budget-repartition.js?v=65"></script>
-    <script src="js/modules/budget-mois.js?v=65"></script>
-    <script src="js/modules/budget-raccourcis.js?v=65"></script>
-    <script src="js/modules/budget-epargne.js?v=65"></script>
-    <script src="js/modules/budget-point.js?v=65"></script>
-    <script src="js/donnees/sauvegarde.js?v=65"></script>
-    <script src="js/modules/agenda.js?v=65"></script>
-    <script src="js/modules/agenda-vues.js?v=65"></script>
-    <script src="js/modules/agenda-feuille.js?v=65"></script>
-    <script src="js/modules/agenda-reglages.js?v=65"></script>
-    <script src="js/modules/agenda-notifs.js?v=65"></script>
-    <script src="js/modules/accueil-cartes.js?v=65"></script>
-    <script src="js/modules/courses.js?v=65"></script>
-    <script src="js/modules/envies.js?v=65"></script>
-    <script src="js/modules/atelier.js?v=65"></script>
-    <script src="js/modules/soin.js?v=65"></script>
-    <script src="js/donnees/recettes-import.js?v=65"></script>
-    <script src="js/modules/repas.js?v=65"></script>
-    <script src="js/modules/batch.js?v=65"></script>
-    <script src="js/modules/famille.js?v=65"></script>
-    <script src="js/modules/placard.js?v=65"></script>
-    <script src="js/modules/notes.js?v=65"></script>
-    <script src="js/modules/maison.js?v=65"></script>
-    <script src="js/outils/photos.js?v=65"></script>
-    <script src="js/modules/journal.js?v=65"></script>
-    <script src="js/modules/impression.js?v=65"></script>
-    <script src="js/modules/jardin.js?v=65"></script>
-    <script src="js/modules/bienvenue.js?v=65"></script>
-    <script src="js/modules/nouveautes.js?v=65"></script>
-    <script src="js/modules/raccourcis.js?v=65"></script>
-    <script src="js/modules/orbite.js?v=65"></script>
-    <script src="js/modules/moi.js?v=65"></script>
-    <script src="js/modules/reglages.js?v=65"></script>
-    <script src="js/modules/ciel.js?v=65"></script>
-    <script src="js/app.js?v=65"></script>
+    <script src="js/donnees/stockage.js?v=69"></script>
+    <script src="js/outils/dates.js?v=69"></script>
+    <script src="js/outils/annuler.js?v=69"></script>
+    <script src="js/outils/icones.js?v=69"></script>
+    <script src="js/donnees/astres.js?v=69"></script>
+    <script src="js/donnees/icones-pages.js?v=69"></script>
+    <script src="js/outils/vide.js?v=69"></script>
+    <script src="js/modules/modules.js?v=69"></script>
+    <script src="js/modules/navigation.js?v=69"></script>
+    <script src="js/outils/modifier.js?v=69"></script>
+    <script src="js/modules/infos.js?v=69"></script>
+    <script src="js/modules/accueil.js?v=69"></script>
+    <script src="js/modules/budget.js?v=69"></script>
+    <script src="js/modules/budget-repartition.js?v=69"></script>
+    <script src="js/modules/budget-mois.js?v=69"></script>
+    <script src="js/modules/budget-raccourcis.js?v=69"></script>
+    <script src="js/modules/budget-epargne.js?v=69"></script>
+    <script src="js/modules/budget-point.js?v=69"></script>
+    <script src="js/donnees/sauvegarde.js?v=69"></script>
+    <script src="js/modules/agenda.js?v=69"></script>
+    <script src="js/modules/agenda-vues.js?v=69"></script>
+    <script src="js/modules/agenda-feuille.js?v=69"></script>
+    <script src="js/modules/agenda-reglages.js?v=69"></script>
+    <script src="js/modules/agenda-notifs.js?v=69"></script>
+    <script src="js/modules/accueil-cartes.js?v=69"></script>
+    <script src="js/modules/courses.js?v=69"></script>
+    <script src="js/modules/envies.js?v=69"></script>
+    <script src="js/modules/atelier.js?v=69"></script>
+    <script src="js/modules/soin.js?v=69"></script>
+    <script src="js/donnees/recettes-import.js?v=69"></script>
+    <script src="js/modules/repas.js?v=69"></script>
+    <script src="js/modules/batch.js?v=69"></script>
+    <script src="js/modules/famille.js?v=69"></script>
+    <script src="js/modules/placard.js?v=69"></script>
+    <script src="js/modules/notes.js?v=69"></script>
+    <script src="js/modules/maison.js?v=69"></script>
+    <script src="js/outils/photos.js?v=69"></script>
+    <script src="js/modules/journal.js?v=69"></script>
+    <script src="js/modules/impression.js?v=69"></script>
+    <script src="js/modules/jardin.js?v=69"></script>
+    <script src="js/modules/bienvenue.js?v=69"></script>
+    <script src="js/modules/nouveautes.js?v=69"></script>
+    <script src="js/modules/raccourcis.js?v=69"></script>
+    <script src="js/modules/orbite.js?v=69"></script>
+    <script src="js/modules/moi.js?v=69"></script>
+    <script src="js/modules/reglages.js?v=69"></script>
+    <script src="js/modules/ciel.js?v=69"></script>
+    <script src="js/app.js?v=69"></script>
   </body>
 </html>

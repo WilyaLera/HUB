@@ -58,7 +58,7 @@
   --alerte: #e9a07f;
   --or: #f2c95c;
   --lavande: #d9b3f5;
-  --ciel: linear-gradient(160deg, #c3a6ee 0%, #dccbf4 55%, #cfe4a6 100%);
+  --ciel: linear-gradient(160deg, #c3a6ee 0%, #e9d6f3 45%, #fbf1dc 75%, #d6eab0 100%); /* lilas → crème → matcha : sans passer par le gris */
   --ciel-texte: #33401a;
   --ombre: rgba(51, 64, 26, 0.08);
 }

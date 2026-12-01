@@ -80,7 +80,8 @@ function texteDateJournal(date, avecAnnee) {
 }
 
 // ---------- 2. L'objectif doux ----------
-// Une fleur par semaine réussie. Une semaine sans souvenir ne casse rien.
+// Une étoile allumée par semaine réussie : les 8 dernières semaines forment
+// une petite constellation. Une semaine sans souvenir ne casse rien.
 
 function souvenirsDeLaSemaine(lundi) {
   const dimanche = ajouterJours(lundi, 6);
@@ -98,22 +99,44 @@ function afficherObjectifJournal(zone) {
   titre.classList.add("objectif-texte");
   titre.textContent =
     cetteSemaine >= objectif
-      ? `Cette semaine : ${cetteSemaine} souvenir${cetteSemaine > 1 ? "s" : ""}, une fleur de plus 🌸`
+      ? `Cette semaine : ${cetteSemaine} souvenir${cetteSemaine > 1 ? "s" : ""}, une étoile de plus 🌟`
       : `Cette semaine : ${cetteSemaine} souvenir${cetteSemaine > 1 ? "s" : ""} sur ${objectif}`;
-  const fleurs = document.createElement("div");
-  fleurs.classList.add("fleurs-journal");
-  // Les 8 dernières semaines : une fleur si réussie, un petit point sinon
-  for (let i = 7; i >= 0; i--) {
+  // Les 8 dernières semaines, de gauche à droite, reliées comme une constellation
+  const NB = 8;
+  const largeur = 320;
+  const pas = largeur / NB;
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  svg.setAttribute("viewBox", `0 0 ${largeur} 56`);
+  svg.classList.add("etoiles-journal");
+  svg.setAttribute("role", "img");
+  let reussies = 0;
+  const points = [];
+  for (let i = NB - 1; i >= 0; i--) {
     const l = ajouterJours(lundi, -7 * i);
     const reussie = souvenirsDeLaSemaine(l) >= objectif;
-    const case_ = document.createElement("span");
-    case_.classList.add("fleur-journal");
-    case_.classList.toggle("fleur-ouverte", reussie);
-    case_.classList.toggle("fleur-cette-semaine", i === 0);
-    case_.appendChild(creerIcone(reussie ? "flower-2" : "sprout"));
-    case_.title = `Semaine du ${formaterDate(l, false)}`;
-    fleurs.appendChild(case_);
+    if (reussie) reussies++;
+    const rang = NB - 1 - i;
+    // une petite vague, pour que ça ressemble à une constellation
+    points.push({ x: pas * rang + pas / 2, y: 28 + (rang % 2 ? 9 : -9) * (rang % 3 ? 1 : 0.4), reussie, cetteSemaine: i === 0, lundi: l });
   }
+  let dessin = "";
+  for (let i = 1; i < points.length; i++) {
+    const a1 = points[i - 1];
+    const b1 = points[i];
+    const allume = a1.reussie && b1.reussie;
+    dessin += `<line x1="${a1.x}" y1="${a1.y}" x2="${b1.x}" y2="${b1.y}" class="${allume ? "trait-allume" : "trait-eteint"}"/>`;
+  }
+  points.forEach((p) => {
+    if (p.cetteSemaine) dessin += `<circle cx="${p.x}" cy="${p.y}" r="15" class="halo-semaine"/>`;
+    if (p.reussie) {
+      dessin += `<circle cx="${p.x}" cy="${p.y}" r="11" class="lueur"/><polygon points="${pointsEtoile(p.x, p.y, 10, 4.5)}" class="etoile-allumee"><title>Semaine du ${formaterDate(p.lundi, false)} : réussie</title></polygon>`;
+    } else {
+      dessin += `<circle cx="${p.x}" cy="${p.y}" r="4.5" class="etoile-eteinte"><title>Semaine du ${formaterDate(p.lundi, false)}</title></circle>`;
+    }
+  });
+  svg.innerHTML = dessin;
+  svg.setAttribute("aria-label", `${reussies} semaine${reussies > 1 ? "s" : ""} réussie${reussies > 1 ? "s" : ""} sur les 8 dernières`);
+  const fleurs = svg;
   bloc.append(titre, fleurs);
   zone.appendChild(bloc);
 }

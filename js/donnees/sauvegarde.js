@@ -16,7 +16,7 @@ function preparerSauvegarde() {
     if (texte !== null) donnees[cle] = JSON.parse(texte);
   });
   return {
-    appli: "mon-hub", // pour reconnaître nos fichiers à la restauration
+    appli: "mon-hub", // pour reconnaître nos fichiers à la restauration (nom historique : on le garde)
     version: 1,
     date: new Date().toISOString(),
     donnees: donnees,
@@ -32,14 +32,14 @@ async function telechargerSauvegarde() {
     if (Object.keys(photos).length) sauvegarde.photos = photos;
   }
   const contenu = JSON.stringify(sauvegarde);
-  const nomFichier = `mon-hub-sauvegarde-${new Date().toISOString().slice(0, 10)}.json`;
+  const nomFichier = `astaree-sauvegarde-${new Date().toISOString().slice(0, 10)}.json`;
   const fichier = new File([contenu], nomFichier, { type: "application/json" });
 
   // Sur téléphone : la fenêtre de partage (Drive, mail, Fichiers…)
   // « async / await » : on attend la réponse du téléphone avant de continuer
   if (navigator.canShare && navigator.canShare({ files: [fichier] })) {
     try {
-      await navigator.share({ files: [fichier], title: "Sauvegarde Mon Hub" });
+      await navigator.share({ files: [fichier], title: "Sauvegarde Astarée" });
       noterSauvegardeFaite();
       return;
     } catch (erreur) {
@@ -72,11 +72,11 @@ function restaurerSauvegarde(fichier) {
     try {
       sauvegarde = JSON.parse(lecteur.result);
     } catch (erreur) {
-      alert("Ce fichier n'est pas une sauvegarde de Mon Hub.");
+      montrerPetitMessage("Ce fichier n'est pas une sauvegarde d'Astarée");
       return;
     }
     if (sauvegarde.appli !== "mon-hub" || !sauvegarde.donnees) {
-      alert("Ce fichier n'est pas une sauvegarde de Mon Hub.");
+      montrerPetitMessage("Ce fichier n'est pas une sauvegarde d'Astarée");
       return;
     }
 
