@@ -1005,4 +1005,4 @@ document.getElementById("accueil-souvenir").addEventListener("click", (e) => {
 afficherReglagesJournal();
 afficherJournal();
 // On range les photos qui ne servent plus (souvenirs supprimés)
-setTimeout(() => nettoyerPhotos(journal.entrees.map((e) => e.photo).filter(Boolean)), 3000);
+setTimeout(() => nettoyerPhotos(photosEnUsage()), 3000); // photos.js : journal + atelier

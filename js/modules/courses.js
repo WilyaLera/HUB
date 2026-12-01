@@ -525,6 +525,8 @@ function viderToutesLesCourses() {
 const finCourses = document.getElementById("fin-courses");
 
 function finirCourses() {
+  // Ce qui était dans le panier et que le placard ne suit pas encore : on proposera de l'ajouter
+  const achetes = courses.articles.filter((a) => a.coche).map((a) => ({ ...a }));
   agirAvecAnnuler({
     tiroir: courses,
     message: "Le panier est vidé",
@@ -541,6 +543,7 @@ function finirCourses() {
     },
   });
   finCourses.hidden = false;
+  if (typeof proposerAuPlacard === "function") proposerAuPlacard(achetes); // placard.js
 }
 
 document.getElementById("fin-courses-non").addEventListener("click", () => {

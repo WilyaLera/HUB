@@ -16,7 +16,7 @@ const MODULES = [
   { code: "envies", nom: "Envies", espace: "foyer", icone: "gift", detail: "Cadeaux, achats, choses à vivre" },
   { code: "journal", nom: "Mon journal", espace: "moi", icone: "book-heart", detail: "Un petit carnet de souvenirs, une photo ou une phrase" },
   { code: "jardin", nom: "Mon ciel", espace: "moi", icone: "sparkles", detail: "Tes objectifs en constellations : chaque petit pas allume une étoile" },
-  { code: "atelier", nom: "Atelier découverte", espace: "moi", icone: "palette", detail: "Tester de nouveaux loisirs" },
+  { code: "atelier", nom: "Mon atelier", espace: "moi", icone: "palette", detail: "Les loisirs que je pratique, que je teste, qui me font envie" },
   { code: "soin", nom: "Coin douceur", espace: "moi", icone: "flower-2", detail: "Les douceurs et la Journée difficile" },
 ];
 

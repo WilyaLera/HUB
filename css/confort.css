@@ -5553,3 +5553,494 @@ body.orbite-ouverte .barre-nav .bouton-plus {
   stroke-width: 1.4;
   stroke-dasharray: 3 3;
 }
+
+/* =====================================================
+   v70 : Mon atelier (je pratique, je teste, j'ai envie)
+   ===================================================== */
+.atelier-sections {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.titre-section-atelier {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 8px 2px 0;
+}
+
+.titre-section-atelier h2 {
+  margin: 0;
+  font-size: 19px;
+}
+
+.vignette-loisir {
+  width: var(--taille);
+  height: var(--taille);
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 16px;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--couleur-loisir) 45%, var(--carte));
+  color: #2e2a5c;
+}
+
+.vignette-loisir img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.vignette-loisir .icone,
+.vignette-loisir > svg {
+  width: 40%;
+  height: 40%;
+  margin: 0;
+}
+
+.carte-pratique {
+  padding: 14px 16px;
+}
+
+.carte-pratique-haut {
+  display: flex;
+  gap: 12px;
+  width: 100%;
+  border: none;
+  background: transparent;
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.carte-pratique-texte {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  line-height: 1.3;
+}
+
+.carte-pratique-texte strong {
+  font-size: 17px;
+}
+
+.carte-pratique-texte > span {
+  font-size: 13px;
+  color: var(--texte-doux);
+}
+
+.etoiles-progres {
+  display: inline-flex;
+  gap: 3px;
+}
+
+.etoiles-progres svg {
+  fill: none;
+  stroke: var(--lavande);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.etoiles-progres svg.allumee {
+  fill: var(--or);
+  stroke: var(--or);
+}
+
+.carte-pratique-bas {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--trait);
+  font-size: 13px;
+  color: var(--texte-doux);
+}
+
+.ligne-loisir {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 10px 14px;
+  border: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.ligne-loisir > .icone,
+.ligne-loisir > svg:last-child {
+  width: 18px;
+  height: 18px;
+  color: var(--texte-doux);
+}
+
+.envies-loisirs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.pastille-envie-loisir {
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1.5px dashed var(--lavande);
+  background: var(--carte);
+  color: var(--texte);
+  font-family: var(--police-texte);
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.loisirs-ranges summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--texte-doux);
+  cursor: pointer;
+}
+
+.loisirs-ranges .ligne-loisir {
+  margin-bottom: 8px;
+}
+
+/* La fiche : les onglets */
+.onglets-loisir {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  margin: 10px 0 12px;
+  border-radius: 999px;
+  background: var(--fond);
+}
+
+.onglets-loisir button {
+  flex: 1;
+  min-height: 40px;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--texte-doux);
+  font-family: var(--police-texte);
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.onglets-loisir button.choisi {
+  background: var(--texte);
+  color: var(--fond);
+}
+
+#feuille-loisir > details.section-loisir[hidden] {
+  display: none;
+}
+
+#feuille-loisir > details.section-loisir[data-onglet] > summary {
+  pointer-events: none;
+  list-style: none;
+}
+
+#feuille-loisir > details.section-loisir[data-onglet] > summary::-webkit-details-marker {
+  display: none;
+}
+
+/* Les projets */
+.carte-projet {
+  padding: 12px 14px;
+  margin-bottom: 10px;
+  border-radius: 20px;
+  background: var(--fond);
+}
+
+.carte-projet.projet-fini {
+  opacity: 0.75;
+}
+
+.carte-projet-haut {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.lien-projet {
+  font-size: 13px;
+  color: var(--accent);
+}
+
+.etapes-projet {
+  margin-top: 6px;
+}
+
+.etape-projet {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+}
+
+.etoile-etape {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border: none;
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+}
+
+.etape-projet-nom {
+  flex: 1;
+  border: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 15px;
+  text-align: left;
+  min-height: 44px;
+  cursor: pointer;
+}
+
+.etoile-etape.allumee + .etape-projet-nom {
+  color: var(--texte-doux);
+}
+
+.compteur-projet {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+  padding: 10px 12px;
+  border-radius: 18px;
+  background: var(--carte);
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--texte-doux);
+}
+
+.compteur-boutons {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.compteur-boutons strong {
+  min-width: 2ch;
+  text-align: center;
+  font-family: var(--police-titre);
+  font-weight: 400;
+  font-size: 28px;
+  color: var(--texte);
+}
+
+.compteur-moins,
+.compteur-plus {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: none;
+  font-size: 24px;
+  font-weight: 800;
+  cursor: pointer;
+  background: var(--fond);
+  color: var(--texte);
+}
+
+.compteur-plus {
+  background: var(--or);
+  color: #2e2a5c;
+}
+
+.carte-projet-bas {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 6px;
+}
+
+/* Le carnet de séances */
+.seance-carnet {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 0;
+  border-top: 1px solid var(--trait);
+}
+
+.seance-carnet-photo {
+  width: 56px;
+  height: 56px;
+  flex-shrink: 0;
+  border-radius: 14px;
+  object-fit: cover;
+}
+
+.seance-carnet-texte {
+  flex: 1;
+  min-width: 0;
+}
+
+.seance-carnet-texte p {
+  margin: 0 0 2px;
+  font-size: 14px;
+}
+
+.seance-carnet-date {
+  font-size: 12px !important;
+  font-weight: 800;
+  color: var(--texte-doux);
+}
+
+.seance-carnet-appris {
+  font-size: 13px !important;
+  color: #3f7a5c;
+}
+
+#ajouter-seance {
+  margin: 4px 0 8px;
+}
+
+/* La feuille « Une séance » */
+.seance-haut {
+  display: flex;
+  gap: 10px;
+  margin: 4px 0 6px;
+}
+
+.seance-photo {
+  flex: 1;
+  min-height: 72px;
+  display: grid;
+  place-items: center;
+  border-radius: 18px;
+  border: 2px dashed var(--lavande);
+  overflow: hidden;
+  color: var(--texte-doux);
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.seance-photo img {
+  width: 100%;
+  height: 100%;
+  max-height: 140px;
+  object-fit: cover;
+}
+
+.seance-photo span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.seance-projet {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--texte-doux);
+}
+
+.seance-projet[hidden] {
+  display: none;
+}
+
+.seance-ressentis {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.ressenti-seance {
+  flex: 1;
+  min-height: 56px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border-radius: 16px;
+  border: 1.5px solid var(--trait);
+  background: var(--carte);
+  color: var(--texte-doux);
+  font-family: var(--police-texte);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.ressenti-seance.choisi {
+  background: color-mix(in srgb, var(--or) 25%, var(--carte));
+  border-color: var(--or);
+  color: var(--texte);
+}
+
+.ressenti-lunes {
+  font-size: 15px;
+  letter-spacing: 1px;
+  color: var(--texte);
+}
+
+.seance-extras {
+  margin: 10px 0 6px;
+}
+
+.pastille-appris.choisie {
+  background: #e3f3ea;
+  color: #3f7a5c;
+  border-color: #8fc5a6;
+}
+
+.pastille-etape-finie.choisie {
+  background: #fbeec4;
+  color: #7d5a0c;
+  border-color: var(--or);
+}
+
+.seance-date {
+  margin: 8px 0 12px;
+}
+
+#feuille-seance {
+  z-index: 22; /* au-dessus de la fiche du loisir */
+}
+
+/* ---------- Placard : ce qu'on ne rachète plus, ce qu'on veut suivre (v70) ---------- */
+.carte-oublies p {
+  margin: 0 0 4px;
+}
+
+.ligne-oubli {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  border-top: 1px solid var(--trait);
+}
+
+.ligne-oubli > span {
+  flex: 1;
+  font-weight: 700;
+}
+
+.ligne-suivre {
+  min-height: 44px;
+  border-top: 1px solid var(--trait);
+}

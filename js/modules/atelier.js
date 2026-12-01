@@ -87,114 +87,206 @@ function typeDe(code) {
   return atelier.types.find((t) => t.code === code) || atelier.types[atelier.types.length - 1];
 }
 
-// ---------- 3. Le meuble à tiroirs ----------
+// ---------- 3. Mon atelier : je pratique, je teste, j'ai envie ----------
+// Ce qu'on pratique passe en premier, en grand ; le reste en dessous, plus léger.
 
-const filtreAtelier = { etape: "", type: "" };
+// « hier », « il y a 5 jours », « le 12 nov. »
+function ilYa(date) {
+  const jours = Math.round((texteEnDate(aujourdhuiEnTexte()) - texteEnDate(date)) / 86400000);
+  if (jours <= 0) return "aujourd'hui";
+  if (jours === 1) return "hier";
+  if (jours < 14) return `il y a ${jours} jours`;
+  return `le ${formaterDate(date, false)}`;
+}
 
-function creerTiroir(loisir) {
-  const etape = ETAPES_LOISIR[loisir.etape];
-  const tiroir = document.createElement("button");
-  tiroir.type = "button";
-  tiroir.classList.add("tiroir");
-  // Tout le devant du tiroir prend la couleur de l'étape
-  tiroir.style.setProperty("--couleur-tiroir", etape.couleur);
-  tiroir.setAttribute("aria-label", `${loisir.nom}, ${etape.nom}`);
+function derniereSeance(loisir) {
+  return [...loisir.essais].sort((a, b) => b.date.localeCompare(a.date))[0] || null;
+}
 
-  const etiquette = document.createElement("span");
-  etiquette.classList.add("tiroir-etiquette");
-  etiquette.textContent = loisir.nom;
-  const poignee = document.createElement("span");
-  poignee.classList.add("tiroir-poignee");
-  const bas = document.createElement("span");
-  bas.classList.add("tiroir-bas");
-  bas.append(creerIcone(etape.icone), creerIcone(typeDe(loisir.type).icone));
+function projetEnCours(loisir) {
+  return (loisir.projets || []).find((p) => !p.fini) || null;
+}
 
-  tiroir.append(etiquette, poignee, bas);
-  tiroir.addEventListener("click", () => ouvrirFicheLoisir(loisir.id));
-  return tiroir;
+// Une rangée d'étoiles : allumées pour les étapes faites
+function creerEtoilesProgres(faites, total, taille = 16) {
+  const zone = document.createElement("span");
+  zone.classList.add("etoiles-progres");
+  zone.setAttribute("aria-label", `${faites} étape${faites > 1 ? "s" : ""} sur ${total}`);
+  for (let i = 0; i < Math.min(total, 10); i++) {
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("viewBox", "0 0 24 24");
+    svg.setAttribute("width", taille);
+    svg.setAttribute("height", taille);
+    svg.setAttribute("aria-hidden", "true");
+    svg.classList.toggle("allumee", i < Math.round((faites / total) * Math.min(total, 10)));
+    svg.innerHTML = '<path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7-6.2-3.7-6.2 3.7 1.6-7L2 9.2l7.1-.6z"/>';
+    zone.appendChild(svg);
+  }
+  return zone;
+}
+
+// La vignette d'un loisir : la photo de la dernière séance, sinon sa tuile de couleur
+function creerVignetteLoisir(loisir, taille) {
+  const vignette = document.createElement("span");
+  vignette.classList.add("vignette-loisir");
+  vignette.style.setProperty("--taille", `${taille}px`);
+  vignette.style.setProperty("--couleur-loisir", ETAPES_LOISIR[loisir.etape].couleur);
+  const avecPhoto = [...loisir.essais].sort((a, b) => b.date.localeCompare(a.date)).find((e) => e.photoId);
+  const projet = projetEnCours(loisir);
+  const idPhoto = (avecPhoto && avecPhoto.photoId) || (projet && projet.photoId);
+  if (idPhoto) {
+    const img = document.createElement("img");
+    img.alt = "";
+    afficherPhoto(img, idPhoto);
+    vignette.appendChild(img);
+  } else vignette.appendChild(creerIcone(typeDe(loisir.type).icone));
+  return vignette;
+}
+
+function creerCartePratique(loisir) {
+  const carte = document.createElement("article");
+  carte.classList.add("carte", "carte-pratique");
+  const haut = document.createElement("button");
+  haut.type = "button";
+  haut.classList.add("carte-pratique-haut");
+  haut.addEventListener("click", () => ouvrirFicheLoisir(loisir.id));
+  const texte = document.createElement("span");
+  texte.classList.add("carte-pratique-texte");
+  const nom = document.createElement("strong");
+  nom.textContent = loisir.nom;
+  texte.appendChild(nom);
+  const projet = projetEnCours(loisir);
+  if (projet) {
+    const ligne = document.createElement("span");
+    const faites = projet.etapes.filter((e) => e.fait).length;
+    ligne.textContent = `En cours : ${projet.nom}${projet.etapes.length ? ` · ${faites} étape${faites > 1 ? "s" : ""} sur ${projet.etapes.length}` : ""}`;
+    texte.appendChild(ligne);
+    if (projet.etapes.length) texte.appendChild(creerEtoilesProgres(faites, projet.etapes.length));
+  } else {
+    const ligne = document.createElement("span");
+    ligne.textContent = "Pas de projet en cours : touche pour en commencer un";
+    texte.appendChild(ligne);
+  }
+  haut.append(creerVignetteLoisir(loisir, 72), texte);
+
+  const bas = document.createElement("div");
+  bas.classList.add("carte-pratique-bas");
+  const infos = document.createElement("span");
+  const derniere = derniereSeance(loisir);
+  const n = loisir.essais.length;
+  infos.textContent = n ? `${n} séance${n > 1 ? "s" : ""} · la dernière ${ilYa(derniere.date)}` : "Pas encore de séance notée";
+  const seance = document.createElement("button");
+  seance.type = "button";
+  seance.classList.add("bouton", "bouton-petit");
+  seance.append(creerIcone("plus"), "Une séance");
+  seance.addEventListener("click", () => ouvrirSeance(loisir.id));
+  bas.append(infos, seance);
+  carte.append(haut, bas);
+  return carte;
+}
+
+function creerLigneLoisir(loisir) {
+  const ligne = document.createElement("button");
+  ligne.type = "button";
+  ligne.classList.add("carte", "ligne-loisir");
+  const texte = document.createElement("span");
+  texte.classList.add("carte-pratique-texte");
+  const nom = document.createElement("strong");
+  nom.textContent = loisir.nom;
+  const detail = document.createElement("span");
+  const n = loisir.essais.length;
+  const derniere = derniereSeance(loisir);
+  detail.textContent =
+    loisir.etape === "range"
+      ? loisir.raisonRange || "Essayé, rangé sans regret"
+      : n
+        ? `${n} essai${n > 1 ? "s" : ""}${derniere.ressenti ? ` · « ${derniere.ressenti.toLowerCase()} »` : ""}`
+        : "Pas encore essayé";
+  texte.append(nom, detail);
+  ligne.append(creerVignetteLoisir(loisir, 46), texte, creerIcone("chevron-right"));
+  ligne.addEventListener("click", () => ouvrirFicheLoisir(loisir.id));
+  return ligne;
+}
+
+function titreSection(texte, action) {
+  const ligne = document.createElement("div");
+  ligne.classList.add("titre-section-atelier");
+  const h = document.createElement("h2");
+  h.textContent = texte;
+  ligne.appendChild(h);
+  if (action) ligne.appendChild(action);
+  return ligne;
 }
 
 function afficherAtelier() {
-  const meuble = document.getElementById("meuble-atelier");
-  meuble.replaceChildren();
-  const ordre = ["test", "envie", "adopte", "range"];
-  atelier.loisirs
-    .filter((l) => (!filtreAtelier.etape || l.etape === filtreAtelier.etape) && (!filtreAtelier.type || l.type === filtreAtelier.type))
-    .sort((a, b) => ordre.indexOf(a.etape) - ordre.indexOf(b.etape))
-    .forEach((loisir) => meuble.appendChild(creerTiroir(loisir)));
+  const zone = document.getElementById("meuble-atelier");
+  zone.replaceChildren();
+  const deLEtape = (etape) => atelier.loisirs.filter((l) => l.etape === etape);
 
-  // Un tiroir vide « + » pour la prochaine envie
-  const vide = document.createElement("button");
-  vide.type = "button";
-  vide.classList.add("tiroir", "tiroir-vide");
-  vide.setAttribute("aria-label", "Ajouter un loisir");
-  vide.appendChild(creerIcone("plus"));
-  vide.addEventListener("click", ouvrirNouveauLoisir);
-  meuble.appendChild(vide);
-
-  afficherFiltresAtelier();
+  // Je pratique
+  const pratique = deLEtape("adopte");
+  if (pratique.length) {
+    zone.appendChild(titreSection("Je pratique"));
+    pratique.forEach((l) => zone.appendChild(creerCartePratique(l)));
+  }
+  // Je teste
+  const teste = deLEtape("test");
+  if (teste.length) {
+    zone.appendChild(titreSection("Je teste"));
+    teste.forEach((l) => zone.appendChild(creerLigneLoisir(l)));
+  }
+  // J'ai envie d'essayer : de petites pastilles, et « + »
+  const ajouter = document.createElement("button");
+  ajouter.type = "button";
+  ajouter.classList.add("bouton-rond");
+  ajouter.setAttribute("aria-label", "Ajouter un loisir");
+  ajouter.appendChild(creerIcone("plus"));
+  ajouter.addEventListener("click", ouvrirNouveauLoisir);
+  zone.appendChild(titreSection("J'ai envie d'essayer", ajouter));
+  const envies = document.createElement("div");
+  envies.classList.add("envies-loisirs");
+  deLEtape("envie").forEach((l) => {
+    const pastille = document.createElement("button");
+    pastille.type = "button";
+    pastille.classList.add("pastille-envie-loisir");
+    pastille.textContent = l.nom;
+    pastille.addEventListener("click", () => ouvrirFicheLoisir(l.id));
+    envies.appendChild(pastille);
+  });
+  if (!envies.children.length) {
+    const vide = document.createElement("p");
+    vide.classList.add("sous-titre", "petit");
+    vide.textContent = "Une idée de loisir ? Note-la avec le +.";
+    envies.appendChild(vide);
+  }
+  zone.appendChild(envies);
+  // Pas pour moi : replié
+  const ranges = deLEtape("range");
+  if (ranges.length) {
+    const replie = document.createElement("details");
+    replie.classList.add("loisirs-ranges");
+    const resume = document.createElement("summary");
+    resume.textContent = `Pas pour moi (${ranges.length})`;
+    replie.appendChild(resume);
+    ranges.forEach((l) => replie.appendChild(creerLigneLoisir(l)));
+    zone.appendChild(replie);
+  }
+  if (!atelier.loisirs.length) {
+    zone.prepend(creerPageVide({ icone: "atelier", titre: "L'atelier se repose", texte: "Note un loisir qui te fait envie : tu as le droit d'essayer, d'aimer, ou de laisser tomber." }));
+  }
   afficherResumeAtelier();
 }
-
-// Les filtres : des pastilles, qui servent aussi de légende
-function creerPastilleFiltre(texte, couleur, actif, quandOnTouche) {
-  const pastille = document.createElement("button");
-  pastille.type = "button";
-  pastille.classList.add("pastille-temps", "pastille-filtre");
-  pastille.classList.toggle("choisie", actif);
-  if (couleur) pastille.style.setProperty("--couleur-tiroir", couleur);
-  pastille.textContent = texte;
-  pastille.addEventListener("click", quandOnTouche);
-  return pastille;
-}
-
-function afficherFiltresAtelier() {
-  const etapes = document.getElementById("filtre-etapes");
-  etapes.replaceChildren();
-  Object.entries(ETAPES_LOISIR).forEach(([code, etape]) => {
-    etapes.appendChild(
-      creerPastilleFiltre(etape.nom, etape.couleur, filtreAtelier.etape === code, () => {
-        filtreAtelier.etape = filtreAtelier.etape === code ? "" : code;
-        afficherAtelier();
-      }),
-    );
-  });
-  const types = document.getElementById("filtre-types");
-  types.replaceChildren();
-  atelier.types.forEach((type) => {
-    types.appendChild(
-      creerPastilleFiltre(type.nom, "", filtreAtelier.type === type.code, () => {
-        filtreAtelier.type = filtreAtelier.type === type.code ? "" : type.code;
-        afficherAtelier();
-      }),
-    );
-  });
-  // Le filtre actif s'affiche en résumé, avec « Effacer »
-  const morceaux = [];
-  if (filtreAtelier.etape) morceaux.push(ETAPES_LOISIR[filtreAtelier.etape].nom);
-  if (filtreAtelier.type) morceaux.push(typeDe(filtreAtelier.type).nom);
-  document.getElementById("resume-filtre-atelier").textContent = morceaux.join(" · ");
-  document.getElementById("effacer-filtre-atelier").hidden = morceaux.length === 0;
-}
-
-document.getElementById("ouvrir-filtre-atelier").addEventListener("click", () => {
-  const panneau = document.getElementById("panneau-filtre-atelier");
-  panneau.hidden = !panneau.hidden;
-});
-document.getElementById("effacer-filtre-atelier").addEventListener("click", () => {
-  filtreAtelier.etape = "";
-  filtreAtelier.type = "";
-  afficherAtelier();
-});
 
 function afficherResumeAtelier() {
   const enTest = atelier.loisirs.filter((l) => l.etape === "test").length;
   const envies = atelier.loisirs.filter((l) => l.etape === "envie").length;
+  const pratique = atelier.loisirs.filter((l) => l.etape === "adopte");
   const morceaux = [];
+  if (pratique.length) morceaux.push(pratique.length === 1 ? `Je pratique ${pratique[0].nom.toLowerCase()}` : `${pratique.length} loisirs pratiqués`);
   if (enTest) morceaux.push(`${enTest} en test`);
   if (envies) morceaux.push(`${envies} envie${envies > 1 ? "s" : ""} d'essayer`);
   document.getElementById("moi-atelier-resume").textContent =
-    morceaux.length ? morceaux.join(" · ") : "Les loisirs que tu as envie d'essayer";
+    morceaux.length ? morceaux.join(" · ") : "Les loisirs que je pratique, que je teste, qui me font envie";
 }
 
 // ---------- 4. Ajouter un loisir ----------
@@ -313,7 +405,9 @@ let loisirOuvert = null;
 
 function ouvrirFicheLoisir(id) {
   loisirOuvert = id;
-  document.getElementById("essai-date").value = aujourdhuiEnTexte();
+  const loisir = loisirDe(id);
+  // Un loisir pratiqué s'ouvre sur ses projets ; un loisir à tester, sur son carnet
+  choisirOngletLoisir(loisir && loisir.etape === "adopte" ? "projets" : "carnet");
   afficherFicheLoisir();
   feuilleLoisir.hidden = false;
   voile.hidden = false;
@@ -386,6 +480,7 @@ function afficherFicheLoisir() {
     !loisir.bravoVu
   );
 
+  afficherProjetsLoisir(loisir);
   afficherEssais(loisir);
   afficherEtapesLoisir(loisir);
   afficherRessources(loisir);
@@ -430,26 +525,84 @@ document.querySelectorAll("#loisir-bravo [data-decision]").forEach((bouton) => {
   });
 });
 
-// ---------- 7. Le carnet d'essais ----------
+// ---------- 6 bis. Les onglets de la fiche ----------
+// Projets · Carnet · J'apprends · Matériel : chaque onglet range des parties de la fiche.
 
-const RESSENTIS = ["J'ai adoré", "J'ai aimé", "Mitigé", "Pas pour moi", "Raté mais drôle"];
-let ressentiChoisi = "";
+const ONGLETS_LOISIR = [
+  ["projets", "Projets"],
+  ["carnet", "Carnet"],
+  ["apprends", "J'apprends"],
+  ["materiel", "Matériel"],
+];
+let ongletLoisir = "carnet";
 
-function afficherChoixRessentis() {
-  const zone = document.getElementById("essai-ressentis");
-  zone.replaceChildren();
-  RESSENTIS.forEach((ressenti) => {
+(function rangerLaFicheEnOnglets() {
+  const sections = [...feuilleLoisir.querySelectorAll(":scope > details.section-loisir")];
+  const parOnglet = { projets: [0], carnet: [1], apprends: [2, 3], materiel: [4, 5] };
+  const barre = document.createElement("div");
+  barre.classList.add("onglets-loisir");
+  barre.setAttribute("role", "tablist");
+  ONGLETS_LOISIR.forEach(([code, nom]) => {
     const bouton = document.createElement("button");
     bouton.type = "button";
-    bouton.classList.add("pastille-temps");
-    bouton.classList.toggle("choisie", ressenti === ressentiChoisi);
-    bouton.textContent = ressenti;
-    bouton.addEventListener("click", () => {
-      ressentiChoisi = ressentiChoisi === ressenti ? "" : ressenti;
-      afficherChoixRessentis();
-    });
-    zone.appendChild(bouton);
+    bouton.dataset.onglet = code;
+    bouton.setAttribute("role", "tab");
+    bouton.textContent = nom;
+    bouton.addEventListener("click", () => choisirOngletLoisir(code));
+    barre.appendChild(bouton);
   });
+  sections[0].before(barre);
+  Object.entries(parOnglet).forEach(([code, rangs]) =>
+    rangs.forEach((rang) => {
+      const section = sections[rang];
+      if (!section) return;
+      section.dataset.onglet = code;
+      section.open = true; // dans un onglet, tout est déplié
+    }),
+  );
+})();
+
+function choisirOngletLoisir(code) {
+  ongletLoisir = code;
+  feuilleLoisir.querySelectorAll(".onglets-loisir [data-onglet]").forEach((b) => {
+    b.classList.toggle("choisi", b.dataset.onglet === code);
+    b.setAttribute("aria-selected", b.dataset.onglet === code);
+  });
+  feuilleLoisir.querySelectorAll(":scope > details.section-loisir").forEach((section) => {
+    section.hidden = section.dataset.onglet !== code;
+  });
+  // Le budget du loisir n'apparaît que si le réglage le veut (et dans l'onglet Matériel)
+  const budgetLoisir = document.getElementById("section-budget-loisir");
+  if (code === "materiel") budgetLoisir.hidden = atelier.reglages.budget === "aucun" || !moduleActif("budget");
+}
+
+// ---------- 7. Le carnet : les séances ----------
+// essais : [{ id, date, ressenti, note, duree, photoId, projetId, appris }]
+// (on garde le nom « essais » : ce sont aussi les séances d'un loisir pratiqué)
+
+const RESSENTIS_SEANCE = [
+  ["Dur", 1],
+  ["Ça va", 2],
+  ["Trop bien", 3],
+];
+const DUREES_SEANCE = [
+  [15, "15 min"],
+  [30, "30 min"],
+  [60, "1 h"],
+  [120, "Plus"],
+];
+// Les anciens ressentis (avant la v70) restent lisibles
+const RESSENTIS = ["J'ai adoré", "J'ai aimé", "Mitigé", "Pas pour moi", "Raté mais drôle"];
+
+function lunesDe(ressenti) {
+  const trouve = RESSENTIS_SEANCE.find(([nom]) => nom === ressenti);
+  return trouve ? "☾".repeat(trouve[1]) : "";
+}
+
+function texteDureeSeance(minutes) {
+  if (!minutes) return "";
+  if (minutes >= 120) return "plus de 1 h";
+  return minutes >= 60 ? `${minutes / 60} h` : `${minutes} min`;
 }
 
 function afficherEssais(loisir) {
@@ -459,52 +612,476 @@ function afficherEssais(loisir) {
   [...loisir.essais]
     .sort((a, b) => b.date.localeCompare(a.date))
     .forEach((essai) => {
-      const texte = [formaterDate(essai.date, false), essai.ressenti, essai.note].filter(Boolean).join(" · ");
-      zone.appendChild(
-        creerLigneSimple(
-          texte,
-          () =>
-            changerLoisir((l) => {
-              l.essais = l.essais.filter((x) => x.id !== essai.id);
-            }),
-          null,
-          () =>
-            ouvrirEdition({
-              titre: "Modifier l'essai",
-              champs: [
-                { cle: "date", nom: "Date", type: "date", valeur: essai.date },
-                { cle: "ressenti", nom: "Ressenti", type: "select", valeur: essai.ressenti, options: [["", "—"], ...RESSENTIS.map((r) => [r, r])] },
-                { cle: "note", nom: "Note", valeur: essai.note },
-              ],
-              enregistrer: (v) => changerLoisir(() => Object.assign(essai, { ...v, date: v.date || essai.date })),
-            }),
+      const ligne = document.createElement("div");
+      ligne.classList.add("seance-carnet");
+      if (essai.photoId) {
+        const img = document.createElement("img");
+        img.alt = "";
+        img.classList.add("seance-carnet-photo");
+        afficherPhoto(img, essai.photoId);
+        ligne.appendChild(img);
+      }
+      const texte = document.createElement("div");
+      texte.classList.add("seance-carnet-texte");
+      const haut = document.createElement("p");
+      haut.classList.add("seance-carnet-date");
+      const projet = (loisir.projets || []).find((p) => p.id === essai.projetId);
+      haut.textContent = [formaterDate(essai.date, false), texteDureeSeance(essai.duree), lunesDe(essai.ressenti) || essai.ressenti, projet ? projet.nom : ""]
+        .filter(Boolean)
+        .join(" · ");
+      texte.appendChild(haut);
+      if (essai.note) {
+        const note = document.createElement("p");
+        note.textContent = essai.note;
+        texte.appendChild(note);
+      }
+      if (essai.appris) {
+        const appris = document.createElement("p");
+        appris.classList.add("seance-carnet-appris");
+        appris.textContent = `✦ J'ai appris : ${essai.appris}`;
+        texte.appendChild(appris);
+      }
+      ligne.appendChild(texte);
+      ligne.appendChild(
+        creerBoutonModifier("Modifier la séance", () =>
+          ouvrirEdition({
+            titre: "Modifier la séance",
+            champs: [
+              { cle: "date", nom: "Date", type: "date", valeur: essai.date },
+              { cle: "ressenti", nom: "C'était…", type: "select", valeur: essai.ressenti, options: [["", "—"], ...RESSENTIS_SEANCE.map(([r]) => [r, r]), ...RESSENTIS.map((r) => [r, r])] },
+              { cle: "duree", nom: "Durée", type: "select", valeur: String(essai.duree || ""), options: [["", "—"], ...DUREES_SEANCE.map(([m, t]) => [String(m), t])] },
+              { cle: "note", nom: "Petit mot", valeur: essai.note },
+              { cle: "appris", nom: "J'ai appris", valeur: essai.appris || "" },
+            ],
+            enregistrer: (v) =>
+              changerLoisir(() => Object.assign(essai, { ...v, date: v.date || essai.date, duree: Number(v.duree) || 0 })),
+          }),
         ),
       );
+      const supprimer = document.createElement("button");
+      supprimer.type = "button";
+      supprimer.classList.add("bouton-supprimer");
+      supprimer.setAttribute("aria-label", "Retirer la séance");
+      supprimer.appendChild(creerIcone("x"));
+      supprimer.addEventListener("click", () =>
+        agirAvecAnnuler({
+          tiroir: atelier,
+          message: "Séance retirée",
+          action: () => {
+            loisir.essais = loisir.essais.filter((x) => x.id !== essai.id);
+          },
+          apres: () => {
+            sauvegarderAtelier();
+            afficherAtelier();
+            afficherFicheLoisir();
+          },
+        }),
+      );
+      ligne.appendChild(supprimer);
+      zone.appendChild(ligne);
     });
-  afficherChoixRessentis();
 }
 
-document.getElementById("form-essai").addEventListener("submit", (evenement) => {
-  evenement.preventDefault();
-  const premier = loisirDe(loisirOuvert).essais.length === 0;
-  changerLoisir((loisir) => {
-    loisir.essais.push({
-      id: String(nouvelId()),
-      date: document.getElementById("essai-date").value || aujourdhuiEnTexte(),
-      ressenti: ressentiChoisi,
-      note: document.getElementById("essai-note").value.trim(),
-    });
-    // Au premier essai noté, le loisir passe « En test »
-    if (loisir.etape === "envie") {
-      loisir.etape = "test";
-      loisir.dateDebut = aujourdhuiEnTexte();
-    }
+document.getElementById("ajouter-seance").addEventListener("click", () => ouvrirSeance(loisirOuvert));
+
+// ---------- 7 bis. La feuille « Une séance » : rapide, et le reste si on veut ----------
+
+const feuilleSeance = document.getElementById("feuille-seance");
+const seance = { loisirId: null, photoId: "", duree: 0, ressenti: "", etapesFinies: [], apprisOuvert: false };
+
+function ouvrirSeance(loisirId) {
+  const loisir = loisirDe(loisirId);
+  if (!loisir) return;
+  Object.assign(seance, { loisirId, photoId: "", duree: 0, ressenti: "", etapesFinies: [], apprisOuvert: false });
+  document.getElementById("seance-titre").textContent = loisir.etape === "adopte" ? `Une séance de ${loisir.nom.toLowerCase()}` : `Un essai : ${loisir.nom}`;
+  document.getElementById("seance-note").value = "";
+  document.getElementById("seance-appris").value = "";
+  document.getElementById("seance-date").value = aujourdhuiEnTexte();
+  document.getElementById("seance-photo-apercu").hidden = true;
+  document.getElementById("seance-photo-texte").hidden = false;
+  // Le projet : celui en cours par défaut
+  const projets = (loisir.projets || []).filter((p) => !p.fini);
+  const menu = document.getElementById("seance-projet");
+  menu.replaceChildren();
+  [["", "Sans projet"], ...projets.map((p) => [p.id, p.nom])].forEach(([valeur, nom]) => {
+    const option = document.createElement("option");
+    option.value = valeur;
+    option.textContent = nom;
+    menu.appendChild(option);
   });
-  ressentiChoisi = "";
-  document.getElementById("essai-note").value = "";
-  afficherChoixRessentis();
-  montrerPetitMessage(premier ? "Premier essai, bravo 🌱" : "Essai noté 🌱");
+  menu.value = projets.length ? projets[0].id : "";
+  document.getElementById("bloc-seance-projet").hidden = !projets.length;
+  dessinerChoixSeance();
+  feuilleSeance.hidden = false;
+  voile.hidden = false;
+  if (window.lucide) lucide.createIcons();
+}
+
+function fermerSeance() {
+  feuilleSeance.hidden = true;
+  // la fiche du loisir peut être encore ouverte dessous : on garde le voile pour elle
+  voile.hidden = feuilleLoisir.hidden;
+}
+
+function dessinerChoixSeance() {
+  const loisir = loisirDe(seance.loisirId);
+  // La durée
+  const durees = document.getElementById("seance-durees");
+  durees.replaceChildren();
+  DUREES_SEANCE.forEach(([minutes, nom]) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.classList.add("pastille-temps");
+    b.classList.toggle("choisie", seance.duree === minutes);
+    b.textContent = nom;
+    b.addEventListener("click", () => {
+      seance.duree = seance.duree === minutes ? 0 : minutes;
+      dessinerChoixSeance();
+    });
+    durees.appendChild(b);
+  });
+  // Le ressenti : une, deux ou trois lunes
+  const ressentis = document.getElementById("seance-ressentis");
+  ressentis.replaceChildren();
+  RESSENTIS_SEANCE.forEach(([nom, lunes]) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.classList.add("ressenti-seance");
+    b.classList.toggle("choisi", seance.ressenti === nom);
+    b.setAttribute("aria-pressed", seance.ressenti === nom);
+    const l = document.createElement("span");
+    l.classList.add("ressenti-lunes");
+    l.textContent = "☾".repeat(lunes);
+    b.append(l, nom.toLowerCase());
+    b.addEventListener("click", () => {
+      seance.ressenti = seance.ressenti === nom ? "" : nom;
+      dessinerChoixSeance();
+    });
+    ressentis.appendChild(b);
+  });
+  // Les petits plus : « j'ai appris », et les étapes du projet qu'on vient de finir
+  const extras = document.getElementById("seance-extras");
+  extras.replaceChildren();
+  const appris = document.createElement("button");
+  appris.type = "button";
+  appris.classList.add("pastille-temps", "pastille-appris");
+  appris.classList.toggle("choisie", seance.apprisOuvert);
+  appris.textContent = "✦ J'ai appris quelque chose";
+  appris.addEventListener("click", () => {
+    seance.apprisOuvert = !seance.apprisOuvert;
+    dessinerChoixSeance();
+    if (seance.apprisOuvert) document.getElementById("seance-appris").focus();
+  });
+  extras.appendChild(appris);
+  document.getElementById("seance-appris").hidden = !seance.apprisOuvert;
+  const projet = (loisir.projets || []).find((p) => p.id === document.getElementById("seance-projet").value);
+  if (projet) {
+    projet.etapes
+      .filter((e) => !e.fait)
+      .slice(0, 3)
+      .forEach((etape) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.classList.add("pastille-temps", "pastille-etape-finie");
+        b.classList.toggle("choisie", seance.etapesFinies.includes(etape.id));
+        b.textContent = `☆ Étape finie : ${etape.nom}`;
+        b.addEventListener("click", () => {
+          seance.etapesFinies = seance.etapesFinies.includes(etape.id)
+            ? seance.etapesFinies.filter((x) => x !== etape.id)
+            : [...seance.etapesFinies, etape.id];
+          dessinerChoixSeance();
+        });
+        extras.appendChild(b);
+      });
+  }
+}
+
+document.getElementById("seance-projet").addEventListener("change", () => {
+  seance.etapesFinies = [];
+  dessinerChoixSeance();
 });
+
+document.getElementById("seance-photo").addEventListener("change", async (e) => {
+  const fichier = e.target.files[0];
+  if (!fichier) return;
+  try {
+    seance.photoId = await enregistrerPhoto(fichier); // photos.js
+    const apercu = document.getElementById("seance-photo-apercu");
+    afficherPhoto(apercu, seance.photoId);
+    apercu.hidden = false;
+    document.getElementById("seance-photo-texte").hidden = true;
+  } catch (erreur) {
+    montrerPetitMessage("La photo n'a pas pu être gardée");
+  }
+  e.target.value = "";
+});
+
+document.getElementById("garder-seance").addEventListener("click", () => {
+  const loisir = loisirDe(seance.loisirId);
+  if (!loisir) return;
+  const premier = loisir.essais.length === 0;
+  const projetId = document.getElementById("seance-projet").value;
+  loisir.essais.push({
+    id: String(nouvelId()),
+    date: document.getElementById("seance-date").value || aujourdhuiEnTexte(),
+    ressenti: seance.ressenti,
+    note: document.getElementById("seance-note").value.trim(),
+    duree: seance.duree,
+    photoId: seance.photoId,
+    projetId,
+    appris: seance.apprisOuvert ? document.getElementById("seance-appris").value.trim() : "",
+  });
+  // Les étapes finies pendant la séance s'allument
+  const projet = (loisir.projets || []).find((p) => p.id === projetId);
+  if (projet) projet.etapes.forEach((e) => seance.etapesFinies.includes(e.id) && (e.fait = true));
+  // Au premier essai noté, le loisir passe « En test »
+  if (loisir.etape === "envie") {
+    loisir.etape = "test";
+    loisir.dateDebut = aujourdhuiEnTexte();
+  }
+  sauvegarderAtelier();
+  afficherAtelier();
+  if (!feuilleLoisir.hidden) afficherFicheLoisir();
+  fermerSeance();
+  const etoiles = seance.etapesFinies.length;
+  montrerPetitMessage(
+    etoiles
+      ? `${etoiles > 1 ? `${etoiles} étoiles de plus` : "Une étoile de plus"} pour ${projet.nom} ✦`
+      : premier
+        ? "Premier essai, bravo 🌱"
+        : `Séance gardée · ${loisir.essais.length} en tout ✦`,
+  );
+});
+
+document.getElementById("fermer-seance").addEventListener("click", fermerSeance);
+voile.addEventListener("click", () => {
+  if (!feuilleSeance.hidden) fermerSeance();
+});
+
+// ---------- 7 ter. Les projets d'un loisir ----------
+// projets : [{ id, nom, lien, photoId, debut, fini, etapes: [{ id, nom, fait }], compteur: { nom, valeur } | null }]
+// Le compteur sert à tout : des rangs au crochet, des pages, des tours, des kilomètres…
+
+function afficherProjetsLoisir(loisir) {
+  if (!loisir.projets) loisir.projets = [];
+  const enCours = loisir.projets.filter((p) => !p.fini).length;
+  document.getElementById("compte-projets").textContent = loisir.projets.length ? `· ${enCours} en cours` : "";
+  const zone = document.getElementById("liste-projets-loisir");
+  zone.replaceChildren();
+  if (!loisir.projets.length) {
+    const vide = document.createElement("p");
+    vide.classList.add("sous-titre", "petit");
+    vide.textContent = "Un projet, c'est ce que tu fabriques ou travailles en ce moment : un ouvrage, un morceau, un défi… avec ses étapes.";
+    zone.appendChild(vide);
+  }
+  [...loisir.projets]
+    .sort((a, b) => Number(Boolean(a.fini)) - Number(Boolean(b.fini)))
+    .forEach((projet) => zone.appendChild(creerCarteProjet(loisir, projet)));
+}
+
+function creerCarteProjet(loisir, projet) {
+  const carte = document.createElement("div");
+  carte.classList.add("carte-projet");
+  carte.classList.toggle("projet-fini", Boolean(projet.fini));
+  const haut = document.createElement("div");
+  haut.classList.add("carte-projet-haut");
+  const texte = document.createElement("div");
+  texte.classList.add("carte-pratique-texte");
+  const nom = document.createElement("strong");
+  nom.textContent = projet.fini ? `${projet.nom} ✦` : projet.nom;
+  const detail = document.createElement("span");
+  detail.textContent = projet.fini ? `Fini le ${formaterDate(projet.fini, false)}` : `Commencé le ${formaterDate(projet.debut, false)}`;
+  texte.append(nom, detail);
+  if (projet.lien) {
+    const lien = document.createElement("a");
+    lien.href = projet.lien;
+    lien.target = "_blank";
+    lien.rel = "noopener";
+    lien.textContent = "le patron, le tuto…";
+    lien.classList.add("lien-projet");
+    texte.appendChild(lien);
+  }
+  haut.appendChild(texte);
+  haut.appendChild(
+    creerBoutonModifier("Modifier le projet", () =>
+      ouvrirEdition({
+        titre: "Modifier le projet",
+        champs: [
+          { cle: "nom", nom: "Nom", valeur: projet.nom },
+          { cle: "lien", nom: "Lien (patron, tuto…)", valeur: projet.lien || "" },
+          { cle: "compteur", nom: "Nom du compteur (vide = pas de compteur)", valeur: projet.compteur ? projet.compteur.nom : "" },
+        ],
+        enregistrer: (v) =>
+          changerLoisir(() => {
+            projet.nom = v.nom || projet.nom;
+            projet.lien = v.lien;
+            projet.compteur = v.compteur ? { nom: v.compteur, valeur: projet.compteur ? projet.compteur.valeur : 0 } : null;
+          }),
+      }),
+    ),
+  );
+  carte.appendChild(haut);
+
+  // Les étapes : une étoile à toucher pour l'allumer
+  const etapes = document.createElement("div");
+  etapes.classList.add("etapes-projet");
+  projet.etapes.forEach((etape) => {
+    const ligne = document.createElement("div");
+    ligne.classList.add("etape-projet");
+    const etoile = document.createElement("button");
+    etoile.type = "button";
+    etoile.classList.add("etoile-etape");
+    etoile.classList.toggle("allumee", etape.fait);
+    etoile.setAttribute("aria-pressed", etape.fait);
+    etoile.setAttribute("aria-label", `${etape.nom} : ${etape.fait ? "faite" : "à faire"}`);
+    etoile.appendChild(creerEtoilesProgres(etape.fait ? 1 : 0, 1, 20));
+    etoile.addEventListener("click", () => {
+      changerLoisir(() => (etape.fait = !etape.fait));
+      if (!etape.fait) return;
+      montrerPetitMessage(projet.etapes.every((e) => e.fait) ? `Toutes les étoiles de ${projet.nom} brillent 🌟` : "Une étoile de plus ✦");
+    });
+    const nomEtape = document.createElement("button");
+    nomEtape.type = "button";
+    nomEtape.classList.add("etape-projet-nom");
+    nomEtape.textContent = etape.nom;
+    nomEtape.addEventListener("click", () =>
+      ouvrirEdition({
+        titre: "Modifier l'étape",
+        champs: [{ cle: "nom", nom: "Étape", valeur: etape.nom }],
+        enregistrer: (v) => changerLoisir(() => (etape.nom = v.nom || etape.nom)),
+      }),
+    );
+    const retirer = document.createElement("button");
+    retirer.type = "button";
+    retirer.classList.add("bouton-supprimer");
+    retirer.setAttribute("aria-label", "Retirer l'étape");
+    retirer.appendChild(creerIcone("x"));
+    retirer.addEventListener("click", () => changerLoisir(() => (projet.etapes = projet.etapes.filter((x) => x !== etape))));
+    ligne.append(etoile, nomEtape, retirer);
+    etapes.appendChild(ligne);
+  });
+  if (!projet.fini) {
+    const form = document.createElement("form");
+    form.classList.add("form-article-ligne");
+    const champ = document.createElement("input");
+    champ.classList.add("champ-note");
+    champ.type = "text";
+    champ.maxLength = 60;
+    champ.placeholder = "Une étape (ex. : la tête, le refrain, le 5 km…)";
+    const ok = document.createElement("button");
+    ok.type = "submit";
+    ok.classList.add("bouton-rond", "bouton-rond-plein");
+    ok.setAttribute("aria-label", "Ajouter l'étape");
+    ok.appendChild(creerIcone("plus"));
+    form.append(champ, ok);
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const n = champ.value.trim();
+      if (n) changerLoisir(() => projet.etapes.push({ id: String(nouvelId()), nom: n, fait: false }));
+    });
+    etapes.appendChild(form);
+  }
+  carte.appendChild(etapes);
+
+  // Le compteur (si le projet en a un) : rangs, pages, tours…
+  if (projet.compteur && !projet.fini) {
+    const compteur = document.createElement("div");
+    compteur.classList.add("compteur-projet");
+    const nomC = document.createElement("span");
+    nomC.textContent = projet.compteur.nom;
+    const moins = document.createElement("button");
+    moins.type = "button";
+    moins.classList.add("compteur-moins");
+    moins.setAttribute("aria-label", `${projet.compteur.nom} : moins un`);
+    moins.textContent = "−";
+    const valeur = document.createElement("strong");
+    valeur.textContent = projet.compteur.valeur;
+    const plus = document.createElement("button");
+    plus.type = "button";
+    plus.classList.add("compteur-plus");
+    plus.setAttribute("aria-label", `${projet.compteur.nom} : plus un`);
+    plus.textContent = "+";
+    // Le compteur se met à jour sur place (pas de redessin : on peut taper vite)
+    const changer = (pas) => {
+      projet.compteur.valeur = Math.max(0, projet.compteur.valeur + pas);
+      valeur.textContent = projet.compteur.valeur;
+      sauvegarderAtelier();
+    };
+    moins.addEventListener("click", () => changer(-1));
+    plus.addEventListener("click", () => changer(1));
+    const zero = document.createElement("button");
+    zero.type = "button";
+    zero.classList.add("lien", "lien-petit");
+    zero.textContent = "remettre à 0";
+    zero.addEventListener("click", () => changer(-projet.compteur.valeur));
+    const boutons = document.createElement("span");
+    boutons.classList.add("compteur-boutons");
+    boutons.append(moins, valeur, plus);
+    compteur.append(nomC, boutons, zero);
+    carte.appendChild(compteur);
+  }
+
+  // Finir ou reprendre le projet
+  const bas = document.createElement("div");
+  bas.classList.add("carte-projet-bas");
+  const finir = document.createElement("button");
+  finir.type = "button";
+  finir.classList.add("lien", "lien-petit");
+  finir.textContent = projet.fini ? "Le reprendre" : "C'est fini !";
+  finir.addEventListener("click", () => {
+    changerLoisir(() => (projet.fini = projet.fini ? "" : aujourdhuiEnTexte()));
+    if (projet.fini) montrerPetitMessage(`${projet.nom} est fini, bravo 🌟`);
+  });
+  const retirer = document.createElement("button");
+  retirer.type = "button";
+  retirer.classList.add("lien", "lien-petit", "lien-danger");
+  retirer.textContent = "Retirer";
+  retirer.addEventListener("click", () =>
+    agirAvecAnnuler({
+      tiroir: atelier,
+      message: "Projet retiré",
+      action: () => {
+        loisir.projets = loisir.projets.filter((p) => p.id !== projet.id);
+      },
+      apres: () => {
+        sauvegarderAtelier();
+        afficherAtelier();
+        afficherFicheLoisir();
+      },
+    }),
+  );
+  bas.append(finir, retirer);
+  carte.appendChild(bas);
+  return carte;
+}
+
+document.getElementById("ajouter-projet-loisir").addEventListener("click", () =>
+  ouvrirEdition({
+    titre: "Un nouveau projet",
+    champs: [
+      { cle: "nom", nom: "Nom du projet", valeur: "" },
+      { cle: "lien", nom: "Lien (patron, tuto…) — si tu veux", valeur: "" },
+      { cle: "compteur", nom: "Un compteur ? (ex. : Rangs, Pages, Tours) — si tu veux", valeur: "" },
+    ],
+    enregistrer: (v) => {
+      if (!v.nom) return;
+      changerLoisir((loisir) => {
+        if (!loisir.projets) loisir.projets = [];
+        loisir.projets.push({
+          id: String(nouvelId()),
+          nom: v.nom,
+          lien: v.lien,
+          photoId: "",
+          debut: aujourdhuiEnTexte(),
+          fini: "",
+          etapes: [],
+          compteur: v.compteur ? { nom: v.compteur, valeur: 0 } : null,
+        });
+      });
+      montrerPetitMessage("Nouveau projet, bonne création ✦");
+    },
+  }),
+);
 
 // ---------- 8. Les étapes pour progresser ----------
 
@@ -721,7 +1298,7 @@ function depensesDuLoisir(loisir) {
 function afficherBudgetLoisir(loisir) {
   const niveau = atelier.reglages.budget;
   const section = document.getElementById("section-budget-loisir");
-  section.hidden = niveau === "aucun" || !moduleActif("budget");
+  section.hidden = niveau === "aucun" || !moduleActif("budget") || ongletLoisir !== "materiel";
   const zone = document.getElementById("budget-loisir");
   zone.replaceChildren();
   if (niveau === "aucun") return;
@@ -916,7 +1493,7 @@ document.getElementById("form-type-loisir").addEventListener("submit", (evenemen
 function versAtelier(ideeVivre) {
   agirAvecAnnuler({
     tiroir: envies,
-    message: "Elle est dans l'Atelier découverte 🌱",
+    message: "Elle est dans ton atelier 🌱",
     action: () => {
       envies.envies = envies.envies.filter((e) => e.id !== ideeVivre.id);
     },

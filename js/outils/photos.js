@@ -87,7 +87,20 @@ async function toutesLesPhotos() {
 }
 
 // On range : les photos qui ne servent plus à rien (souvenir supprimé) s'en vont
-async function nettoyerPhotos(utilisees) {
+// Toutes les photos encore utilisées quelque part (journal, atelier…)
+function photosEnUsage() {
+  const ids = [];
+  if (typeof journal !== "undefined") journal.entrees.forEach((e) => e.photo && ids.push(e.photo));
+  if (typeof atelier !== "undefined") {
+    atelier.loisirs.forEach((l) => {
+      (l.essais || []).forEach((e) => e.photoId && ids.push(e.photoId));
+      (l.projets || []).forEach((p) => p.photoId && ids.push(p.photoId));
+    });
+  }
+  return ids;
+}
+
+async function nettoyerPhotos(utilisees = photosEnUsage()) {
   try {
     const cles = await toutesLesPhotos();
     for (const cle of cles) {

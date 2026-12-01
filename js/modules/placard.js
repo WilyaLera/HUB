@@ -160,6 +160,7 @@ function aRacheter(rangementId) {
 
 function changerEtatPlacard(article, etat) {
   article.etat = etat;
+  noterDepuisQuand(article);
   if (moduleActif("courses")) {
     const dansCourses = courses.articles.find((a) => a.placardId === article.id && !a.coche);
     if (etat === "la") {
@@ -203,6 +204,7 @@ function quandArticleAchete(articleCourses) {
   );
   if (article && article.etat !== "la") {
     article.etat = "la";
+    noterDepuisQuand(article);
     sauvegarderPlacard();
     afficherPlacard();
   }
@@ -219,6 +221,7 @@ function synchroniserAvecCourses() {
     );
     if (achete) {
       article.etat = "la";
+      noterDepuisQuand(article);
       change = true;
     }
   });
@@ -672,6 +675,8 @@ function afficherPlacard() {
   synchroniserAvecCourses();
   const zone = document.getElementById("contenu-placard");
   zone.replaceChildren();
+  const oublies = proposerDeRetirer();
+  if (oublies) zone.appendChild(oublies);
   document.querySelectorAll("[data-vue-placard]").forEach((b) => b.classList.toggle("choisie", b.dataset.vuePlacard === placard.vue));
   const bouton = document.getElementById("modifier-placard");
   bouton.textContent = modePlacardModifier ? "Terminé" : "Modifier";
@@ -684,6 +689,130 @@ function afficherPlacard() {
   else if (rangement) afficherEtageres(zone, rangement);
   else afficherRangements(zone);
 }
+
+// ---------- 8. Le placard qui suit ta vraie vie ----------
+// a) Depuis quand un article manque : s'il n'est pas racheté depuis longtemps,
+//    on propose (gentiment) de ne plus le suivre.
+// b) Après les courses : ce que tu as acheté et qui n'est pas suivi, tu peux l'ajouter.
+
+const JOURS_AVANT_DE_PROPOSER = 60;
+
+function noterDepuisQuand(article) {
+  if (article.etat === "la") delete article.manqueDepuis;
+  else if (!article.manqueDepuis) article.manqueDepuis = aujourdhuiEnTexte();
+}
+// Les articles qui manquaient déjà avant la v70 : on commence à compter aujourd'hui
+placard.articles.forEach((a) => a.etat !== "la" && !a.manqueDepuis && (a.manqueDepuis = aujourdhuiEnTexte()));
+
+function articlesOublies() {
+  const limite = ajouterJours(aujourdhuiEnTexte(), -JOURS_AVANT_DE_PROPOSER);
+  return placard.articles.filter((a) => a.etat !== "la" && a.manqueDepuis && a.manqueDepuis <= limite);
+}
+
+function proposerDeRetirer() {
+  const oublies = articlesOublies().slice(0, 3);
+  if (!oublies.length || modePlacardModifier) return null;
+  const carte = document.createElement("div");
+  carte.classList.add("carte", "carte-oublies");
+  const titre = document.createElement("p");
+  titre.innerHTML = "<strong>Ça fait un moment…</strong>";
+  const texte = document.createElement("p");
+  texte.classList.add("sous-titre", "petit");
+  texte.textContent = "Ces articles ne sont plus là depuis plus de deux mois. Tu veux toujours les suivre ?";
+  carte.append(titre, texte);
+  oublies.forEach((article) => {
+    const ligne = document.createElement("div");
+    ligne.classList.add("ligne-oubli");
+    const nom = document.createElement("span");
+    nom.textContent = article.nom;
+    const garder = document.createElement("button");
+    garder.type = "button";
+    garder.classList.add("lien", "lien-petit");
+    garder.textContent = "Je le garde";
+    garder.addEventListener("click", () => {
+      article.manqueDepuis = aujourdhuiEnTexte(); // on en reparle dans deux mois
+      sauvegarderPlacard();
+      afficherPlacard();
+    });
+    const retirer = document.createElement("button");
+    retirer.type = "button";
+    retirer.classList.add("bouton-demain", "bouton-petit");
+    retirer.textContent = "Ne plus suivre";
+    retirer.addEventListener("click", () =>
+      agirAvecAnnuler({
+        tiroir: placard,
+        message: `${article.nom} n'est plus suivi`,
+        action: () => {
+          placard.articles = placard.articles.filter((a) => a.id !== article.id);
+          // et il quitte la liste de courses s'il n'y était que pour le placard
+          if (typeof courses !== "undefined") {
+            courses.articles = courses.articles.filter((c) => !(c.placardId === article.id && c.source === "placard" && !c.coche));
+            sauvegarderCourses();
+          }
+        },
+        apres: () => {
+          sauvegarderPlacard();
+          afficherPlacard();
+          if (typeof afficherCourses === "function") afficherCourses();
+        },
+      }),
+    );
+    ligne.append(nom, garder, retirer);
+    carte.appendChild(ligne);
+  });
+  return carte;
+}
+
+// Le rangement le plus probable, d'après le rayon des courses
+function rangementPourLeRayon(nomRayon) {
+  const choix =
+    { "Frais & crèmerie": "frigo", Surgelés: "congel", Entretien: "entretien", Hygiène: "entretien" }[nomRayon] || "epicerie";
+  return (rangementDe(choix) || placard.rangements[0]).id;
+}
+
+// Appelé par « J'ai fini mes courses » (courses.js) avec ce qui était dans le panier
+function proposerAuPlacard(achetes) {
+  const zone = document.getElementById("fin-courses-placard");
+  if (!zone || !moduleActif("placard")) return;
+  const nouveaux = achetes.filter(
+    (c) => !placard.articles.some((a) => a.id === c.placardId || cleIngredient(a.nom) === cleIngredient(c.nom)),
+  );
+  // un même nom une seule fois
+  const vus = new Set();
+  const liste = nouveaux.filter((c) => !vus.has(cleIngredient(c.nom)) && vus.add(cleIngredient(c.nom)));
+  if (!liste.length) {
+    zone.hidden = true;
+    return;
+  }
+  const cases = document.getElementById("liste-fin-courses-placard");
+  cases.replaceChildren();
+  liste.forEach((c) => {
+    const ligne = document.createElement("label");
+    ligne.classList.add("reglage-case", "ligne-suivre");
+    const caseACocher = document.createElement("input");
+    caseACocher.type = "checkbox";
+    caseACocher.value = c.nom;
+    caseACocher.dataset.rangement = rangementPourLeRayon(rayonDe(c.rayonId).nom);
+    ligne.append(caseACocher, majuscule(c.nom));
+    cases.appendChild(ligne);
+  });
+  zone.hidden = false;
+}
+
+document.getElementById("fin-courses-placard-non").addEventListener("click", () => {
+  document.getElementById("fin-courses-placard").hidden = true;
+});
+document.getElementById("fin-courses-placard-oui").addEventListener("click", () => {
+  const coches = [...document.querySelectorAll("#liste-fin-courses-placard input:checked")];
+  coches.forEach((c) =>
+    placard.articles.push({ id: String(nouvelId()), nom: majuscule(c.value), rangementId: c.dataset.rangement, forme: "bocal", etat: "la" }),
+  );
+  document.getElementById("fin-courses-placard").hidden = true;
+  if (!coches.length) return;
+  sauvegarderPlacard();
+  afficherPlacard();
+  montrerPetitMessage(coches.length > 1 ? `${coches.length} articles suivis au placard 🌱` : "Suivi au placard 🌱");
+});
 
 mettreAJourPlacardFamille();
 afficherPlacard();

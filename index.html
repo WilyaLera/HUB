@@ -7,7 +7,7 @@
       content="width=device-width, initial-scale=1.0, viewport-fit=cover"
     />
     <!-- L'appli installable (PWA) -->
-    <link rel="manifest" href="manifest.webmanifest?v=69" />
+    <link rel="manifest" href="manifest.webmanifest?v=70" />
     <meta name="theme-color" content="#A3A3EA" />
     <link rel="icon" href="image/astaree-favicon-48.png" />
     <link rel="apple-touch-icon" href="image/astaree-apple-180.png" />
@@ -20,12 +20,12 @@
       href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Nunito+Sans:ital,opsz,wght@0,6..12,200..1000;1,6..12,200..1000&family=Kalam:wght@400;700&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="css/base.css?v=69" />
-    <link rel="stylesheet" href="css/navigation.css?v=69" />
-    <link rel="stylesheet" href="css/budget.css?v=69" />
-    <link rel="stylesheet" href="css/agenda.css?v=69" />
-    <link rel="stylesheet" href="css/confort.css?v=69" />
-    <link rel="stylesheet" href="css/ordinateur.css?v=69" />
+    <link rel="stylesheet" href="css/base.css?v=70" />
+    <link rel="stylesheet" href="css/navigation.css?v=70" />
+    <link rel="stylesheet" href="css/budget.css?v=70" />
+    <link rel="stylesheet" href="css/agenda.css?v=70" />
+    <link rel="stylesheet" href="css/confort.css?v=70" />
+    <link rel="stylesheet" href="css/ordinateur.css?v=70" />
   </head>
 
   <body>
@@ -531,6 +531,16 @@
           </div>
         </div>
 
+        <!-- Après les courses : suivre au placard ce qui n'y est pas encore (placard.js) -->
+        <div id="fin-courses-placard" class="carte carte-fin-courses" data-module="placard" hidden>
+          <p><strong>Pour ton placard ?</strong> Ces articles ne sont pas suivis. Coche ceux que tu veux garder à l'œil (des réserves, pas les produits frais d'un repas).</p>
+          <div id="liste-fin-courses-placard"></div>
+          <div class="form-categorie-boutons">
+            <button type="button" id="fin-courses-placard-non" class="lien">Non merci</button>
+            <button type="button" id="fin-courses-placard-oui" class="bouton">Les suivre</button>
+          </div>
+        </div>
+
         <!-- Les réglages des courses sont dans Moi -->
         <button type="button" class="lien-reglages" data-reglages="carte-rayons">
           <i data-lucide="settings-2"></i> Tes rayons se modifient dans les réglages des courses
@@ -732,26 +742,11 @@
         <button class="retour" data-ecran="moi">
           <i data-lucide="chevron-left"></i> Moi
         </button>
-        <h1>Atelier découverte</h1>
-        <p class="sous-titre">Tu as le droit d'essayer, d'aimer, de laisser tomber ou d'y revenir.</p>
+        <h1>Mon atelier</h1>
+        <p class="sous-titre">Je pratique, je teste, j'ai envie. Et le droit de laisser tomber.</p>
 
-        <!-- Filtrer : caché tant qu'on ne le demande pas -->
-        <div class="barre-filtre">
-          <button type="button" id="ouvrir-filtre-atelier" class="bouton-demain">
-            <i data-lucide="sliders-horizontal"></i> Filtrer
-          </button>
-          <span id="resume-filtre-atelier" class="sous-titre petit"></span>
-          <button type="button" id="effacer-filtre-atelier" class="lien lien-petit" hidden>Effacer</button>
-        </div>
-        <div id="panneau-filtre-atelier" class="carte" hidden>
-          <p class="etiquette">Étape</p>
-          <div id="filtre-etapes" class="choix"></div>
-          <p class="etiquette">Type</p>
-          <div id="filtre-types" class="choix"></div>
-        </div>
-
-        <!-- Le meuble à tiroirs : un tiroir par loisir (atelier.js) -->
-        <div id="meuble-atelier" class="meuble"></div>
+        <!-- Les loisirs, rangés : je pratique / je teste / j'ai envie / pas pour moi (atelier.js) -->
+        <div id="meuble-atelier" class="atelier-sections"></div>
 
         <!-- La roue des loisirs (repliée) -->
         <details id="roue-atelier" class="carte carte-repliable">
@@ -1485,7 +1480,7 @@
         <button class="carte carte-lien" data-ecran="atelier" data-module="atelier">
           <span class="carte-lien-icone"><i data-lucide="palette"></i></span>
           <span class="carte-lien-texte">
-            <strong>Atelier découverte</strong>
+            <strong>Mon atelier</strong>
             <span id="moi-atelier-resume" class="sous-titre">Les loisirs que tu as envie d'essayer</span>
           </span>
           <i data-lucide="chevron-right"></i>
@@ -2456,15 +2451,17 @@
         </div>
       </div>
 
+      <!-- Les projets d'un loisir : étapes en étoiles, lien, compteur (atelier.js) -->
+      <details id="section-projets" class="section-loisir">
+        <summary>Mes projets <span id="compte-projets" class="sous-titre petit"></span></summary>
+        <div id="liste-projets-loisir"></div>
+        <button type="button" id="ajouter-projet-loisir" class="bouton-demain"><i data-lucide="plus"></i> Un projet</button>
+      </details>
+
       <details class="section-loisir">
-        <summary>Carnet d'essais <span id="compte-essais" class="sous-titre petit"></span></summary>
+        <summary>Le carnet <span id="compte-essais" class="sous-titre petit"></span></summary>
+        <button type="button" id="ajouter-seance" class="bouton bouton-large"><i data-lucide="plus"></i> Une séance</button>
         <div id="liste-essais"></div>
-        <form id="form-essai" class="form-essai">
-          <input id="essai-date" class="champ-date" type="date" />
-          <div id="essai-ressentis" class="choix"></div>
-          <input id="essai-note" class="champ-note" type="text" maxlength="120" placeholder="Ce que tu as fait, ce que tu en retiens…" />
-          <button type="submit" class="bouton">Noter cet essai</button>
-        </form>
       </details>
 
       <details class="section-loisir">
@@ -2510,6 +2507,34 @@
     </div>
 
     <!-- Modifier une envie ou une idée de cadeau (envies.js) -->
+    <!-- Une séance d'atelier : en quelques secondes (atelier.js) -->
+    <div id="feuille-seance" class="feuille feuille-haute" hidden>
+      <div class="feuille-haut">
+        <h2 id="seance-titre">Une séance</h2>
+        <button type="button" id="fermer-seance" class="bouton-supprimer" aria-label="Fermer"><i data-lucide="x"></i></button>
+      </div>
+      <div class="seance-haut">
+        <label class="seance-photo" id="seance-photo-zone">
+          <input id="seance-photo" type="file" accept="image/*" hidden />
+          <img id="seance-photo-apercu" alt="" hidden />
+          <span id="seance-photo-texte"><i data-lucide="camera"></i> Une photo</span>
+        </label>
+        <label class="seance-projet" id="bloc-seance-projet">
+          <span>Projet</span>
+          <select id="seance-projet" class="champ-note"></select>
+        </label>
+      </div>
+      <p class="etiquette">Combien de temps ?</p>
+      <div id="seance-durees" class="choix"></div>
+      <p class="etiquette">C'était…</p>
+      <div id="seance-ressentis" class="seance-ressentis"></div>
+      <input id="seance-note" class="champ-note" type="text" maxlength="160" placeholder="Un petit mot ? (si tu veux)" />
+      <div id="seance-extras" class="choix seance-extras"></div>
+      <input id="seance-appris" class="champ-note" type="text" maxlength="120" placeholder="Ce que j'ai appris…" hidden />
+      <label class="champ seance-date">Le <input id="seance-date" class="champ-date" type="date" /></label>
+      <button type="button" id="garder-seance" class="bouton bouton-large">Garder cette séance ✦</button>
+    </div>
+
     <div id="feuille-envie" class="feuille" hidden>
       <div class="feuille-haut">
         <h2>Modifier</h2>
@@ -2723,53 +2748,53 @@
     </nav>
 
     <script src="https://unpkg.com/lucide@latest"></script>
-    <script src="js/donnees/stockage.js?v=69"></script>
-    <script src="js/outils/dates.js?v=69"></script>
-    <script src="js/outils/annuler.js?v=69"></script>
-    <script src="js/outils/icones.js?v=69"></script>
-    <script src="js/donnees/astres.js?v=69"></script>
-    <script src="js/donnees/icones-pages.js?v=69"></script>
-    <script src="js/outils/vide.js?v=69"></script>
-    <script src="js/modules/modules.js?v=69"></script>
-    <script src="js/modules/navigation.js?v=69"></script>
-    <script src="js/outils/modifier.js?v=69"></script>
-    <script src="js/modules/infos.js?v=69"></script>
-    <script src="js/modules/accueil.js?v=69"></script>
-    <script src="js/modules/budget.js?v=69"></script>
-    <script src="js/modules/budget-repartition.js?v=69"></script>
-    <script src="js/modules/budget-mois.js?v=69"></script>
-    <script src="js/modules/budget-raccourcis.js?v=69"></script>
-    <script src="js/modules/budget-epargne.js?v=69"></script>
-    <script src="js/modules/budget-point.js?v=69"></script>
-    <script src="js/donnees/sauvegarde.js?v=69"></script>
-    <script src="js/modules/agenda.js?v=69"></script>
-    <script src="js/modules/agenda-vues.js?v=69"></script>
-    <script src="js/modules/agenda-feuille.js?v=69"></script>
-    <script src="js/modules/agenda-reglages.js?v=69"></script>
-    <script src="js/modules/agenda-notifs.js?v=69"></script>
-    <script src="js/modules/accueil-cartes.js?v=69"></script>
-    <script src="js/modules/courses.js?v=69"></script>
-    <script src="js/modules/envies.js?v=69"></script>
-    <script src="js/modules/atelier.js?v=69"></script>
-    <script src="js/modules/soin.js?v=69"></script>
-    <script src="js/donnees/recettes-import.js?v=69"></script>
-    <script src="js/modules/repas.js?v=69"></script>
-    <script src="js/modules/batch.js?v=69"></script>
-    <script src="js/modules/famille.js?v=69"></script>
-    <script src="js/modules/placard.js?v=69"></script>
-    <script src="js/modules/notes.js?v=69"></script>
-    <script src="js/modules/maison.js?v=69"></script>
-    <script src="js/outils/photos.js?v=69"></script>
-    <script src="js/modules/journal.js?v=69"></script>
-    <script src="js/modules/impression.js?v=69"></script>
-    <script src="js/modules/jardin.js?v=69"></script>
-    <script src="js/modules/bienvenue.js?v=69"></script>
-    <script src="js/modules/nouveautes.js?v=69"></script>
-    <script src="js/modules/raccourcis.js?v=69"></script>
-    <script src="js/modules/orbite.js?v=69"></script>
-    <script src="js/modules/moi.js?v=69"></script>
-    <script src="js/modules/reglages.js?v=69"></script>
-    <script src="js/modules/ciel.js?v=69"></script>
-    <script src="js/app.js?v=69"></script>
+    <script src="js/donnees/stockage.js?v=70"></script>
+    <script src="js/outils/dates.js?v=70"></script>
+    <script src="js/outils/annuler.js?v=70"></script>
+    <script src="js/outils/icones.js?v=70"></script>
+    <script src="js/donnees/astres.js?v=70"></script>
+    <script src="js/donnees/icones-pages.js?v=70"></script>
+    <script src="js/outils/vide.js?v=70"></script>
+    <script src="js/modules/modules.js?v=70"></script>
+    <script src="js/modules/navigation.js?v=70"></script>
+    <script src="js/outils/modifier.js?v=70"></script>
+    <script src="js/modules/infos.js?v=70"></script>
+    <script src="js/modules/accueil.js?v=70"></script>
+    <script src="js/modules/budget.js?v=70"></script>
+    <script src="js/modules/budget-repartition.js?v=70"></script>
+    <script src="js/modules/budget-mois.js?v=70"></script>
+    <script src="js/modules/budget-raccourcis.js?v=70"></script>
+    <script src="js/modules/budget-epargne.js?v=70"></script>
+    <script src="js/modules/budget-point.js?v=70"></script>
+    <script src="js/donnees/sauvegarde.js?v=70"></script>
+    <script src="js/modules/agenda.js?v=70"></script>
+    <script src="js/modules/agenda-vues.js?v=70"></script>
+    <script src="js/modules/agenda-feuille.js?v=70"></script>
+    <script src="js/modules/agenda-reglages.js?v=70"></script>
+    <script src="js/modules/agenda-notifs.js?v=70"></script>
+    <script src="js/modules/accueil-cartes.js?v=70"></script>
+    <script src="js/modules/courses.js?v=70"></script>
+    <script src="js/modules/envies.js?v=70"></script>
+    <script src="js/modules/atelier.js?v=70"></script>
+    <script src="js/modules/soin.js?v=70"></script>
+    <script src="js/donnees/recettes-import.js?v=70"></script>
+    <script src="js/modules/repas.js?v=70"></script>
+    <script src="js/modules/batch.js?v=70"></script>
+    <script src="js/modules/famille.js?v=70"></script>
+    <script src="js/modules/placard.js?v=70"></script>
+    <script src="js/modules/notes.js?v=70"></script>
+    <script src="js/modules/maison.js?v=70"></script>
+    <script src="js/outils/photos.js?v=70"></script>
+    <script src="js/modules/journal.js?v=70"></script>
+    <script src="js/modules/impression.js?v=70"></script>
+    <script src="js/modules/jardin.js?v=70"></script>
+    <script src="js/modules/bienvenue.js?v=70"></script>
+    <script src="js/modules/nouveautes.js?v=70"></script>
+    <script src="js/modules/raccourcis.js?v=70"></script>
+    <script src="js/modules/orbite.js?v=70"></script>
+    <script src="js/modules/moi.js?v=70"></script>
+    <script src="js/modules/reglages.js?v=70"></script>
+    <script src="js/modules/ciel.js?v=70"></script>
+    <script src="js/app.js?v=70"></script>
   </body>
 </html>

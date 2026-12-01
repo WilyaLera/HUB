@@ -10,6 +10,16 @@
 
 const NOUVEAUTES = [
   {
+    version: 70,
+    date: "1er décembre 2026",
+    points: [
+      ["palette", "Mon atelier", "Ce que tu pratiques passe en premier : ton projet en cours, ses étoiles, et « + Une séance » en un geste. Les tests et les envies en dessous."],
+      ["notebook-pen", "Le carnet d'avancement", "Chaque loisir a ses projets (étapes en étoiles, lien du patron ou du tuto, un compteur au choix : rangs, pages, tours…) et son carnet de séances avec photos."],
+      ["camera", "Une séance en 10 secondes", "Une photo, le temps, comment c'était (une à trois lunes). Le reste si tu veux : un mot, ce que tu as appris, une étape finie."],
+      ["archive", "Un placard qui suit ta vie", "Après les courses, l'appli propose de suivre au placard ce qui n'y est pas encore. Et ce que tu ne rachètes plus depuis deux mois, elle propose de ne plus le suivre."],
+    ],
+  },
+  {
     version: 69,
     date: "1er décembre 2026",
     points: [
