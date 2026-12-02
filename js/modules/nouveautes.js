@@ -10,6 +10,14 @@
 
 const NOUVEAUTES = [
   {
+    version: 88,
+    date: "3 décembre 2026",
+    points: [
+      ["monitor", "De vraies pages d'ordinateur", "Sur PC : la semaine des repas en colonnes avec le carnet à côté (glisse une recette sur un jour), les courses en deux colonnes avec le placard à côté, le bingo à sa taille avec son détail, le coin douceur et son menu côte à côte, l'atelier en trois colonnes."],
+      ["image", "Les couvertures sur tous tes appareils", "Une couverture trouvée en ligne s'affiche aussi sur ton autre appareil (les photos prises toi-même restent sur leur appareil pour l'instant)."],
+    ],
+  },
+  {
     version: 87,
     date: "3 décembre 2026",
     points: [

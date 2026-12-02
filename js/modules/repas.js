@@ -652,6 +652,19 @@ function creerCaseRepas(date, moment) {
   caseRepas.prepend(moment1);
   caseRepas.appendChild(nom);
   caseRepas.addEventListener("click", () => ouvrirFeuilleJourRepas(date, moment));
+  caseRepas.dataset.moment = moment;
+  caseRepas.addEventListener("dragover", (e) => {
+    if (!e.dataTransfer.types.includes("text/astaree-recette")) return;
+    e.preventDefault();
+    caseRepas.classList.add("survolee");
+  });
+  caseRepas.addEventListener("dragleave", () => caseRepas.classList.remove("survolee"));
+  caseRepas.addEventListener("drop", (e) => {
+    e.preventDefault();
+    caseRepas.classList.remove("survolee");
+    const id = e.dataTransfer.getData("text/astaree-recette");
+    if (id) poserRecetteSurJour(isNaN(Number(id)) ? id : Number(id), date, moment);
+  });
   return caseRepas;
 }
 
@@ -663,6 +676,8 @@ function afficherSemaineRepas() {
   zone.classList.add("grille-semaine-repas");
   const jours = joursDeLaSemaine(lundiRepas);
   const auj = aujourdhuiEnTexte();
+  const tousLesMoments = MOMENTS_REPAS.map(([code]) => code).filter((m) => jours.some((d) => momentsDu(d).includes(m)));
+  zone.style.setProperty("--nb-rangs", tousLesMoments.length);
   jours.forEach((date) => {
     const moments = momentsDu(date);
     if (!moments.length) return;
@@ -676,7 +691,11 @@ function afficherSemaineRepas() {
     const cases = document.createElement("div");
     cases.classList.add("cases-jour-repas");
     cases.style.setProperty("--nb-moments", moments.length);
-    moments.forEach((moment) => cases.appendChild(creerCaseRepas(date, moment)));
+    moments.forEach((moment) => {
+      const c = creerCaseRepas(date, moment);
+      c.style.setProperty("--rang", tousLesMoments.indexOf(moment) + 1);
+      cases.appendChild(c);
+    });
     ligne.append(pave, cases);
     zone.appendChild(ligne);
   });
@@ -1489,7 +1508,42 @@ function creerCarteRecette(r) {
   detail.textContent = [r.temps ? `${r.temps} min` : "", r.proteine].filter(Boolean).join(" · ");
   carte.append(bandeau, nom, detail);
   carte.addEventListener("click", () => ouvrirFicheRecette(r.id));
+  rendreGlissable(carte, r);
   return carte;
+}
+
+// Sur ordinateur : une recette du carnet se glisse sur un jour de la semaine
+function rendreGlissable(element, recette) {
+  element.draggable = true;
+  element.addEventListener("dragstart", (e) => {
+    e.dataTransfer.setData("text/astaree-recette", String(recette.id));
+    e.dataTransfer.effectAllowed = "copy";
+    document.body.classList.add("glisse-recette");
+  });
+  element.addEventListener("dragend", () => document.body.classList.remove("glisse-recette"));
+}
+
+function poserRecetteSurJour(recetteId, date, moment) {
+  const recette = recetteDe(recetteId);
+  if (!recette) return;
+  agirAvecAnnuler({
+    tiroir: repas,
+    message: `« ${recette.nom.split(/[,(]/)[0].trim()} » ${texteJourCourt(date)} ✦`,
+    action: () => {
+      repasOuvert = { date, moment };
+      changerRepas((r) => {
+        r.type = "cuisine";
+        r.recetteId = recette.id;
+        r.texte = "";
+        r.fait = false;
+      });
+      repasOuvert = null;
+    },
+    apres: () => {
+      sauvegarderRepas();
+      afficherRepas();
+    },
+  });
 }
 
 function creerLigneRecette(r) {
@@ -1516,6 +1570,7 @@ function creerLigneRecette(r) {
   else if (aTester(r)) droite.appendChild(creerPastilleRepas("à tester", "test"));
   ligne.append(pastille, texte, droite);
   ligne.addEventListener("click", () => ouvrirFicheRecette(r.id));
+  rendreGlissable(ligne, r);
   return ligne;
 }
 

@@ -410,7 +410,57 @@ function afficherBingo(zone) {
     }
     grille.appendChild(b);
   });
-  zone.appendChild(grille);
+  // Sur ordinateur : la grille à sa taille, et le détail à côté (caché sur téléphone)
+  const miseEnPage = document.createElement("div");
+  miseEnPage.classList.add("bingo-mise-en-page");
+  const detail = document.createElement("div");
+  detail.classList.add("carte", "detail-bingo");
+  const t = document.createElement("h2");
+  t.textContent = `Ma grille ${anneeBingo()}`;
+  detail.appendChild(t);
+  const prochaine = (() => {
+    const coche = (i) => g.cases[i] === "★" || g.coches[i] !== undefined;
+    const toutes = [];
+    for (let r = 0; r < 5; r++) toutes.push([0, 1, 2, 3, 4].map((c) => r * 5 + c));
+    for (let c = 0; c < 5; c++) toutes.push([0, 1, 2, 3, 4].map((r) => r * 5 + c));
+    toutes.push([0, 6, 12, 18, 24], [4, 8, 12, 16, 20]);
+    const manque = Math.min(99, ...toutes.map((l) => l.filter((i) => !coche(i)).length).filter((n) => n > 0));
+    return manque === 1 ? "plus qu'une case" : manque < 99 ? `encore ${manque} cases` : "tout est rempli ✦";
+  })();
+  [["Cases cochées", `${nb} / 24`], ["Lignes", lignes.length ? `${lignes.length} ✦` : "0"], ["Prochaine ligne", prochaine]].forEach(([a, v]) => {
+    const ligne = document.createElement("p");
+    ligne.classList.add("chiffre-bingo");
+    const fort = document.createElement("b");
+    fort.textContent = v;
+    ligne.append(a, fort);
+    detail.appendChild(ligne);
+  });
+  const cochees = Object.entries(g.coches).filter(([i]) => g.cases[i] !== "★");
+  if (cochees.length) {
+    const e = document.createElement("p");
+    e.classList.add("etiquette");
+    e.textContent = "Cochées avec";
+    detail.appendChild(e);
+    cochees.forEach(([i, id]) => {
+      const livre = trouverLivre(id);
+      const b = document.createElement("button");
+      b.type = "button";
+      b.classList.add("ligne-cochee-bingo");
+      if (livre) b.appendChild(creerCouverture(livre, "mini"));
+      const texte = document.createElement("span");
+      const fort = document.createElement("strong");
+      fort.textContent = g.cases[i];
+      const sous = document.createElement("span");
+      sous.classList.add("sous-titre", "petit");
+      sous.textContent = livre ? livre.titre : "";
+      texte.append(fort, sous);
+      b.appendChild(texte);
+      b.addEventListener("click", () => ouvrirCaseBingo(Number(i)));
+      detail.appendChild(b);
+    });
+  }
+  miseEnPage.append(grille, detail);
+  zone.appendChild(miseEnPage);
   if (!g.validee) {
     const boutons = document.createElement("div");
     boutons.classList.add("boutons-livre");

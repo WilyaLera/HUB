@@ -438,3 +438,248 @@
     justify-content: flex-start;
   }
 }
+
+/* =====================================================
+   v88 · De vraies pages d'ordinateur (1100 px et plus)
+   Repas, Courses, Bingo, Coin douceur, Atelier
+   ===================================================== */
+@media (min-width: 1100px) {
+  /* ---------- Repas : la semaine en colonnes, le carnet à côté ---------- */
+  #repas {
+    max-width: none;
+  }
+  #repas.actif > .feuille-ecran {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 360px;
+    gap: 20px;
+    align-items: start;
+  }
+  #repas > .feuille-ecran > * { grid-column: 1 / -1; }
+  #repas .onglets-envies { display: none; }
+  #repas > .feuille-ecran > #panneau-semaine-repas {
+    display: block;
+    grid-column: 1;
+    padding: 18px;
+    border-radius: 26px;
+    background: var(--carte);
+  }
+  #repas > .feuille-ecran > #panneau-carnet-repas {
+    display: block;
+    grid-column: 2;
+    position: sticky;
+    top: 24px;
+    max-height: calc(100vh - 48px);
+    overflow-y: auto;
+    padding: 18px;
+    border-radius: 26px;
+    background: var(--carte);
+  }
+  #panneau-carnet-repas::before {
+    content: "Mon carnet";
+    display: block;
+    margin-bottom: 10px;
+    font-family: var(--police-titre);
+    font-size: 20px;
+  }
+  #panneau-carnet-repas .carte,
+  #panneau-carnet-repas .ligne-recette,
+  #panneau-carnet-repas .carte-recette { box-shadow: none; }
+  #panneau-carnet-repas #liste-recettes { display: flex; flex-direction: column; gap: 8px; }
+  #panneau-carnet-repas .carte-recette,
+  #panneau-carnet-repas .ligne-recette { background: var(--fond); cursor: grab; }
+  #panneau-carnet-repas .batch-carnet { display: none; }
+  #liste-semaine-repas.grille-semaine-repas {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 10px;
+    margin-top: 6px;
+  }
+  .jour-semaine-repas {
+    flex-direction: column;
+  }
+  .pave-jour-repas {
+    flex: none;
+    min-height: 58px;
+    box-shadow: none;
+    background: var(--fond);
+  }
+  .cases-jour-repas {
+    grid-template-columns: 1fr;
+    grid-template-rows: repeat(var(--nb-rangs, 2), minmax(130px, auto));
+  }
+  .cases-jour-repas .carte-moment-repas {
+    grid-row: var(--rang, auto);
+    justify-content: flex-start;
+    min-height: 130px;
+    padding: 10px;
+  }
+  .cases-jour-repas .carte-moment-repas-vide {
+    align-items: center;
+    justify-content: center;
+    border: 2px dashed var(--trait);
+    background: transparent;
+  }
+  body.glisse-recette .carte-moment-repas { outline: 2px dashed color-mix(in srgb, var(--accent) 40%, transparent); outline-offset: 2px; }
+  .carte-moment-repas.survolee { outline: 3px solid var(--accent) !important; background: color-mix(in srgb, var(--lavande) 40%, var(--carte)); }
+  #panneau-semaine-repas .actions-semaine-repas,
+  #panneau-semaine-repas #repas-vers-courses { margin-top: 14px; }
+
+  /* ---------- Courses : les rayons en deux colonnes, le placard à côté ---------- */
+  #courses {
+    max-width: none;
+  }
+  #courses #liste-courses {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 360px;
+    gap: 20px;
+    align-items: start;
+  }
+  #courses #liste-courses > * { grid-column: 1; margin-top: 0; }
+  #courses #liste-courses > .carte-pour-placard {
+    grid-column: 2;
+    grid-row: 1 / span 3;
+    position: sticky;
+    top: 24px;
+  }
+  #courses .feuille-courses {
+    column-count: 2;
+    column-gap: 28px;
+  }
+  .groupe-rayon-courses {
+    break-inside: avoid;
+    padding-bottom: 10px;
+  }
+  #courses #form-article { margin-bottom: 20px; }
+
+  /* ---------- Bingo : la grille à sa taille, le détail à côté ---------- */
+  .bingo-mise-en-page {
+    display: grid;
+    grid-template-columns: minmax(0, 620px) minmax(280px, 1fr);
+    gap: 24px;
+    align-items: start;
+  }
+  .bingo-mise-en-page .grille-bingo { gap: 8px; }
+  .detail-bingo {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 12px 0 0;
+    position: sticky;
+    top: 24px;
+  }
+  .detail-bingo h2 { margin: 0 0 4px; }
+  .chiffre-bingo {
+    display: flex;
+    justify-content: space-between;
+    margin: 0;
+    padding: 10px 14px;
+    border-radius: 14px;
+    background: var(--fond);
+    font-size: 14px;
+  }
+  .ligne-cochee-bingo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 52px;
+    padding: 6px 8px;
+    border: none;
+    border-radius: 14px;
+    background: color-mix(in srgb, var(--miel) 25%, var(--carte));
+    color: var(--texte);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+  .ligne-cochee-bingo > span:last-child { display: flex; flex-direction: column; }
+
+  /* ---------- Coin douceur : la boîte et le menu côte à côte ---------- */
+  #soin {
+    max-width: none;
+  }
+  #soin.actif > .feuille-ecran {
+    display: grid;
+    grid-template-columns: 380px minmax(0, 1fr);
+    gap: 20px;
+    align-items: start;
+  }
+  #soin > .feuille-ecran > * { grid-column: 1; margin-top: 0; }
+  #soin > .feuille-ecran > details.carte-repliable {
+    grid-column: 2;
+    grid-row: 1 / span 4;
+  }
+  #soin > .feuille-ecran > details.carte-repliable > summary { pointer-events: none; }
+  #soin > .feuille-ecran > details.carte-repliable > summary svg { display: none; }
+  #menu-soin {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+  }
+  #menu-soin > .titre-famille { grid-column: 1 / -1; margin: 6px 0 0; }
+  #menu-soin > .ligne-article {
+    flex-direction: column;
+    align-items: flex-start;
+    min-height: 92px;
+    padding: 14px;
+    border: none;
+    border-radius: 18px;
+    background: color-mix(in srgb, var(--miel) 28%, var(--carte));
+  }
+
+  /* ---------- Atelier : trois colonnes ---------- */
+  #atelier {
+    max-width: none;
+  }
+  #meuble-atelier.atelier-sections {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+    align-items: stretch;
+  }
+  #meuble-atelier > :not(.colonne-atelier) { grid-column: 1 / -1; }
+  .colonne-atelier,
+  .colonne-atelier.vide {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-height: 320px;
+    padding: 16px;
+    border-radius: 24px;
+    background: color-mix(in srgb, var(--sauge) 22%, var(--carte));
+  }
+  .colonne-teste { background: color-mix(in srgb, var(--miel) 25%, var(--carte)); }
+  .colonne-envie { background: color-mix(in srgb, var(--lavande) 30%, var(--carte)); }
+  .colonne-atelier .titre-section-atelier { margin: 0; }
+  .colonne-atelier .vide-pc {
+    display: block;
+    padding: 16px;
+    border: 2px dashed var(--trait);
+    border-radius: 18px;
+    text-align: center;
+  }
+  .colonne-atelier .carte { margin: 0; }
+  #roue-atelier { margin-top: 18px; }
+}
+@media (min-width: 1100px) {
+  #courses.actif,
+  #atelier.actif,
+  #soin.actif,
+  #repas.actif {
+    max-width: none;
+  }
+  #menu-soin {
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  }
+  #menu-soin > .ligne-article { min-height: 0; }
+}
+@media (min-width: 1100px) {
+  #courses #liste-courses:not(:has(> .carte-pour-placard)) { grid-template-columns: minmax(0, 1fr); }
+  #menu-soin { align-items: start; }
+  #menu-soin > .ligne-article { height: auto; flex-direction: row; align-items: center; gap: 10px; }
+  #menu-soin > .ligne-article .ligne-article-nom { flex: 1; min-width: 0; }
+}
+@media (min-width: 1100px) {
+  #menu-soin { grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); }
+  .colonne-atelier.colonne-teste { background: color-mix(in srgb, var(--miel) 25%, var(--carte)); }
+  .colonne-atelier.colonne-envie { background: color-mix(in srgb, var(--lavande) 30%, var(--carte)); }
+}

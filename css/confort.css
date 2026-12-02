@@ -9410,3 +9410,8 @@ button.etoile-livre {
 .bienvenue-ciel .compte-bienvenue .lien,
 .bienvenue-ciel .compte-bienvenue .bouton-ajout { color: var(--texte-doux); }
 .bienvenue-ciel .compte-bienvenue .compte-qui { color: var(--texte); }
+
+/* v88 · L'atelier : une colonne vide ne se montre pas (sur téléphone) */
+.colonne-atelier.vide { display: none; }
+.vide-pc { display: none; }
+.detail-bingo { display: none; }

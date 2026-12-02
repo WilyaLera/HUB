@@ -223,26 +223,42 @@ function afficherAtelier() {
   zone.replaceChildren();
   const deLEtape = (etape) => atelier.loisirs.filter((l) => l.etape === etape);
 
+  // Trois colonnes (sur ordinateur) ; sur téléphone, elles se suivent comme avant
+  const colonne = (classe) => {
+    const c = document.createElement("div");
+    c.classList.add("colonne-atelier", classe);
+    zone.appendChild(c);
+    return c;
+  };
+  const videPC = (texte) => {
+    const p = document.createElement("p");
+    p.classList.add("sous-titre", "petit", "vide-pc");
+    p.textContent = texte;
+    return p;
+  };
   // Je pratique
   const pratique = deLEtape("adopte");
-  if (pratique.length) {
-    zone.appendChild(titreSection("Je pratique"));
-    pratique.forEach((l) => zone.appendChild(creerCartePratique(l)));
-  }
+  const colPratique = colonne("colonne-pratique");
+  colPratique.appendChild(titreSection("Je pratique"));
+  colPratique.classList.toggle("vide", !pratique.length);
+  pratique.forEach((l) => colPratique.appendChild(creerCartePratique(l)));
+  if (!pratique.length) colPratique.appendChild(videPC("Un loisir testé et adopté arrive ici ✦"));
   // Je teste
   const teste = deLEtape("test");
-  if (teste.length) {
-    zone.appendChild(titreSection("Je teste"));
-    teste.forEach((l) => zone.appendChild(creerLigneLoisir(l)));
-  }
+  const colTeste = colonne("colonne-teste");
+  colTeste.appendChild(titreSection("Je teste"));
+  colTeste.classList.toggle("vide", !teste.length);
+  teste.forEach((l) => colTeste.appendChild(creerLigneLoisir(l)));
+  if (!teste.length) colTeste.appendChild(videPC("Rien en test pour l'instant. Ouvre une envie et lance-toi quand tu veux ✦"));
   // J'ai envie d'essayer : de petites pastilles, et « + »
+  const colEnvie = colonne("colonne-envie");
   const ajouter = document.createElement("button");
   ajouter.type = "button";
   ajouter.classList.add("bouton-rond");
   ajouter.setAttribute("aria-label", "Ajouter un loisir");
   ajouter.appendChild(creerIcone("plus"));
   ajouter.addEventListener("click", ouvrirNouveauLoisir);
-  zone.appendChild(titreSection("J'ai envie d'essayer", ajouter));
+  colEnvie.appendChild(titreSection("J'ai envie d'essayer", ajouter));
   const envies = document.createElement("div");
   envies.classList.add("envies-loisirs");
   deLEtape("envie").forEach((l) => {
@@ -259,7 +275,7 @@ function afficherAtelier() {
     vide.textContent = "Une idée de loisir ? Note-la avec le +.";
     envies.appendChild(vide);
   }
-  zone.appendChild(envies);
+  colEnvie.appendChild(envies);
   // Pas pour moi : replié
   const ranges = deLEtape("range");
   if (ranges.length) {

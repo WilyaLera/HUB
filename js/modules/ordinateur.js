@@ -198,6 +198,9 @@ afficherEcran = function (id) {
 
 function mettreEnPagePC() {
   document.body.classList.toggle("ecran-large", ecranLarge.matches);
+  // Le menu de douceurs est déjà ouvert à côté de la boîte
+  const menuSoin = document.querySelector("#soin details.carte-repliable");
+  if (menuSoin && ecranLarge.matches) menuSoin.open = true;
   rangerAccueilPC();
   dessinerApercusMoi();
   afficherSynchroPC();

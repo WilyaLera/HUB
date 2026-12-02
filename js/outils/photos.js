@@ -68,13 +68,16 @@ async function adressePhoto(id) {
 }
 
 // Pose la photo dans une balise <img> (elle arrive un tout petit peu après)
-function afficherPhoto(img, id) {
+// « secours » : une adresse web à utiliser si la photo n'est pas sur cet appareil
+// (ex. une couverture rangée sur le téléphone, vue depuis l'ordinateur)
+function afficherPhoto(img, id, secours) {
+  const perdue = () => {
+    if (secours) img.src = secours;
+    else img.classList.add("photo-perdue");
+  };
   adressePhoto(id)
-    .then((adresse) => {
-      if (adresse) img.src = adresse;
-      else img.classList.add("photo-perdue");
-    })
-    .catch(() => img.classList.add("photo-perdue"));
+    .then((adresse) => (adresse ? (img.src = adresse) : perdue()))
+    .catch(perdue);
 }
 
 async function supprimerPhoto(id) {

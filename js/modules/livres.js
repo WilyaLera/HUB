@@ -184,7 +184,7 @@ function creerCouverture(livre, taille = "moyenne") {
     const img = document.createElement("img");
     img.alt = "";
     img.loading = "lazy";
-    if (livre.couvertureId && typeof afficherPhoto === "function") afficherPhoto(img, livre.couvertureId);
+    if (livre.couvertureId && typeof afficherPhoto === "function") afficherPhoto(img, livre.couvertureId, livre.couvertureUrl);
     else img.src = livre.couvertureUrl;
     img.addEventListener("error", () => img.remove());
     couv.appendChild(img);

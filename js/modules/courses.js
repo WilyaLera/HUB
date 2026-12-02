@@ -282,12 +282,15 @@ function afficherCourses() {
   courses.rayons.forEach((rayon, i) => {
     const duRayon = necessaires.filter((a) => rayonDe(a.rayonId).id === rayon.id);
     if (duRayon.length === 0) return;
+    const groupe = document.createElement("div");
+    groupe.classList.add("groupe-rayon-courses");
     const titre = document.createElement("h2");
     titre.classList.add("titre-rayon-courses");
     titre.style.setProperty("--couleur-rayon", COULEURS_RAYONS[i % COULEURS_RAYONS.length]);
     titre.textContent = rayon.nom;
-    feuilleCourses.appendChild(titre);
-    duRayon.forEach((article) => feuilleCourses.appendChild(creerLigneArticle(article)));
+    groupe.appendChild(titre);
+    duRayon.forEach((article) => groupe.appendChild(creerLigneArticle(article)));
+    feuilleCourses.appendChild(groupe);
   });
   if (feuilleCourses.children.length) listeCourses.appendChild(feuilleCourses);
 
