@@ -15,9 +15,9 @@ function devinerSaga(titre, sousTitre = "") {
   const essayer = (texte) => {
     let m = texte.match(/\(([^()]+?),?\s*#\s*(\d+(?:\.\d+)?)\)/);
     if (m) return { nom: m[1].replace(/^the\s+/i, "").replace(/\s+(saga|series|série)$/i, "").trim(), tome: m[2] };
-    m = texte.match(/^(?:the\s+)?([^,:()]{2,40}?)\s*[,:-]?\s*(?:book|tome|volume|vol\.|livre)\s*(\d+)\s*$/i);
+    m = texte.match(/^(?:the\s+)?([^,:()]{2,40}?)\s*[,:-]?\s*(?:book|tome|volume|vol\.|livre)\s*(\d+(?:[.,]\d+)?)\s*$/i);
     if (m) return { nom: m[1].replace(/\s*(series|saga|série)$/i, "").trim(), tome: m[2] };
-    m = texte.match(/(?:book|tome|volume|livre)\s*(\d+)\s*(?:of|de|du|des)\s+(?:the\s+|la\s+|le\s+)?([^,:()]{2,40})/i);
+    m = texte.match(/(?:book|tome|volume|livre)\s*(\d+(?:[.,]\d+)?)\s*(?:of|de|du|des)\s+(?:the\s+|la\s+|le\s+)?([^,:()]{2,40})/i);
     if (m) return { nom: m[2].replace(/\s*(series|saga|série)$/i, "").trim(), tome: m[1] };
     return null;
   };
@@ -226,7 +226,7 @@ function dessinerResultatsAjout() {
     a.textContent = [r.auteur, r.parution.slice(0, 4), r.pages ? `${r.pages} p.` : ""].filter(Boolean).join(" · ");
     const l = document.createElement("span");
     l.classList.add("sous-titre", "petit");
-    l.textContent = [r.langue, r.saga ? `${r.saga.nom}, tome ${r.saga.tome}` : "", r.editeur].filter(Boolean).join(" · ");
+    l.textContent = [r.langue, r.saga ? `${r.saga.nom}, tome ${texteTome(r.saga.tome)}` : "", r.editeur].filter(Boolean).join(" · ");
     t.append(s, a, l);
     b.appendChild(t);
     b.addEventListener("click", () => {
@@ -235,6 +235,7 @@ function dessinerResultatsAjout() {
         auteur: r.auteur,
         couvertureUrl: r.couvertureUrl,
         total: r.pages || 0,
+        totaux: r.pages ? { pages: r.pages } : {},
         langue: r.langue,
         isbn: r.isbn,
         editeur: r.editeur,
@@ -418,8 +419,10 @@ function creerFormulaireLivre() {
       c1.appendChild(
         creerPastilleChoix(nom, livre.format === code, () => {
           livre.format = code;
+          livre.formats = [code];
           if (!suivisPourFormat(code).includes(livre.suivi)) livre.suivi = code === "audio" ? "minutes" : "pages";
-          if (code === "audio" && livre.suivi === "minutes") livre.total = 0;
+          if (livre.totaux) livre.total = totalPour(livre, livre.suivi) || 0;
+          else if (code === "audio" && livre.suivi === "minutes") livre.total = 0;
           dessinerChoix();
         }),
       );
@@ -435,7 +438,9 @@ function creerFormulaireLivre() {
     suivisPourFormat(livre.format).forEach((code) => {
       c2.appendChild(
         creerPastilleChoix(TL.suivis[code], livre.suivi === code, () => {
+          rangerTotalLivre(livre);
           livre.suivi = code;
+          if (code !== "pourcent" && code !== "jailu") livre.total = totalPour(livre, code) || 0;
           dessinerChoix();
         }),
       );
@@ -450,15 +455,19 @@ function creerFormulaireLivre() {
     if (livre.suivi === "pages" || livre.suivi === "chapitres" || livre.suivi === "minutes") {
       const label = document.createElement("label");
       label.classList.add("champ");
-      label.append({ pages: "Nombre de pages", chapitres: "Nombre de chapitres", minutes: "Durée totale (en heures)" }[livre.suivi]);
+      label.append({ pages: "Nombre de pages", chapitres: "Nombre de chapitres", minutes: "Durée totale (9h30, 9:30…)" }[livre.suivi]);
       const input = document.createElement("input");
       input.type = "text";
       input.inputMode = "decimal";
       input.classList.add("champ-note");
-      input.value = livre.suivi === "minutes" ? (livre.total ? Math.round((livre.total / 60) * 10) / 10 : "") : livre.total || "";
+      if (livre.suivi === "minutes") {
+        input.inputMode = "text";
+        input.placeholder = "9h30";
+      }
+      input.value = livre.suivi === "minutes" ? dureeCourte(livre.total) : livre.total || "";
       input.addEventListener("input", () => {
-        const v = Number(String(input.value).replace(",", ".")) || 0;
-        livre.total = livre.suivi === "minutes" ? Math.round(v * 60) : Math.round(v);
+        livre.total = livre.suivi === "minutes" ? lireDuree(input.value) : Math.round(Number(String(input.value).replace(",", ".")) || 0);
+        rangerTotalLivre(livre);
       });
       label.appendChild(input);
       zoneTotal.appendChild(label);
@@ -521,13 +530,13 @@ function creerFormulaireLivre() {
   nomSaga.value = livre.saga ? livre.saga.nom : "";
   const tome = document.createElement("input");
   tome.classList.add("champ-note", "champ-tome");
-  tome.type = "number";
-  tome.inputMode = "numeric";
-  tome.placeholder = "Tome";
+  tome.type = "text";
+  tome.inputMode = "decimal";
+  tome.placeholder = "Tome (1,5…)";
   tome.setAttribute("aria-label", "Numéro du tome");
   tome.value = livre.saga ? livre.saga.tome : "";
   const majSaga = () => {
-    livre.saga = nomSaga.value.trim() ? { nom: nomSaga.value.trim(), tome: tome.value } : null;
+    livre.saga = nomSaga.value.trim() ? { nom: nomSaga.value.trim(), tome: tome.value.trim().replace(",", ".") } : null;
   };
   nomSaga.addEventListener("input", majSaga);
   tome.addEventListener("input", majSaga);
@@ -575,6 +584,7 @@ function creerFormulaireLivre() {
       return;
     }
     delete livre.statut_lu_pret;
+    rangerTotalLivre(livre);
     livre.titre = livre.titre.trim();
     livre.auteur = (livre.auteur || "").trim();
     if (statut === "lu") livre.statut = "lu";

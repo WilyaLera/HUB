@@ -92,6 +92,103 @@ function nouveauLivre(infos = {}) {
   };
 }
 
+// Les tomes peuvent être des demis : 0.5, 1.5 (« 1,5 » marche aussi)
+function numeroTome(t) {
+  const n = parseFloat(String(t ?? "").replace(",", "."));
+  return isNaN(n) ? 0 : n;
+}
+function texteTome(t) {
+  return t === undefined || t === null || t === "" ? "?" : String(t).replace(".", ",");
+}
+
+// Une durée écrite librement : « 9h30 », « 9 h 30 », « 9:30 », « 9,5 » (heures), « 570 min »
+function lireDuree(texte) {
+  const t = String(texte || "").trim().toLowerCase().replace(",", ".");
+  if (!t) return 0;
+  let m = t.match(/^(\d+(?:\.\d+)?)\s*(?:h|:)\s*(\d{1,2})?\s*(?:min|mn|m)?$/);
+  if (m) return Math.round(Number(m[1]) * 60 + Number(m[2] || 0));
+  m = t.match(/^(\d+)\s*(?:min|mn|m)$/);
+  if (m) return Number(m[1]);
+  m = t.match(/^(\d+(?:\.\d+)?)$/);
+  if (m) return Math.round(Number(m[1]) * 60);
+  return 0;
+}
+
+// Un livre peut exister en plusieurs formats, avec ses pages, ses chapitres et sa durée
+function totauxDe(livre) {
+  if (!livre.totaux) {
+    livre.totaux = {};
+    const unite = { pages: "pages", chapitres: "chapitres", minutes: "minutes", pourcent: "pages" }[livre.suivi];
+    if (livre.total && unite) livre.totaux[unite] = livre.total;
+  }
+  if (!Array.isArray(livre.formats) || !livre.formats.length) livre.formats = [livre.format || "papier"];
+  if (!livre.formats.includes(livre.format)) livre.formats.push(livre.format);
+  return livre.totaux;
+}
+function totalPour(livre, suivi) {
+  const t = totauxDe(livre);
+  if (suivi === "pourcent") return t.pages || t.chapitres || t.minutes || livre.total || 0;
+  return { pages: t.pages, chapitres: t.chapitres, minutes: t.minutes }[suivi] || 0;
+}
+// Le total utilisé pour la progression suit le type de suivi choisi
+function majTotalLivre(livre) {
+  if (livre.suivi === "jailu") return;
+  const t = totalPour(livre, livre.suivi);
+  if (t) livre.total = t;
+}
+// Le total tapé (ajout d'un livre) est rangé dans le bon tiroir : pages, chapitres ou durée
+function rangerTotalLivre(livre) {
+  const t = totauxDe(livre);
+  const unite = { pages: "pages", chapitres: "chapitres", minutes: "minutes" }[livre.suivi];
+  if (livre.total && unite) t[unite] = livre.total;
+}
+// Les façons de suivre ce livre, selon tous ses formats
+function suivisDuLivre(livre) {
+  const formats = totauxDe(livre) && livre.formats;
+  const liste = ["jailu"];
+  if (formats.some((f) => f !== "audio")) liste.push("pages");
+  if (formats.includes("audio")) liste.push("minutes");
+  liste.push("pourcent", "chapitres");
+  return liste;
+}
+
+// 570 → « 9h30 » (pour remplir un champ)
+function dureeCourte(minutes) {
+  if (!minutes) return "";
+  const h = Math.floor(minutes / 60);
+  const m = Math.round(minutes % 60);
+  return h ? `${h}h${m ? String(m).padStart(2, "0") : ""}` : `${m} min`;
+}
+
+// Relire un livre : une nouvelle lecture, dans le format de son choix
+function relireLivre(livre) {
+  totauxDe(livre);
+  const lancer = (format) => {
+    agirAvecAnnuler({
+      tiroir: livres,
+      message: `${livre.titre} : bonne relecture ✦`,
+      action: () => {
+        livre.format = format;
+        if (!livre.formats.includes(format)) livre.formats.push(format);
+        if (!suivisDuLivre(livre).includes(livre.suivi)) livre.suivi = format === "audio" ? "minutes" : "pages";
+        if (format === "audio" && livre.suivi === "pages") livre.suivi = "minutes";
+        if (format !== "audio" && livre.suivi === "minutes") livre.suivi = "pages";
+        majTotalLivre(livre);
+        livre.actuel = 0;
+        commencerLivre(livre);
+        const l = livre.lectures[livre.lectures.length - 1];
+        if (l) l.relecture = true;
+      },
+      apres: rafraichirLivres,
+    });
+  };
+  ouvrirEdition({
+    titre: "Je le relis",
+    champs: [{ cle: "format", nom: "Cette fois, en…", type: "select", valeur: livre.format, options: Object.entries(TL.formats) }],
+    enregistrer: (v) => lancer(v.format || livre.format),
+  });
+}
+
 function moisEnCours() {
   return aujourdhuiEnTexte().slice(0, 7);
 }
@@ -107,7 +204,7 @@ function lectureEnCours(livre) {
 // Commencer une lecture (ou une relecture)
 function commencerLivre(livre) {
   const derniere = lectureEnCours(livre);
-  if (!derniere || derniere.fin) livre.lectures.push({ debut: aujourdhuiEnTexte(), fin: "", pauses: [] });
+  if (!derniere || derniere.fin) livre.lectures.push({ debut: aujourdhuiEnTexte(), fin: "", pauses: [], format: livre.format });
   livre.statut = "encours";
   if (livre.actuel >= livre.total && livre.total) livre.actuel = 0;
 }
@@ -472,7 +569,7 @@ function creerCarteEnCours(livre) {
   titre.textContent = livre.titre;
   const auteur = document.createElement("span");
   auteur.classList.add("sous-titre", "petit");
-  auteur.textContent = livre.saga && livre.saga.nom ? `${livre.saga.nom} · tome ${livre.saga.tome || "?"}` : livre.auteur;
+  auteur.textContent = livre.saga && livre.saga.nom ? `${livre.saga.nom} · tome ${texteTome(livre.saga.tome)}` : livre.auteur;
   texte.append(format, titre, auteur);
   if (livre.suivi !== "jailu") {
     const barre = document.createElement("span");
@@ -842,12 +939,15 @@ function ouvrirMarquePage(id) {
     // Le type de suivi (on peut en changer à tout moment)
     const choix = document.createElement("div");
     choix.classList.add("choix", "choix-centre");
-    suivisPourFormat(livre.format).forEach((code) => {
+    suivisDuLivre(livre).forEach((code) => {
       choix.appendChild(
         creerPastilleChoix(code === "jailu" ? "J'ai lu" : TL.suivis[code], etat.suivi === code, () => {
           if (etat.suivi === code) return;
-          if (code === "pourcent" && etat.suivi !== "jailu" && livre.total) etat.valeur = Math.round((etat.valeur / livre.total) * 100);
-          else if (etat.suivi === "pourcent" && livre.total && code !== "jailu") etat.valeur = Math.round((etat.valeur / 100) * livre.total);
+          // On garde où on en est : 50 % des pages → 50 % de la durée
+          const surCombien = (c) => (c === "pourcent" ? 100 : c === "jailu" ? 0 : totalPour(livre, c));
+          const avant = surCombien(etat.suivi);
+          const apres = surCombien(code);
+          if (avant && apres) etat.valeur = Math.round((etat.valeur / avant) * apres);
           etat.suivi = code;
           dessiner();
         }),
@@ -884,7 +984,7 @@ function ouvrirMarquePage(id) {
       });
       const detail = document.createElement("span");
       detail.classList.add("sous-titre", "petit");
-      const total = etat.suivi === "pourcent" ? 100 : livre.total;
+      const total = etat.suivi === "pourcent" ? 100 : totalPour(livre, etat.suivi);
       detail.textContent = [total && etat.suivi !== "pourcent" ? `sur ${etat.suivi === "minutes" ? texteMinutes(total) : total}` : "", `avant : ${livre.actuel || 0}`].filter(Boolean).join(" · ");
       centre.append(unite, champ, detail);
       moins.addEventListener("click", () => {
@@ -900,10 +1000,10 @@ function ouvrirMarquePage(id) {
       });
       compteur.append(moins, centre, plus);
       contenu.appendChild(compteur);
-      if (etat.suivi === "minutes" && !livre.total) {
+      if (etat.suivi === "minutes" && !totalPour(livre, "minutes")) {
         const p = document.createElement("p");
         p.classList.add("sous-titre", "petit", "centre");
-        p.textContent = "Astuce : indique la durée totale dans la fiche ⓘ pour voir ta progression.";
+        p.textContent = "Astuce : indique la durée totale dans l'onglet « Le livre » pour voir ta progression.";
         contenu.appendChild(p);
       }
     }
@@ -992,6 +1092,7 @@ function ouvrirMarquePage(id) {
 
 function enregistrerMarquePage(livre, etat, sansMessage) {
   livre.suivi = etat.suivi;
+  majTotalLivre(livre);
   if (etat.suivi !== "jailu") {
     livre.actuel = etat.valeur;
     livre.etapes.push({ date: aujourdhuiEnTexte(), valeur: etat.valeur, suivi: etat.suivi });
@@ -1072,7 +1173,7 @@ function terminerLivre(id, etat) {
     const t = document.createElement("span");
     const s = document.createElement("strong");
     s.textContent = suite.titre;
-    t.append(s, `, tome ${suite.saga.tome}`);
+    t.append(s, `, tome ${texteTome(suite.saga.tome)}`);
     const sous = document.createElement("span");
     sous.classList.add("sous-titre", "petit");
     sous.textContent = suite.statut === "pile" ? "Il est dans ta pile" : TL.statuts[suite.statut];
@@ -1093,9 +1194,9 @@ function terminerLivre(id, etat) {
   } else if (livre.saga && livre.saga.nom) {
     const p = document.createElement("p");
     p.classList.add("sous-titre", "petit");
-    p.textContent = `Le tome ${(Number(livre.saga.tome) || 0) + 1} de ${livre.saga.nom} n'est pas encore dans ta pile.`;
+    p.textContent = `Le tome ${Math.floor(numeroTome(livre.saga.tome)) + 1} de ${livre.saga.nom} n'est pas encore dans ta pile.`;
     const ajouter = creerBoutonLivre("L'ajouter à ma pile", false, () =>
-      ouvrirAjoutLivre({ statut: "pile", recherche: `${livre.saga.nom} ${(Number(livre.saga.tome) || 0) + 1} ${livre.auteur}`.trim() }),
+      ouvrirAjoutLivre({ statut: "pile", recherche: `${livre.saga.nom} ${(numeroTome(livre.saga.tome) || 0) + 1} ${livre.auteur}`.trim() }),
     );
     contenu.append(p, ajouter);
   }
@@ -1155,8 +1256,8 @@ function terminerLivre(id, etat) {
 // Le tome suivant d'une saga, s'il est dans la bibliothèque
 function tomeSuivant(livre) {
   if (!livre.saga || !livre.saga.nom) return null;
-  const tome = Number(livre.saga.tome) || 0;
-  return livres.liste.find((l) => l !== livre && l.saga && l.saga.nom === livre.saga.nom && Number(l.saga.tome) === tome + 1) || null;
+  const tome = numeroTome(livre.saga.tome);
+  return livres.liste.filter((l) => l !== livre && l.saga && l.saga.nom === livre.saga.nom && numeroTome(l.saga.tome) > tome).sort((a, b) => numeroTome(a.saga.tome) - numeroTome(b.saga.tome))[0] || null;
 }
 
 function mettreEnPause(id) {

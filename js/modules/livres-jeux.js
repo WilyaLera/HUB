@@ -31,7 +31,7 @@ function sagasDeLaBibliotheque() {
     (sagas[l.saga.nom] = sagas[l.saga.nom] || []).push(l);
   });
   return Object.entries(sagas).map(([nom, tomes]) => {
-    tomes.sort((a, b) => (Number(a.saga.tome) || 0) - (Number(b.saga.tome) || 0));
+    tomes.sort((a, b) => (numeroTome(a.saga.tome) || 0) - (numeroTome(b.saga.tome) || 0));
     const lus = tomes.filter((t) => t.statut === "lu").length;
     const enCours = tomes.some((t) => t.statut === "encours" || t.statut === "pause");
     const prochain = tomes.find((t) => t.statut === "pile" || t.statut === "preco");
@@ -69,7 +69,7 @@ function afficherListeSagas(zone) {
       b.classList.add("tome-saga");
       b.classList.toggle("lu", l.statut === "lu");
       b.classList.toggle("actuel", l.statut === "encours");
-      b.setAttribute("aria-label", `Tome ${l.saga.tome} : ${l.titre}`);
+      b.setAttribute("aria-label", `Tome ${texteTome(l.saga.tome)} : ${l.titre}`);
       b.appendChild(creerCouverture(l, "mini"));
       b.addEventListener("click", () => ouvrirFicheLecture(l.id));
       rangee.appendChild(b);
@@ -300,7 +300,7 @@ const BANQUE_BINGO = [
   ["En audio", (l) => l.format === "audio"],
   ["En VO anglais", (l) => l.langue === "Anglais"],
   ["En VF", (l) => l.langue === "Français"],
-  ["Un tome 1", (l) => l.saga && Number(l.saga.tome) === 1],
+  ["Un tome 1", (l) => l.saga && numeroTome(l.saga.tome) === 1],
   ["Un one-shot", (l) => !l.saga],
   ["Finir une saga", null],
   ["Lu en un jour", (l) => l.lectures.some((x) => x.fin && !x.abandonPage && dureeLecture(x) <= 1)],

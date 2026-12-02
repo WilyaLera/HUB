@@ -56,7 +56,7 @@ function afficherFicheLecture() {
   zone.replaceChildren();
   if (!livre) return;
   document.getElementById("livre-titre").textContent = livre.titre;
-  document.getElementById("livre-sous-titre").textContent = [livre.auteur, livre.saga && livre.saga.nom ? `${livre.saga.nom}, tome ${livre.saga.tome || "?"}` : ""].filter(Boolean).join(" · ");
+  document.getElementById("livre-sous-titre").textContent = [livre.auteur, livre.saga && livre.saga.nom ? `${livre.saga.nom}, tome ${texteTome(livre.saga.tome)}` : ""].filter(Boolean).join(" · ");
   // Le style Carnet ne s'applique qu'à mes mots (l'onglet Mon avis)
   const avis = ongletFiche === "avis";
   zone.classList.toggle("fiche-carnet", avis && livres.reglages.style === "carnet");
@@ -89,7 +89,8 @@ function afficherFicheLecture() {
   ligne.classList.add("ligne-hero-fiche");
   const format = document.createElement("span");
   format.classList.add("pastille-info-livre");
-  format.textContent = [TL.formats[livre.format], texteTotalLivre(livre)].filter(Boolean).join(" · ");
+  totauxDe(livre);
+  format.textContent = [livre.formats.map((f) => TL.formats[f]).join(" + "), texteTotalLivre(livre)].filter(Boolean).join(" · ");
   ligne.appendChild(format);
   const f = ficheDe(livre);
   if (f.etoiles) ligne.appendChild(creerEtoilesLivre(f.etoiles, null, 16));
@@ -99,6 +100,14 @@ function afficherFicheLecture() {
     n.classList.add("pastille-info-livre");
     n.textContent = `lu ${lectures} fois`;
     ligne.appendChild(n);
+  }
+  if (livre.statut === "lu") {
+    const relire = document.createElement("button");
+    relire.type = "button";
+    relire.classList.add("pastille-info-livre", "bouton-relire");
+    relire.innerHTML = '<i data-lucide="rotate-ccw"></i> Je le relis';
+    relire.addEventListener("click", () => relireLivre(livre));
+    ligne.appendChild(relire);
   }
   hero.append(photo, ligne);
   zone.appendChild(hero);
@@ -133,13 +142,10 @@ function afficherFicheLecture() {
   if (window.lucide) lucide.createIcons();
 }
 
-// « 498 p. », « 9 h 30 », « 42 chap. »
+// « 498 p. · 42 chap. · 9 h 30 » : tout ce qu'on sait du livre
 function texteTotalLivre(livre) {
-  if (!livre.total) return "";
-  if (livre.suivi === "minutes" || livre.format === "audio") return livre.suivi === "chapitres" ? `${livre.total} chap.` : texteMinutes(livre.total);
-  if (livre.suivi === "chapitres") return `${livre.total} chap.`;
-  if (livre.suivi === "pourcent") return "";
-  return `${livre.total} p.`;
+  const t = totauxDe(livre);
+  return [t.pages ? `${t.pages} p.` : "", t.chapitres ? `${t.chapitres} chap.` : "", t.minutes ? texteMinutes(t.minutes) : ""].filter(Boolean).join(" · ");
 }
 
 // ---------- Mon avis ----------
@@ -232,6 +238,7 @@ function creerEtatLecture(livre) {
       rafraichirLivres();
     }],
     abandon: ["Le reprendre", () => reprendreLivre(livre.id)],
+    lu: ["Je le relis", () => relireLivre(livre)],
     preco: ["Il est sorti !", () => {
       livre.statut = "pile";
       rafraichirLivres();
@@ -245,12 +252,13 @@ function creerEtatLecture(livre) {
 function creerBandeauSaga(livre) {
   const tomes = livres.liste
     .filter((l) => l.saga && l.saga.nom === livre.saga.nom)
-    .sort((a, b) => (Number(a.saga.tome) || 0) - (Number(b.saga.tome) || 0));
+    .sort((a, b) => (numeroTome(a.saga.tome) || 0) - (numeroTome(b.saga.tome) || 0));
   const bandeau = document.createElement("div");
   bandeau.classList.add("bandeau-saga");
-  const tome = Number(livre.saga.tome) || 0;
-  const precedent = tomes.find((l) => Number(l.saga.tome) === tome - 1);
-  const suivant = tomes.find((l) => Number(l.saga.tome) === tome + 1);
+  const tome = numeroTome(livre.saga.tome) || 0;
+  // Le voisin le plus proche : 1 → 1,5 → 2 (les hors-séries ont leur place)
+  const precedent = tomes.filter((l) => l !== livre && numeroTome(l.saga.tome) < tome).pop();
+  const suivant = tomes.find((l) => l !== livre && numeroTome(l.saga.tome) > tome);
   const fleche = (cible, texte, classe) => {
     const b = document.createElement("button");
     b.type = "button";
@@ -265,7 +273,7 @@ function creerBandeauSaga(livre) {
   milieu.classList.add("milieu-saga");
   const etiquette = document.createElement("p");
   etiquette.classList.add("etiquette");
-  etiquette.textContent = `${livre.saga.nom} · tome ${livre.saga.tome || "?"}`;
+  etiquette.textContent = `${livre.saga.nom} · tome ${texteTome(livre.saga.tome)}`;
   const rangee = document.createElement("div");
   rangee.classList.add("couvertures-saga");
   tomes.forEach((l) => {
@@ -274,14 +282,14 @@ function creerBandeauSaga(livre) {
     b.classList.add("tome-saga");
     b.classList.toggle("actuel", l === livre);
     b.classList.toggle("lu", l.statut === "lu");
-    b.setAttribute("aria-label", `Tome ${l.saga.tome} : ${l.titre}`);
+    b.setAttribute("aria-label", `Tome ${texteTome(l.saga.tome)} : ${l.titre}`);
     b.appendChild(creerCouverture(l, "mini"));
     b.addEventListener("click", () => l !== livre && ouvrirFicheLecture(l.id));
     rangee.appendChild(b);
   });
   milieu.append(etiquette, rangee);
   bandeau.appendChild(milieu);
-  const droite = fleche(suivant, suivant ? `tome ${suivant.saga.tome} ›` : "›", "suivant");
+  const droite = fleche(suivant, suivant ? `tome ${texteTome(suivant.saga.tome)} ›` : "›", "suivant");
   bandeau.appendChild(droite);
   return bandeau;
 }
@@ -642,17 +650,51 @@ function creerLigneInfoLivre(livre, nom, valeur, champs) {
         Object.entries(val).forEach(([cle, x]) => {
           if (cle === "sagaNom" || cle === "sagaTome") return;
           if (cle === "genres") livre.genres = x.split(",").map((g) => g.trim()).filter(Boolean);
-          else if (cle === "totalHeures") livre.total = Math.round((Number(String(x).replace(",", ".")) || 0) * 60);
-          else if (cle === "total") livre.total = Number(x) || 0;
+          else if (cle === "totalHeures") totauxDe(livre).minutes = lireDuree(x);
+          else if (cle === "totPages") totauxDe(livre).pages = Math.round(Number(String(x).replace(",", ".")) || 0);
+          else if (cle === "totChapitres") totauxDe(livre).chapitres = Math.round(Number(String(x).replace(",", ".")) || 0);
+          else if (cle === "format") {
+            livre.format = x;
+            totauxDe(livre);
+            if (!livre.formats.includes(x)) livre.formats.push(x);
+          }
           else if (cle === "titre" && !x) return;
           else livre[cle] = x;
         });
-        if ("sagaNom" in val) livre.saga = val.sagaNom ? { nom: val.sagaNom, tome: val.sagaTome ? String(val.sagaTome) : "" } : null;
-        if (!suivisPourFormat(livre.format).includes(livre.suivi)) livre.suivi = livre.format === "audio" ? "minutes" : "pages";
+        if ("sagaNom" in val) livre.saga = val.sagaNom ? { nom: val.sagaNom, tome: val.sagaTome ? String(val.sagaTome).trim().replace(",", ".") : "" } : null;
+        if (!suivisDuLivre(livre).includes(livre.suivi)) livre.suivi = livre.format === "audio" ? "minutes" : "pages";
+        majTotalLivre(livre);
         rafraichirLivres();
       },
     }),
   );
+  return ligne;
+}
+
+// Je l'ai en : papier, liseuse, audio… plusieurs à la fois
+function creerLigneFormatsLivre(livre) {
+  totauxDe(livre);
+  const ligne = document.createElement("div");
+  ligne.classList.add("ligne-info-livre", "ligne-formats-livre");
+  const n = document.createElement("span");
+  n.textContent = "Je l'ai en";
+  const choix = document.createElement("span");
+  choix.classList.add("choix-formats-livre");
+  Object.entries(TL.formats).forEach(([code, nom]) => {
+    choix.appendChild(
+      creerPastilleChoix(nom, livre.formats.includes(code), () => {
+        if (livre.formats.includes(code)) {
+          if (livre.formats.length === 1) return montrerPetitMessage("Il lui faut au moins un format ✦");
+          livre.formats = livre.formats.filter((f) => f !== code);
+          if (livre.format === code) livre.format = livre.formats[0];
+        } else livre.formats.push(code);
+        if (!suivisDuLivre(livre).includes(livre.suivi)) livre.suivi = livre.format === "audio" ? "minutes" : "pages";
+        majTotalLivre(livre);
+        rafraichirLivres();
+      }),
+    );
+  });
+  ligne.append(n, choix);
   return ligne;
 }
 
@@ -670,21 +712,24 @@ function remplirOngletLivre(zone, livre) {
   if (livre.saga && livre.saga.nom) zone.appendChild(creerBandeauSaga(livre));
 
   // Le livre : dans l'ordre de ce qui compte
-  const audio = livre.format === "audio";
-  const totalNom = audio ? (livre.suivi === "chapitres" ? "Épisodes / chapitres" : "Durée") : livre.suivi === "chapitres" ? "Chapitres" : "Pages";
-  const totalChamp = audio && livre.suivi !== "chapitres"
-    ? { cle: "totalHeures", nom: "Durée totale (en heures)", valeur: livre.total ? String(Math.round((livre.total / 60) * 10) / 10).replace(".", ",") : "" }
-    : { cle: "total", nom: totalNom, type: "number", valeur: livre.total || "" };
+  const t = totauxDe(livre);
   const carte = document.createElement("div");
   carte.classList.add("carte", "infos-livre");
   carte.append(
     creerLigneInfoLivre(livre, "Titre", livre.titre, [{ cle: "titre", nom: "Titre", valeur: livre.titre }]),
     creerLigneInfoLivre(livre, "Auteur·ice", livre.auteur || "—", [{ cle: "auteur", nom: "Auteur·ice", valeur: livre.auteur }]),
-    creerLigneInfoLivre(livre, "Format", TL.formats[livre.format], [{ cle: "format", nom: "Format", type: "select", valeur: livre.format, options: Object.entries(TL.formats) }]),
-    creerLigneInfoLivre(livre, totalNom, texteTotalLivre(livre) || "—", [totalChamp]),
-    creerLigneInfoLivre(livre, "Saga", livre.saga && livre.saga.nom ? `${livre.saga.nom} · tome ${livre.saga.tome || "?"}` : "—", [
+    creerLigneFormatsLivre(livre),
+  );
+  if (livre.formats.length > 1 && (livre.statut === "encours" || livre.statut === "pause")) {
+    carte.appendChild(creerLigneInfoLivre(livre, "Je le lis en", TL.formats[livre.format], [{ cle: "format", nom: "Je le lis en", type: "select", valeur: livre.format, options: livre.formats.map((f) => [f, TL.formats[f]]) }]));
+  }
+  carte.append(
+    creerLigneInfoLivre(livre, "Pages", t.pages ? `${t.pages} p.` : "—", [{ cle: "totPages", nom: "Nombre de pages", type: "number", valeur: t.pages || "" }]),
+    creerLigneInfoLivre(livre, "Chapitres", t.chapitres ? `${t.chapitres} chap.` : "—", [{ cle: "totChapitres", nom: "Nombre de chapitres", type: "number", valeur: t.chapitres || "" }]),
+    creerLigneInfoLivre(livre, "Durée", t.minutes ? texteMinutes(t.minutes) : "—", [{ cle: "totalHeures", nom: "Durée totale (9h30, 9:30, 570 min…)", valeur: dureeCourte(t.minutes) }]),
+    creerLigneInfoLivre(livre, "Saga", livre.saga && livre.saga.nom ? `${livre.saga.nom} · tome ${texteTome(livre.saga.tome)}` : "—", [
       { cle: "sagaNom", nom: "Nom de la saga", valeur: livre.saga ? livre.saga.nom : "" },
-      { cle: "sagaTome", nom: "Tome", type: "number", valeur: livre.saga ? livre.saga.tome : "" },
+      { cle: "sagaTome", nom: "Tome (1,5 pour un hors-série)", valeur: livre.saga ? texteTome(livre.saga.tome).replace("?", "") : "" },
     ]),
     creerLigneInfoLivre(livre, "Genres", (livre.genres || []).join(", ") || "—", [{ cle: "genres", nom: "Genres (séparés par des virgules)", valeur: (livre.genres || []).join(", ") }]),
     creerLigneInfoLivre(livre, "Parution", livre.parution ? String(livre.parution).slice(0, 4) : "—", [{ cle: "parution", nom: "Année de parution", valeur: livre.parution }]),
@@ -768,10 +813,13 @@ function remplirOngletLectures(zone, livre) {
       champs: [
         { cle: "debut", nom: "Commencée le", type: "date", valeur: "" },
         { cle: "fin", nom: "Finie le", type: "date", valeur: "" },
+        { cle: "format", nom: "En", type: "select", valeur: livre.format, options: Object.entries(TL.formats) },
       ],
       enregistrer: (v) => {
         if (!v.debut && !v.fin) return;
-        livre.lectures.push({ debut: v.debut || v.fin, fin: v.fin || "", pauses: [] });
+        livre.lectures.push({ debut: v.debut || v.fin, fin: v.fin || "", pauses: [], format: v.format || livre.format });
+        totauxDe(livre);
+        if (v.format && !livre.formats.includes(v.format)) livre.formats.push(v.format);
         livre.lectures.sort((a, b) => (a.debut || "").localeCompare(b.debut || ""));
         if (v.fin && (livre.statut === "pile" || livre.statut === "preco")) livre.statut = "lu";
         rafraichirLivres();
@@ -779,6 +827,7 @@ function remplirOngletLectures(zone, livre) {
     }),
   );
   ajouter.classList.add("bouton-ajout-lecture");
+  if (livre.statut === "lu") zone.appendChild(creerBoutonLivre("↻ Je le relis", true, () => relireLivre(livre)));
   zone.appendChild(ajouter);
 }
 
@@ -796,12 +845,13 @@ function creerCarteLecture(livre, l, i) {
   const titre = document.createElement("strong");
   const duree = dureeLecture(l);
   const pauses = (l.pauses || []).reduce((s, p) => s + Math.max(0, Math.round((texteEnDate(p.fin || aujourdhuiEnTexte()) - texteEnDate(p.debut)) / UN_JOUR)), 0);
-  if (!l.fin) titre.textContent = `${i ? "Relecture" : "En cours"} · depuis le ${formaterDate(l.debut, true)}`;
+  if (!l.fin) titre.textContent = `${i || l.relecture ? "Relecture" : "En cours"} · depuis le ${formaterDate(l.debut, true)}`;
   else if (l.debut === l.fin) titre.textContent = `Le ${formaterDate(l.fin, true)}`;
   else titre.textContent = `Du ${formaterDate(l.debut, false)} au ${formaterDate(l.fin, true)}`;
   const detail = document.createElement("span");
   detail.classList.add("sous-titre", "petit");
   detail.textContent = [
+    l.format && TL.formats[l.format] ? TL.formats[l.format] : "",
     l.abandonPage ? `laissé de côté${l.abandonPage !== "?" ? ` (${/^\d+$/.test(String(l.abandonPage)) ? `p. ${l.abandonPage}` : l.abandonPage})` : ""}` : "",
     `${duree} jour${duree > 1 ? "s" : ""}`,
     pauses ? `dont ${pauses} en pause (pas comptés)` : "",
@@ -815,8 +865,10 @@ function creerCarteLecture(livre, l, i) {
       champs: [
         { cle: "debut", nom: "Commencée le", type: "date", valeur: l.debut || "" },
         { cle: "fin", nom: l.abandonPage ? "Laissée le" : "Finie le", type: "date", valeur: l.fin || "" },
+        { cle: "format", nom: "En", type: "select", valeur: l.format || livre.format, options: Object.entries(TL.formats) },
       ],
       enregistrer: (v) => {
+        if (v.format) l.format = v.format;
         if (v.debut) l.debut = v.debut;
         if (l.fin || v.fin) l.fin = v.fin || l.fin;
         rafraichirLivres();

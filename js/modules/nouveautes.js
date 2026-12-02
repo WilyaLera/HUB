@@ -10,6 +10,16 @@
 
 const NOUVEAUTES = [
   {
+    version: 92,
+    date: "3 décembre 2026",
+    points: [
+      ["layers", "Un livre, plusieurs formats", "Dans l'onglet « Le livre » : « Je l'ai en » papier, liseuse et/ou audio, avec ses pages, ses chapitres et sa durée. Le marque-page propose tous les suivis et garde où tu en es quand tu changes."],
+      ["clock", "Les durées comme tu les écris", "« 9h30 », « 9:30 », « 9,5 » ou « 570 min » : tout marche maintenant."],
+      ["rotate-ccw", "Je le relis", "Sur un livre lu, « Je le relis » lance une nouvelle lecture dans le format de ton choix. Chaque lecture garde son format dans « Mes lectures »."],
+      ["library", "Les tomes en demi", "Tome 0,5, 1,5… : les hors-séries se rangent entre les tomes, et les flèches de la saga passent par eux."],
+    ],
+  },
+  {
     version: 91,
     date: "3 décembre 2026",
     points: [

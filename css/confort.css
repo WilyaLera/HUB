@@ -9493,3 +9493,42 @@ button.etoile-livre {
 .moitie-etoile.droite { right: 0; }
 .moitie-etoile:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; border-radius: 6px; }
 .astuce-etoiles { margin: -4px 0 10px; text-align: center; }
+
+/* ---------- v92 : plusieurs formats par livre ---------- */
+.ligne-formats-livre {
+  cursor: default;
+  flex-wrap: wrap;
+}
+.choix-formats-livre {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+}
+.choix-formats-livre .pastille-temps {
+  font-size: 12px;
+  padding: 0 11px;
+}
+.bouton-relire {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 32px;
+  border: 1.5px solid var(--trait);
+  background: none;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--texte);
+  cursor: pointer;
+  position: relative;
+}
+.bouton-relire::after { /* zone tactile de 44px */
+  content: "";
+  position: absolute;
+  inset: -6px 0;
+}
+.bouton-relire svg {
+  width: 14px;
+  height: 14px;
+}
