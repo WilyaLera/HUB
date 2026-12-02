@@ -2021,8 +2021,8 @@ function texteDuree(minutes) {
   return secondes ? `${entieres} min ${secondes}` : `${entieres} min`;
 }
 
-function lancerMinuteur(minutes, texte) {
-  minuteurs.push({ id: nouvelId(), texte, fin: Date.now() + minutes * 60000, sonne: false });
+function lancerMinuteur(minutes, texte, ou = {}) {
+  minuteurs.push({ id: nouvelId(), texte, fin: Date.now() + minutes * 60000, duree: minutes * 60, sonne: false, ...ou });
   afficherMinuteurs();
   montrerPetitMessage(`Minuteur lancé : ${texteDuree(minutes)}`);
 }
@@ -2082,7 +2082,36 @@ setInterval(() => {
     }
   });
   afficherMinuteurs();
+  dessinerAnneauxCuisine();
 }, 1000);
+
+// Le grand anneau du minuteur de l'étape en cours
+function dessinerAnneauxCuisine() {
+  const anneau = document.querySelector("#cuisine-contenu .anneau-cuisine");
+  if (!anneau || !cuisine) return;
+  const m = minuteurs.find((x) => x.etape === cuisine.etape && x.recetteId === cuisine.recetteId);
+  if (!m) return anneau.remove();
+  const restant = Math.max(0, Math.round((m.fin - Date.now()) / 1000));
+  remplirAnneau(anneau, restant / (m.duree || 1), restant ? texteSecondes(restant) : "✦", restant ? `${m.texte} · ${texteDuree(m.duree / 60)}` : "c'est prêt");
+}
+
+// Les ingrédients surlignés dans la phrase de l'étape
+function surlignerIngredients(zone, etape, toutes) {
+  const ARRET = ["de", "du", "des", "la", "le", "les", "en", "au", "aux", "et", "ou", "a", "d", "l"];
+  const mots = new Set();
+  ingredientsDeLEtape(etape, toutes).forEach((i) =>
+    lireLigne(toutes[i]).forEach((x) =>
+      motsSinguliers(x.nom).trim().split(" ").forEach((m) => m.length >= 3 && !ARRET.includes(m) && !VAGUES.includes(m) && mots.add(m)),
+    ),
+  );
+  etape.split(/([\p{L}\p{N}œæ]+)/u).forEach((morceau) => {
+    if (morceau && mots.has(motsSinguliers(morceau).trim())) {
+      const mark = document.createElement("mark");
+      mark.textContent = morceau;
+      zone.appendChild(mark);
+    } else if (morceau) zone.append(morceau);
+  });
+}
 
 function afficherModeCuisine() {
   const r = recetteDe(cuisine.recetteId);
@@ -2130,30 +2159,73 @@ function afficherModeCuisine() {
     });
     portions.append(moins, texte, plus);
 
+    const entete = document.createElement("div");
+    entete.classList.add("cuisine-entete-ingredients");
     const titre = document.createElement("h2");
-    titre.textContent = "On sort les ingrédients";
+    titre.textContent = "On sort tout";
+    entete.append(titre, portions);
+    const toutes = lignes(r.ingredients);
+    const avance = document.createElement("p");
+    avance.classList.add("sous-titre", "petit", "cuisine-avance");
+    const dessinerAvance = () => {
+      const n = toutes.filter((_, i) => cuisine.coches[i]).length;
+      avance.textContent = `${n} / ${toutes.length} sorti${n > 1 ? "s" : ""}${r.temps ? ` · environ ${texteDuree(r.temps)}` : ""}`;
+    };
+    dessinerAvance();
     const liste = document.createElement("div");
-    lignes(r.ingredients).forEach((ligne, i) => {
+    liste.classList.add("cuisine-ingredients");
+    toutes.forEach((ligne, i) => {
       const label = document.createElement("label");
       label.classList.add("cuisine-ingredient");
+      label.classList.toggle("sorti", !!cuisine.coches[i]);
       const caseACocher = document.createElement("input");
       caseACocher.type = "checkbox";
       caseACocher.checked = !!cuisine.coches[i];
-      caseACocher.addEventListener("change", () => (cuisine.coches[i] = caseACocher.checked));
-      label.append(caseACocher, ligneAdaptee(ligne, facteur));
+      caseACocher.addEventListener("change", () => {
+        cuisine.coches[i] = caseACocher.checked;
+        label.classList.toggle("sorti", caseACocher.checked);
+        dessinerAvance();
+      });
+      const texte = document.createElement("span");
+      texte.classList.add("cuisine-ingredient-texte");
+      const adaptee = ligneAdaptee(ligne, facteur);
+      const nombre = adaptee.match(/^(\d+(?:[.,]\d+)?(?:\s*\/\s*\d+)?\s*(?:(?:g|kg|ml|cl|l|c\. à (?:soupe|café)|cuillères? à (?:soupe|café)|pincées?|boîtes?|sachets?|gousses?|tranches?|pots?)(?![a-zà-ÿ]))?)\s*(.*)$/i);
+      if (nombre && nombre[1].trim()) {
+        const fort = document.createElement("strong");
+        fort.textContent = nombre[1].trim();
+        texte.append(fort, ` ${nombre[2]}`);
+      } else texte.textContent = adaptee;
+      const auPlacardIci = typeof auPlacard === "function" && lireLigne(ligne).some((x) => auPlacard(x.nom));
+      if (auPlacardIci) {
+        const badge = document.createElement("span");
+        badge.classList.add("badge-placard");
+        badge.textContent = "au placard ✓";
+        texte.appendChild(badge);
+      }
+      label.append(caseACocher, texte);
       liste.appendChild(label);
     });
-    zone.append(portions, titre, liste);
+    zone.append(entete, avance, liste);
     if (etapes.length === 0) zone.appendChild(creerMessageVide("Pas d'étapes notées pour cette recette."));
   } else if (cuisine.etape < etapes.length) {
     // Une étape, en grand
     const numero = document.createElement("p");
     numero.classList.add("cuisine-numero");
-    numero.textContent = `Étape ${cuisine.etape + 1} sur ${etapes.length}`;
+    const pave = document.createElement("span");
+    pave.classList.add("pave-etape");
+    pave.textContent = cuisine.etape + 1;
+    numero.append(pave, `Étape ${cuisine.etape + 1} sur ${etapes.length}`);
     const texte = document.createElement("p");
     texte.classList.add("cuisine-etape");
-    texte.textContent = etapes[cuisine.etape];
+    surlignerIngredients(texte, etapes[cuisine.etape], lignes(r.ingredients));
     zone.append(numero, texte);
+    // Un minuteur lancé depuis cette étape : un grand anneau
+    const tourne = minuteurs.find((m) => m.etape === cuisine.etape && m.recetteId === cuisine.recetteId && m.fin > Date.now());
+    if (tourne && typeof creerAnneauTemps === "function") {
+      const anneau = creerAnneauTemps("anneau-cuisine");
+      zone.appendChild(anneau);
+      dessinerAnneauxCuisine();
+    }
     // Le rappel des quantités : les ingrédients dont parle l'étape, et tous les autres à un tap
     const toutes = lignes(r.ingredients);
     const utiles = ingredientsDeLEtape(etapes[cuisine.etape], toutes);
@@ -2190,19 +2262,28 @@ function afficherModeCuisine() {
     const durees = dureesDe(etapes[cuisine.etape]);
     if (durees.length) {
       const boutons = document.createElement("div");
-      boutons.classList.add("envie-boutons");
+      boutons.classList.add("envie-boutons", "boutons-minuteur-cuisine");
       durees.forEach((minutes) =>
         boutons.appendChild(
-          creerBoutonEnvie(`Minuteur ${texteDuree(minutes)}`, () => lancerMinuteur(minutes, `Étape ${cuisine.etape + 1}`)),
+          creerBoutonEnvie(`Minuteur ${texteDuree(minutes)}`, () => {
+            lancerMinuteur(minutes, `Étape ${cuisine.etape + 1}`, { etape: cuisine.etape, recetteId: cuisine.recetteId });
+            afficherModeCuisine();
+          }),
         ),
       );
-      zone.appendChild(boutons);
+      zone.insertBefore(boutons, zone.querySelector(".cuisine-tous-ingredients"));
     }
   } else {
     // C'est fini
+    const fete = document.createElement("div");
+    fete.classList.add("cuisine-fete");
+    fete.appendChild(creerIcone("cooking-pot"));
     const fin = document.createElement("h2");
-    fin.textContent = "C'est prêt, bon appétit 🌱";
-    zone.appendChild(fin);
+    fin.textContent = "C'est prêt !";
+    const bon = document.createElement("p");
+    bon.classList.add("sous-titre", "centre");
+    bon.textContent = cuisine.repas ? "Bon appétit 🌱 Le repas est coché dans ton planning." : "Bon appétit 🌱";
+    zone.append(fete, fin, bon);
     if (cuisine.repas) {
       const leRepas = repasDu(cuisine.repas.date, cuisine.repas.moment);
       if (leRepas && !leRepas.fait) {

@@ -110,6 +110,23 @@ function afficherBienvenue() {
       texteBienvenue("Un petit endroit doux pour ta journée, ta maison et toi. Pas besoin de tout remplir : on prend deux minutes pour l'installer ?"),
       boutonsBienvenue("C'est parti", etapeSuivante, "Juste regarder d'abord", afficherRegarder),
     );
+    // Un autre appareil a déjà tout : on se connecte et on retrouve ses données
+    if (typeof synchroBranchee === "function" && synchroBranchee() && clientSupabase) {
+      const deja = document.createElement("button");
+      deja.type = "button";
+      deja.classList.add("lien", "bienvenue-plus-tard", "bienvenue-compte");
+      deja.textContent = "J'ai déjà un compte";
+      deja.addEventListener("click", () => {
+        const zoneCompte = document.createElement("div");
+        zoneCompte.id = "zone-compte-bienvenue";
+        zoneCompte.classList.add("carte", "compte-bienvenue");
+        deja.replaceWith(zoneCompte);
+        afficherEtatCompte();
+        const champ = zoneCompte.querySelector("input");
+        if (champ) champ.focus();
+      });
+      zone.appendChild(deja);
+    }
   }
 
   if (etape === "prenom") {

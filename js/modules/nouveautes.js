@@ -10,6 +10,22 @@
 
 const NOUVEAUTES = [
   {
+    version: 85,
+    date: "3 décembre 2026",
+    points: [
+      ["cloud", "Mon compte", "Dans Réglages, la carte « Mon compte » : crée ton compte, et tes données suivent sur ton téléphone et ton ordinateur. Les photos restent sur chaque appareil pour l'instant."],
+    ],
+  },
+  {
+    version: 83,
+    date: "3 décembre 2026",
+    points: [
+      ["house", "Un vrai petit plan de la maison", "Les pièces avec leur icône, des petits ronds pour ce qui attend, et dans chaque pièce les familles en onglets. Le petit quart d'heure devient un anneau qui se vide doucement."],
+      ["chef-hat", "Le mode cuisine, lisible de loin", "Les ingrédients en grandes cartes (avec ce qui est au placard), les ingrédients surlignés dans chaque étape, et un grand anneau quand un minuteur tourne."],
+      ["cooking-pot", "Le batch cooking qui montre le temps", "Un résumé de la session, deux paniers (placard / à prendre), une frise pour voir qui cuit quand, et des bocaux pour ranger."],
+    ],
+  },
+  {
     version: 82,
     date: "2 décembre 2026",
     points: [

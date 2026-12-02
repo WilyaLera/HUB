@@ -121,11 +121,26 @@ function afficherChoixBatch(zone) {
   // Les recettes choisies
   const choisies = recettesDuBatch();
   if (choisies.length) {
+    const parts = choisies.reduce((t, c) => t + c.parts, 0);
+    const repasN = Math.floor(parts / (repas.reglages.personnes || 2));
+    const resume = document.createElement("div");
+    resume.classList.add("resume-batch");
+    [["clock", `≈ ${texteDuree(tempsEstime())} en tout`], ["utensils", `${parts} parts`], ["calendar-heart", `${repasN} repas`]].forEach(([icone, texte]) => {
+      const p = document.createElement("span");
+      p.classList.add("pastille-resume-batch");
+      p.append(creerIcone(icone), texte);
+      resume.appendChild(p);
+    });
+    zone.appendChild(resume);
     const carte = document.createElement("div");
     carte.classList.add("carte", "batch-choisies");
-    choisies.forEach((c) => {
+    choisies.forEach((c, n) => {
       const ligne = document.createElement("div");
-      ligne.classList.add("ligne-reglage");
+      ligne.classList.add("ligne-reglage", "ligne-recette-batch", `recette-batch-${n % 4}`);
+      const vignette = document.createElement("span");
+      vignette.classList.add("vignette-batch");
+      vignette.textContent = c.recette.nom.trim().charAt(0).toUpperCase();
+      ligne.appendChild(vignette);
       const nom = document.createElement("span");
       nom.classList.add("ligne-tache-texte");
       const fort = document.createElement("strong");
@@ -168,14 +183,10 @@ function afficherChoixBatch(zone) {
         sauvegarderBatch();
         afficherBatch();
       });
-      ligne.append(nom, compteur, retirer);
+      nom.appendChild(compteur);
+      ligne.append(nom, retirer);
       carte.appendChild(ligne);
     });
-    const temps = document.createElement("p");
-    temps.classList.add("sous-titre", "petit");
-    temps.append(creerIcone("clock"), `Environ ${texteDuree(tempsEstime())} en tout`);
-    temps.classList.add("batch-temps");
-    carte.appendChild(temps);
     zone.appendChild(carte);
   }
 
@@ -310,31 +321,52 @@ function afficherCoursesBatch(zone) {
   aide.classList.add("sous-titre");
   aide.textContent = la.length ? `${la.length} déjà au placard (en vert), ${manquent.length} à prévoir.` : `${manquent.length} ingrédients pour tout préparer.`;
   zone.appendChild(aide);
-  const carte = document.createElement("div");
-  carte.classList.add("carte", "batch-ingredients");
-  [...la, ...manquent].forEach((i) => {
-    const ligne = document.createElement("div");
-    ligne.classList.add("ligne-ingredient-batch");
-    ligne.classList.toggle("au-placard-batch", i.auPlacard);
-    ligne.appendChild(creerIcone(i.auPlacard ? "check" : "circle"));
-    const texte = document.createElement("span");
-    texte.textContent = i.texte;
-    ligne.appendChild(texte);
-    if (i.recettes.length > 1) {
-      const pour = document.createElement("span");
-      pour.classList.add("sous-titre", "petit");
-      pour.textContent = `${i.recettes.length} recettes`;
-      ligne.appendChild(pour);
-    }
-    carte.appendChild(ligne);
+  // Une pastille de couleur par recette
+  const noms = recettesDuBatch().map((c) => c.recette.nom);
+  const legende = document.createElement("div");
+  legende.classList.add("legende-batch");
+  recettesDuBatch().forEach((c, n) => {
+    const p = document.createElement("span");
+    p.classList.add("pastille-recette-batch", `recette-batch-${n % 4}`);
+    p.textContent = c.recette.nom.split(/[,(]/)[0].trim();
+    legende.appendChild(p);
   });
-  zone.appendChild(carte);
+  zone.appendChild(legende);
+  [["Déjà au placard", la, "panier-placard"], ["À prendre", manquent, "panier-prendre"]].forEach(([nom, liste, classe]) => {
+    if (!liste.length) return;
+    const carte = document.createElement("div");
+    carte.classList.add("carte", "batch-ingredients", classe);
+    const titre = document.createElement("p");
+    titre.classList.add("etiquette");
+    titre.textContent = `${nom} · ${liste.length}`;
+    carte.appendChild(titre);
+    liste.forEach((i) => {
+      const ligne = document.createElement("div");
+      ligne.classList.add("ligne-ingredient-batch");
+      ligne.classList.toggle("au-placard-batch", i.auPlacard);
+      ligne.appendChild(creerIcone(i.auPlacard ? "check" : "circle"));
+      const texte = document.createElement("span");
+      texte.textContent = i.texte;
+      ligne.appendChild(texte);
+      const points = document.createElement("span");
+      points.classList.add("points-recettes-batch");
+      i.recettes.forEach((r) => {
+        const point = document.createElement("i");
+        point.classList.add(`recette-batch-${noms.indexOf(r) % 4}`);
+        point.title = r;
+        points.appendChild(point);
+      });
+      ligne.appendChild(points);
+      carte.appendChild(ligne);
+    });
+    zone.appendChild(carte);
+  });
 
   if (moduleActif("courses") && manquent.length) {
     const envoyer = document.createElement("button");
     envoyer.type = "button";
     envoyer.classList.add("bouton", "bouton-large");
-    envoyer.append(creerIcone("shopping-basket"), repas.batch.envoye ? "Remettre à jour les courses" : "Ajouter ce qui manque aux courses");
+    envoyer.append(creerIcone("shopping-basket"), repas.batch.envoye ? "Remettre à jour les courses" : `Envoyer ${manquent.length > 1 ? `les ${manquent.length}` : "le reste"} aux courses`);
     envoyer.addEventListener("click", () => {
       const n = envoyerBatchAuxCourses();
       montrerPetitMessage(`${n} ingrédient${n > 1 ? "s" : ""} dans les courses 🌱`);
@@ -431,7 +463,7 @@ function afficherCuisineBatch(zone) {
   const avance = document.createElement("p");
   avance.classList.add("sous-titre");
   avance.textContent = `${faites} étape${faites > 1 ? "s" : ""} sur ${toutes.length}. Coche au fur et à mesure.`;
-  zone.append(titre, avance);
+  zone.append(titre, avance, creerFriseBatch(faites / Math.max(1, toutes.length)));
   [
     ["D'abord, tout préparer", "Couper, éplucher, râper… pour toutes les recettes.", preparer],
     ["Puis la cuisson", "Le plus long d'abord ; le reste se prépare pendant que ça cuit.", cuisson],
@@ -448,6 +480,49 @@ function afficherCuisineBatch(zone) {
   });
   boutonBas("Retour", () => allerEtapeBatch("courses"));
   boutonBas(faites === toutes.length ? "Tout est prêt : on range" : "J'ai fini : on range", () => allerEtapeBatch("ranger"), true);
+}
+
+// La frise du temps : qui cuit quand (une estimation, pour voir que tout se chevauche)
+function creerFriseBatch(avancee) {
+  const recettes = recettesDuBatch().map((c, n) => ({ ...c, n })).sort((a, b) => (b.recette.temps || 30) - (a.recette.temps || 30));
+  const preparer = 10 + 5 * recettes.length;
+  let debut = preparer;
+  const barres = recettes.map((c, i) => {
+    const cuisson = Math.max(10, (c.recette.temps || 30) - 10);
+    const b = { nom: c.recette.nom.split(/[,(]/)[0].trim(), n: c.n, debut, duree: cuisson };
+    debut += i === 0 ? cuisson * 0.25 : cuisson * 0.6; // les suivants se glissent pendant la cuisson du plus long
+    return b;
+  });
+  const total = Math.max(...barres.map((b) => b.debut + b.duree), preparer);
+  const frise = document.createElement("div");
+  frise.classList.add("frise-batch");
+  frise.setAttribute("aria-label", `Environ ${texteDuree(total)} en tout`);
+  const rangee = (texte, debutMin, duree, classe) => {
+    const ligne = document.createElement("div");
+    ligne.classList.add("rangee-frise");
+    const barre = document.createElement("span");
+    barre.classList.add("barre-frise", classe);
+    barre.style.left = `${(debutMin / total) * 100}%`;
+    barre.style.width = `${(duree / total) * 100}%`;
+    barre.textContent = texte;
+    ligne.appendChild(barre);
+    frise.appendChild(ligne);
+  };
+  rangee("Tout préparer", 0, preparer, "barre-preparer");
+  barres.forEach((b) => rangee(`${b.nom} · ${texteDuree(b.duree)}`, b.debut, b.duree, `recette-batch-${b.n % 4}`));
+  const maintenant = document.createElement("span");
+  maintenant.classList.add("maintenant-frise");
+  maintenant.style.left = `${Math.min(100, avancee * 100)}%`;
+  frise.appendChild(maintenant);
+  const axe = document.createElement("div");
+  axe.classList.add("axe-frise");
+  [0, 0.25, 0.5, 0.75, 1].forEach((x) => {
+    const t = document.createElement("span");
+    t.textContent = x === 0 ? "0" : texteDuree(Math.round((total * x) / 5) * 5);
+    axe.appendChild(t);
+  });
+  frise.appendChild(axe);
+  return frise;
 }
 
 // ---------- 4. Ranger ----------
@@ -494,6 +569,32 @@ function afficherRangerBatch(zone) {
     carte.append(nom, ligne);
     zone.appendChild(carte);
   });
+  // Les bocaux : ce qui part au frigo, ce qui part au congélateur
+  const bocaux = document.createElement("div");
+  bocaux.classList.add("bocaux-batch");
+  const jusqua = texteEnDate(ajouterJours(aujourdhuiEnTexte(), 3)).toLocaleDateString("fr-FR", { weekday: "long" });
+  recettesDuBatch().forEach((c, n) => {
+    const auCongel = Math.min(c.parts, repas.batch.congel[c.recetteId] || 0);
+    [[c.parts - auCongel, "frigo", `jusqu'à ${jusqua}`], [auCongel, "congélateur", "avec la date"]].forEach(([nb, ou, quand]) => {
+      if (!nb) return;
+      const bocal = document.createElement("div");
+      bocal.classList.add("bocal-batch", `recette-batch-${n % 4}`, ou === "frigo" ? "au-frigo" : "au-congel");
+      const verre = document.createElement("span");
+      verre.classList.add("verre-batch");
+      const nombre = document.createElement("strong");
+      nombre.textContent = `×${nb}`;
+      verre.appendChild(nombre);
+      if (ou !== "frigo") verre.appendChild(creerIcone("snowflake"));
+      const nom = document.createElement("b");
+      nom.textContent = c.recette.nom.split(/[,(]/)[0].trim();
+      const detail = document.createElement("span");
+      detail.textContent = `${ou} · ${quand}`;
+      bocal.append(verre, nom, detail);
+      bocaux.appendChild(bocal);
+    });
+  });
+  zone.insertBefore(bocaux, zone.querySelector(".ranger-batch"));
+
   if (!moduleActif("placard")) {
     const note = document.createElement("p");
     note.classList.add("sous-titre", "petit");
@@ -501,7 +602,7 @@ function afficherRangerBatch(zone) {
     zone.appendChild(note);
   }
   boutonBas("Retour", () => allerEtapeBatch("cuisiner"));
-  boutonBas("C'est rangé", terminerBatch, true);
+  boutonBas("C'est rangé ✦", terminerBatch, true);
 }
 
 function terminerBatch() {

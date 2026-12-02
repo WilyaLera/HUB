@@ -1,5 +1,7 @@
 function sauvegarder(cle, valeur) {
   localStorage.setItem(cle, JSON.stringify(valeur));
+  // La synchro (synchro.js) note ce qui a changé, pour l'envoyer au compte
+  if (typeof noterChangementSynchro === "function") noterChangementSynchro(cle);
 }
 
 function charger(cle, valeurParDefaut) {

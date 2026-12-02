@@ -290,7 +290,7 @@ function etatPiece(piece) {
   return moyenne >= 1 ? 2 : 1;
 }
 
-const NOMS_ETATS = ["Fraîche", "Commence à attendre", "Attend depuis un moment"];
+const NOMS_ETATS = ["Fraîche", "Ça commence", "Ça attend un peu"];
 
 function texteDepuis(tache) {
   const j = joursDepuis(tache);
@@ -314,6 +314,7 @@ function texteRythme(jours) {
 // ---------- 4. Le plan de la maison ----------
 
 let pieceOuverte = null;
+let familleOuverte = "";
 let modeMaisonModifier = false;
 
 document.querySelectorAll("[data-vue-maison]").forEach((b) =>
@@ -342,9 +343,19 @@ function afficherPlan(zone) {
     const attendent = maison.taches.filter((t) => t.pieceId === piece.id && etatTache(t) > 0).length;
     const detail = document.createElement("span");
     detail.classList.add("piece-detail");
-    detail.textContent = attendent ? `${attendent} chose${attendent > 1 ? "s" : ""} attend${attendent > 1 ? "ent" : ""}` : "Fraîche";
+    detail.textContent = attendent ? `${attendent} petite${attendent > 1 ? "s" : ""} chose${attendent > 1 ? "s" : ""}` : "tout est frais";
     bouton.setAttribute("aria-label", `${piece.nom} : ${NOMS_ETATS[etat]}`);
-    bouton.append(icone, nom, detail);
+    const haut = document.createElement("span");
+    haut.classList.add("piece-haut");
+    const pastille = document.createElement("span");
+    pastille.classList.add("piece-icone");
+    pastille.appendChild(icone);
+    const points = document.createElement("span");
+    points.classList.add("piece-points");
+    points.setAttribute("aria-hidden", "true");
+    for (let i = 0; i < Math.min(attendent, 4); i++) points.appendChild(document.createElement("i"));
+    haut.append(pastille, points);
+    bouton.append(haut, nom, detail);
     bouton.addEventListener("click", () => {
       pieceOuverte = piece.id;
       afficherMaison();
@@ -485,23 +496,81 @@ function afficherPiece(zone, piece) {
     pieceOuverte = null;
     afficherMaison();
   });
+  // L'en-tête à la couleur de son état
+  const taches = maison.taches.filter((t) => t.pieceId === piece.id);
+  const attendent = taches.filter((t) => etatTache(t) > 0);
+  const type = piece.type === "animaux" ? { icone: "paw-print" } : typePiece(piece.type);
+  const entete = document.createElement("div");
+  entete.classList.add("entete-piece", `piece-etat-${etatPiece(piece)}`);
+  const icone = document.createElement("span");
+  icone.classList.add("piece-icone", "grande");
+  icone.appendChild(creerIcone(type.icone));
+  const texte = document.createElement("div");
   const titre = document.createElement("h2");
-  titre.classList.add("titre-rangement", `piece-titre-${etatPiece(piece)}`);
   titre.textContent = piece.nom;
-  zone.append(retour, titre);
+  const detail = document.createElement("p");
+  const minutes = attendent.reduce((s, t) => s + t.dureeMinutes, 0);
+  detail.textContent = attendent.length ? `${attendent.length} petite${attendent.length > 1 ? "s" : ""} chose${attendent.length > 1 ? "s" : ""} · ${minutes} min en tout` : "Tout est frais ✦";
+  texte.append(titre, detail);
+  entete.append(icone, texte);
+  zone.append(retour, entete);
 
-  FAMILLES_MENAGE.forEach(([code, nom, icone]) => {
-    const taches = maison.taches.filter((t) => t.pieceId === piece.id && t.famille === code);
-    if (taches.length === 0 && !modeMaisonModifier) return;
+  // En mode Modifier : toutes les familles, pour tout pouvoir changer
+  if (modeMaisonModifier) {
+    FAMILLES_MENAGE.forEach(([code, nom, iconeFamille]) => {
+      const bloc = document.createElement("section");
+      bloc.classList.add("carte", "famille-menage");
+      const h = document.createElement("h3");
+      h.append(creerIcone(iconeFamille), nom);
+      bloc.appendChild(h);
+      taches.filter((t) => t.famille === code).sort((a, b) => attente(b) - attente(a)).forEach((t) => bloc.appendChild(creerLigneTache(t)));
+      bloc.appendChild(creerFormTache(piece.id, code));
+      zone.appendChild(bloc);
+    });
+  } else {
+    // Les familles en onglets
+    const presentes = FAMILLES_MENAGE.filter(([code]) => taches.some((t) => t.famille === code));
+    if (!presentes.some(([code]) => code === familleOuverte)) {
+      const premiere = presentes.find(([code]) => taches.some((t) => t.famille === code && etatTache(t) > 0)) || presentes[0] || FAMILLES_MENAGE[0];
+      familleOuverte = premiere[0];
+    }
+    if (presentes.length > 1) {
+      const onglets = document.createElement("div");
+      onglets.classList.add("onglets-livres", "onglets-familles");
+      onglets.setAttribute("role", "tablist");
+      presentes.forEach(([code, nom]) => {
+        const n = taches.filter((t) => t.famille === code && etatTache(t) > 0).length;
+        const b = document.createElement("button");
+        b.type = "button";
+        b.setAttribute("role", "tab");
+        b.classList.add("onglet-livres");
+        b.classList.toggle("choisi", code === familleOuverte);
+        b.setAttribute("aria-selected", code === familleOuverte);
+        b.textContent = n ? `${nom} ${n}` : nom;
+        b.addEventListener("click", () => {
+          familleOuverte = code;
+          afficherMaison();
+        });
+        onglets.appendChild(b);
+      });
+      zone.appendChild(onglets);
+    }
     const bloc = document.createElement("section");
     bloc.classList.add("carte", "famille-menage");
-    const entete = document.createElement("h3");
-    entete.append(creerIcone(icone), nom);
-    bloc.appendChild(entete);
-    taches.sort((a, b) => attente(b) - attente(a)).forEach((t) => bloc.appendChild(creerLigneTache(t)));
-    if (modeMaisonModifier) bloc.appendChild(creerFormTache(piece.id, code));
+    taches.filter((t) => t.famille === familleOuverte).sort((a, b) => attente(b) - attente(a)).forEach((t) => bloc.appendChild(creerLigneTache(t)));
     zone.appendChild(bloc);
-  });
+    // Ajouter une petite chose, sans passer par Modifier
+    const ajout = document.createElement("button");
+    ajout.type = "button";
+    ajout.classList.add("bouton-doux", "ajout-petite-chose");
+    ajout.textContent = "＋ Une petite chose";
+    ajout.addEventListener("click", () => {
+      const form = creerFormTache(piece.id, familleOuverte);
+      ajout.replaceWith(form);
+      form.querySelector("input").focus();
+    });
+    zone.appendChild(ajout);
+  }
 
   if (modeMaisonModifier) {
     const actions = document.createElement("div");
@@ -613,6 +682,28 @@ document.getElementById("modifier-maison").addEventListener("click", () => {
 const ecranSession = document.getElementById("session-maison");
 let session = null; // { cartes: [tache], index, faites, finPrevue }
 let minuteurSession = null;
+let tourSession = null;
+
+// L'anneau du temps : il se vide doucement (il ne sonne que si on l'a demandé)
+function creerAnneauTemps(classe) {
+  const anneau = document.createElement("div");
+  anneau.classList.add("anneau-temps", classe);
+  anneau.innerHTML = `<svg viewBox="0 0 200 200" aria-hidden="true"><circle class="anneau-fond" cx="100" cy="100" r="86"/><circle class="anneau-plein" cx="100" cy="100" r="86" pathLength="100" transform="rotate(-90 100 100)"/></svg><div class="anneau-texte"><strong></strong><span></span></div>`;
+  return anneau;
+}
+function remplirAnneau(anneau, part, gros, petit) {
+  if (!anneau) return;
+  anneau.querySelector(".anneau-plein").style.strokeDasharray = `${Math.max(0, Math.min(100, part * 100))} 100`;
+  anneau.querySelector("strong").textContent = gros;
+  anneau.querySelector("span").textContent = petit;
+}
+function texteSecondes(s) {
+  return `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+}
+function dessinerAnneauSession() {
+  const restant = Math.max(0, session.minutes * 60 - (Date.now() - session.debut) / 1000);
+  remplirAnneau(document.querySelector("#session-contenu .anneau-session"), restant / (session.minutes * 60), restant ? texteSecondes(restant) : "✦", restant ? "il reste" : "le temps est passé");
+}
 
 function preparerSession(minutes) {
   const maxCartes = { 5: 3, 15: 4, 30: 6 }[minutes] || 4;
@@ -640,7 +731,9 @@ function ouvrirSession(minutes) {
     montrerPetitMessage(maison.taches.some((t) => attente(t) >= 0.7) ? "Rien qui tienne dans ce temps-là. Profite 🌸" : "Tout est frais, rien ne t'attend. Profite 🌸");
     return;
   }
-  session = { minutes, cartes, index: 0, faites: 0, prevenir: false };
+  session = { minutes, cartes, index: 0, faites: 0, prevenir: false, debut: Date.now(), etats: [] };
+  if (tourSession) clearInterval(tourSession);
+  tourSession = setInterval(() => session && dessinerAnneauSession(), 1000);
   ecranSession.hidden = false;
   document.body.classList.add("en-cuisine");
   afficherSession();
@@ -651,6 +744,8 @@ function fermerSession() {
   document.body.classList.remove("en-cuisine");
   if (minuteurSession) clearTimeout(minuteurSession);
   minuteurSession = null;
+  if (tourSession) clearInterval(tourSession);
+  tourSession = null;
   session = null;
   afficherMaison();
 }
@@ -683,30 +778,54 @@ function afficherSession() {
     return;
   }
 
+  // L'anneau et la liste des choses choisies
+  zone.appendChild(creerAnneauTemps("anneau-session"));
+  dessinerAnneauSession();
+  const resume = document.createElement("p");
+  resume.classList.add("sous-titre", "centre");
+  resume.textContent = `${session.cartes.length} petite${session.cartes.length > 1 ? "s" : ""} chose${session.cartes.length > 1 ? "s" : ""} choisie${session.cartes.length > 1 ? "s" : ""} pour toi · ${session.faites} / ${session.cartes.length} faite${session.faites > 1 ? "s" : ""}`;
+  zone.appendChild(resume);
+
   const tache = session.cartes[session.index];
-  const piece = pieceDe(tache.pieceId);
-  const carte = document.createElement("div");
-  carte.classList.add("carte", "carte-session", `tache-etat-${etatTache(tache)}`);
-  const lieu = document.createElement("p");
-  lieu.classList.add("etiquette");
-  lieu.textContent = piece ? piece.nom : "";
-  const titre = document.createElement("h2");
-  titre.textContent = tache.titre;
-  const detail = document.createElement("p");
-  detail.classList.add("sous-titre");
-  detail.textContent = `Environ ${tache.dureeMinutes} min · ${texteDepuis(tache)}`;
-  carte.append(lieu, titre, detail);
-  zone.appendChild(carte);
+  const liste = document.createElement("div");
+  liste.classList.add("carte", "liste-session");
+  session.cartes.forEach((t, i) => {
+    const ligne = document.createElement("div");
+    ligne.classList.add("ligne-session");
+    ligne.classList.toggle("actuelle", i === session.index);
+    const etat = session.etats[i];
+    if (etat) ligne.classList.add(etat === "fait" ? "faite" : "passee");
+    const point = document.createElement("span");
+    point.classList.add("point-legende", `point-maison-${etatTache(t)}`);
+    const texte = document.createElement("span");
+    texte.classList.add("ligne-tache-texte");
+    const fort = document.createElement("strong");
+    fort.textContent = t.titre;
+    const sous = document.createElement("span");
+    sous.classList.add("sous-titre", "petit");
+    const p = pieceDe(t.pieceId);
+    sous.textContent = `${p ? p.nom : ""} · ${t.dureeMinutes} min${etat === "passe" ? " · pas maintenant" : ""}`;
+    texte.append(fort, sous);
+    const rond = document.createElement("span");
+    rond.classList.add("bouton-fait-maison");
+    rond.classList.toggle("deja-fait", etat === "fait");
+    rond.setAttribute("aria-hidden", "true");
+    if (etat === "fait") rond.appendChild(creerIcone("check"));
+    ligne.append(point, texte, rond);
+    liste.appendChild(ligne);
+  });
+  zone.appendChild(liste);
 
   const boutons = document.createElement("div");
   boutons.classList.add("bienvenue-boutons");
   const fait = document.createElement("button");
   fait.type = "button";
   fait.classList.add("bouton", "bouton-large");
-  fait.textContent = "C'est fait";
+  fait.textContent = `${tache.titre} : c'est fait`;
   fait.addEventListener("click", () => {
     tache.derniereFois = aujourdhuiEnTexte();
     sauvegarderMaison();
+    session.etats[session.index] = "fait";
     session.faites++;
     session.index++;
     afficherSession();
@@ -716,19 +835,21 @@ function afficherSession() {
   pasMaintenant.classList.add("bouton-demain", "bouton-large");
   pasMaintenant.textContent = "Pas maintenant";
   pasMaintenant.addEventListener("click", () => {
+    session.etats[session.index] = "passe";
     session.index++;
     afficherSession();
   });
   const arreter = document.createElement("button");
   arreter.type = "button";
   arreter.classList.add("lien", "bienvenue-plus-tard");
-  arreter.textContent = "J'arrête là pour aujourd'hui";
+  arreter.textContent = "Tu peux t'arrêter quand tu veux ♡";
   arreter.addEventListener("click", () => {
     session.index = session.cartes.length;
     afficherSession();
   });
   boutons.append(fait, pasMaintenant, arreter);
   zone.appendChild(boutons);
+  if (window.lucide) lucide.createIcons();
 
   // « Me prévenir à la fin » : un signal doux, sans compte à rebours
   if (session.index === 0) {
@@ -782,7 +903,10 @@ function afficherMaison() {
   const installee = maison.installee;
   document.getElementById("barre-maison").hidden = !installee;
   document.getElementById("sessions-maison").hidden = !installee;
-  document.querySelectorAll("[data-vue-maison]").forEach((b) => b.classList.toggle("choisie", b.dataset.vueMaison === maison.vue));
+  document.querySelectorAll("[data-vue-maison]").forEach((b) => {
+    b.classList.toggle("choisi", b.dataset.vueMaison === maison.vue);
+    b.setAttribute("aria-selected", b.dataset.vueMaison === maison.vue);
+  });
   document.getElementById("modifier-maison").textContent = modeMaisonModifier ? "Terminé" : "Modifier";
   const attendent = maison.taches.filter((t) => etatTache(t) > 0).length;
   const resume = !installee ? "Ton ménage, pièce par pièce, à ton rythme" : attendent ? `${attendent} petite${attendent > 1 ? "s" : ""} chose${attendent > 1 ? "s" : ""} attend${attendent > 1 ? "ent" : ""}` : "Tout est frais 🌱";

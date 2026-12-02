@@ -8982,3 +8982,430 @@ button.etoile-livre {
 }
 .cuisine-tous-ingredients .cuisine-rappel-ligne { font-size: 16px; font-weight: 600; }
 .cuisine-tous-ingredients .cuisine-rappel-ligne.utile { font-weight: 800; }
+
+/* =====================================================
+   v83 · Maison : le plan illustré, une pièce, le petit quart d'heure
+   ===================================================== */
+.sessions-maison {
+  background: color-mix(in srgb, var(--lavande) 30%, var(--carte));
+}
+.sessions-maison h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 16px;
+}
+.sessions-maison h2 svg { width: 18px; height: 18px; }
+.sessions-maison .bouton-session { background: var(--carte); border-color: transparent; border-radius: 16px; }
+.onglets-vue-maison { flex: 1; max-width: 240px; margin-left: auto; }
+.plan-maison {
+  gap: 8px;
+  padding: 10px;
+  border: none;
+  border-radius: 26px;
+  background: var(--texte);
+}
+.piece {
+  position: relative;
+  justify-content: flex-start;
+  min-height: 118px;
+  padding: 12px 12px 12px 14px;
+  border-radius: 16px;
+}
+.piece-grande { min-height: 128px; }
+.piece::after {
+  /* une petite porte */
+  content: "";
+  position: absolute;
+  bottom: -9px;
+  left: 50%;
+  width: 34px;
+  height: 10px;
+  margin-left: -17px;
+  border-radius: 3px;
+  background: var(--texte);
+  box-shadow: inset 0 3px 0 color-mix(in srgb, var(--carte) 35%, transparent);
+}
+.plan-maison .piece:nth-last-child(-n + 2)::after { display: none; }
+.piece-haut {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  width: 100%;
+  margin-bottom: auto;
+}
+.piece-icone {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--carte) 70%, transparent);
+}
+.piece-icone svg,
+.piece .piece-icone svg {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  opacity: 0.85;
+}
+.piece-points { display: flex; gap: 4px; padding-top: 4px; }
+.piece-points i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  border: 1.5px solid var(--texte);
+  background: var(--carte);
+}
+.piece-nom { margin-top: 10px; }
+.legende-placard { justify-content: center; }
+
+/* Une pièce */
+.entete-piece {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 8px 0 14px;
+  padding: 18px 16px;
+  border-radius: 24px;
+}
+.entete-piece h2 { margin: 0; font-size: 28px; }
+.entete-piece p { margin: 2px 0 0; font-weight: 700; font-size: 14px; }
+.piece-icone.grande {
+  width: 60px;
+  height: 60px;
+  flex: none;
+  border-radius: 18px;
+  background: var(--carte);
+}
+.piece-icone.grande svg { width: 30px; height: 30px; }
+.onglets-familles { margin-bottom: 12px; }
+.famille-menage { margin-bottom: 12px; }
+.ajout-petite-chose { display: block; margin: 0 auto 12px; }
+
+/* Le petit quart d'heure */
+.anneau-temps {
+  position: relative;
+  width: 200px;
+  height: 200px;
+  margin: 18px auto 8px;
+}
+.anneau-temps svg { width: 100%; height: 100%; }
+.anneau-fond { fill: none; stroke: color-mix(in srgb, var(--lavande) 35%, var(--carte)); stroke-width: 14; }
+.anneau-plein {
+  fill: none;
+  stroke: var(--pervenche);
+  stroke-width: 14;
+  stroke-linecap: round;
+  transition: stroke-dasharray 0.9s linear;
+}
+.anneau-texte {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+.anneau-texte strong { font-family: var(--police-titre); font-weight: 400; font-size: 44px; line-height: 1; }
+.anneau-texte span { margin-top: 4px; font-size: 13px; font-weight: 700; color: var(--texte-doux); }
+.liste-session { margin: 12px 0; }
+.ligne-session {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 6px 8px;
+  border-radius: 14px;
+}
+.ligne-session.actuelle { background: color-mix(in srgb, var(--lavande) 30%, var(--carte)); }
+.ligne-session.passee { opacity: 0.55; }
+.ligne-session.faite strong { text-decoration: line-through; text-decoration-thickness: 2px; }
+
+/* v83 · Le mode cuisine, lisible de loin */
+.cuisine-minuteurs .minuteur {
+  flex: 1 1 100%;
+  min-height: 52px;
+  border-radius: 18px;
+  font-size: 16px;
+  text-align: left;
+  padding: 0 18px;
+}
+.cuisine-entete-ingredients {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.cuisine-entete-ingredients h2 { margin: 0; font-size: 26px; }
+.cuisine-entete-ingredients .cuisine-portions {
+  gap: 8px;
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--carte);
+  font-size: 15px;
+}
+.cuisine-avance { margin: 4px 0 12px; }
+.cuisine-ingredients { display: flex; flex-direction: column; gap: 8px; }
+.cuisine-ingredient {
+  align-items: center;
+  min-height: 56px;
+  padding: 10px 14px;
+  border: none;
+  border-radius: 18px;
+  background: var(--carte);
+  cursor: pointer;
+}
+.cuisine-ingredient input {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 36px;
+  height: 36px;
+  margin: 0;
+  border: 2px solid var(--trait);
+  border-radius: 50%;
+  background: var(--carte) no-repeat center / 20px;
+  cursor: pointer;
+}
+.cuisine-ingredient input:checked {
+  border-color: transparent;
+  background-color: color-mix(in srgb, var(--sauge) 55%, var(--carte));
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%232E2A5C' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12l5 5 9-10'/%3E%3C/svg%3E");
+}
+.cuisine-ingredient.sorti { background: color-mix(in srgb, var(--sauge) 18%, var(--carte)); }
+.cuisine-ingredient:has(input:checked) { text-decoration: none; color: var(--texte); }
+.cuisine-ingredient-texte { flex: 1; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 4px; }
+.cuisine-ingredient-texte strong { font-weight: 800; }
+.badge-placard {
+  flex-basis: 100%;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #3f8a63;
+}
+.cuisine-numero {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--texte-doux);
+}
+.pave-etape {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 16px;
+  background: var(--texte);
+  color: var(--carte);
+  font-family: var(--police-titre);
+  font-size: 24px;
+  letter-spacing: 0;
+}
+.cuisine-etape mark {
+  padding: 0 4px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--miel) 55%, var(--carte));
+  color: inherit;
+}
+.boutons-minuteur-cuisine .bouton-demain {
+  min-height: 52px;
+  padding: 0 22px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--lavande) 40%, var(--carte));
+  font-size: 16px;
+  font-weight: 800;
+}
+.anneau-cuisine { width: 220px; height: 220px; }
+.anneau-cuisine .anneau-plein { stroke: var(--peche, #e9a58c); }
+.cuisine-fete {
+  display: grid;
+  place-items: center;
+  width: 150px;
+  height: 150px;
+  margin: 24px auto 8px;
+  border-radius: 50%;
+  background: radial-gradient(circle, color-mix(in srgb, var(--miel) 45%, var(--carte)), transparent 70%);
+}
+.cuisine-fete svg { width: 70px; height: 70px; }
+#cuisine-contenu > h2 { text-align: center; font-size: 30px; }
+
+/* v83 · Batch cooking : résumé, paniers, frise du temps, bocaux */
+.resume-batch { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 10px; }
+.pastille-resume-batch {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: var(--carte);
+  font-size: 13px;
+  font-weight: 800;
+}
+.pastille-resume-batch svg { width: 15px; height: 15px; }
+.ligne-recette-batch { gap: 10px; padding: 8px 0; }
+.vignette-batch {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--couleur-recette) 40%, var(--carte));
+  font-family: var(--police-titre);
+  font-size: 24px;
+}
+.legende-batch { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.pastille-recette-batch {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 30px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: var(--carte);
+  font-size: 13px;
+  font-weight: 800;
+}
+.pastille-recette-batch::before,
+.points-recettes-batch i {
+  content: "";
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--couleur-recette);
+}
+.points-recettes-batch { display: flex; gap: 3px; margin-left: auto; flex: none; }
+.batch-ingredients { margin-bottom: 12px; }
+.panier-placard .etiquette { color: #3f8a63; }
+.panier-prendre .etiquette { color: #b0603f; }
+.frise-batch {
+  position: relative;
+  margin: 12px 0;
+  padding: 12px 12px 8px;
+  border-radius: 18px;
+  background: var(--carte);
+}
+.rangee-frise { position: relative; height: 30px; margin-bottom: 5px; }
+.barre-frise {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  min-width: 18px;
+  display: flex;
+  align-items: center;
+  padding: 0 8px;
+  box-sizing: border-box;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--couleur-recette, var(--lavande)) 45%, var(--carte));
+  font-size: 11px;
+  font-weight: 800;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.barre-preparer { background: color-mix(in srgb, var(--lavande) 45%, var(--carte)); }
+.maintenant-frise {
+  position: absolute;
+  top: 6px;
+  bottom: 24px;
+  width: 3px;
+  margin-left: 10px;
+  border-radius: 3px;
+  background: var(--texte);
+}
+.axe-frise {
+  display: flex;
+  justify-content: space-between;
+  font-size: 10px;
+  font-weight: 800;
+  color: var(--texte-doux);
+}
+.bocaux-batch {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  gap: 14px 12px;
+  margin: 12px 0 16px;
+}
+.bocal-batch {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  text-align: center;
+}
+.verre-batch {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  width: 100%;
+  height: 104px;
+  padding-bottom: 10px;
+  box-sizing: border-box;
+  border: 3px solid var(--texte);
+  border-radius: 22px 22px 18px 18px;
+  background: linear-gradient(to top, color-mix(in srgb, var(--couleur-recette) 45%, var(--carte)) 64%, var(--carte) 64%);
+  overflow: hidden;
+}
+.verre-batch::before {
+  content: "";
+  position: absolute;
+  top: -3px;
+  left: 18%;
+  right: 18%;
+  height: 14px;
+  border-radius: 0 0 8px 8px;
+  background: var(--texte);
+}
+.au-congel .verre-batch {
+  background: linear-gradient(to top, color-mix(in srgb, var(--pervenche) 40%, var(--carte)) 64%, var(--carte) 64%);
+}
+.verre-batch strong { font-family: var(--police-titre); font-weight: 400; font-size: 26px; }
+.verre-batch svg { position: absolute; top: 20px; width: 18px; height: 18px; }
+.bocal-batch b { font-size: 13px; line-height: 1.2; }
+.bocal-batch > span:last-child { font-size: 11px; font-weight: 700; color: var(--texte-doux); }
+.ligne-recette-batch .ligne-tache-texte { flex: 1 1 0; min-width: 0; }
+.ligne-recette-batch .fiche-portions { flex: none; gap: 4px; }
+.ligne-recette-batch .fiche-portions { align-self: flex-start; margin-top: 4px; }
+
+/* v84 · Mon compte et la synchro */
+.form-compte { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+.form-compte .lien { align-self: center; min-height: 44px; }
+.compte-qui { display: flex; align-items: center; gap: 8px; margin: 4px 0; font-weight: 800; word-break: break-all; }
+.compte-qui svg { flex: none; width: 18px; height: 18px; color: var(--accent); }
+.etat-compte { margin: 0 0 10px; }
+#carte-compte .lien { display: block; margin: 6px auto 0; min-height: 44px; }
+#bandeau-synchro {
+  position: fixed;
+  left: 12px;
+  right: 12px;
+  top: max(12px, env(safe-area-inset-top));
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 10px 10px 16px;
+  border-radius: 18px;
+  background: var(--texte);
+  color: var(--carte);
+  font-weight: 700;
+  box-shadow: 0 8px 24px rgba(46, 42, 92, 0.3);
+}
+#bandeau-synchro[hidden] { display: none; }
+#bandeau-synchro .bouton { background: var(--carte); color: var(--texte); }
+.choix-premier-lien { display: flex; flex-direction: column; gap: 10px; }
+.choix-premier-lien > p:first-child { margin: 0; }
+.compte-bienvenue { width: 100%; max-width: 420px; margin: 12px auto 0; text-align: left; }
+.compte-bienvenue .sous-titre { color: var(--texte-doux); }
+.bienvenue-ciel .compte-bienvenue { color: var(--texte); }
+.bienvenue-ciel .compte-bienvenue .sous-titre { color: var(--texte-doux); }
+.bienvenue-ciel .compte-bienvenue .bouton { background: var(--texte); color: var(--carte); }
+.bienvenue-ciel .compte-bienvenue .lien,
+.bienvenue-ciel .compte-bienvenue .bouton-ajout { color: var(--texte-doux); }
