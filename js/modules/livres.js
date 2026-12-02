@@ -209,25 +209,30 @@ function creerCouverture(livre, taille = "moyenne") {
 }
 
 // Les étoiles : à afficher, ou à toucher (une touche = une étoile, une 2e touche = une demi)
+// Les étoiles : la moitié gauche d'une étoile = une demi, la moitié droite = une entière.
+// Toucher la note déjà choisie l'enlève.
 function creerEtoilesLivre(valeur, quandOnChange, taille = 24) {
   const zone = document.createElement("span");
   zone.classList.add("etoiles-livre");
   zone.style.setProperty("--taille-etoile", `${taille}px`);
+  zone.setAttribute("aria-label", `${String(valeur || 0).replace(".", ",")} étoile${valeur > 1 ? "s" : ""} sur 5`);
+  const forme = '<path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7-6.2-3.7-6.2 3.7 1.6-7L2 9.2l7.1-.6z"/>';
   for (let i = 0; i < 5; i++) {
-    const etoile = document.createElement(quandOnChange ? "button" : "span");
-    if (quandOnChange) {
-      etoile.type = "button";
-      etoile.setAttribute("aria-label", `${i + 1} étoile${i ? "s" : ""}`);
-      etoile.addEventListener("click", () => {
-        let nouvelle = i + 1;
-        if (valeur === i + 1) nouvelle = i + 0.5;
-        else if (valeur === i + 0.5) nouvelle = i;
-        quandOnChange(nouvelle);
-      });
-    }
+    const etoile = document.createElement(quandOnChange ? "span" : "span");
     const remplissage = valeur >= i + 1 ? "pleine" : valeur >= i + 0.5 ? "demi" : "vide";
     etoile.classList.add("etoile-livre", remplissage);
-    etoile.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="demi-etoile"><stop offset="50%" stop-color="var(--or)"/><stop offset="50%" stop-color="transparent"/></linearGradient></defs><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7-6.2-3.7-6.2 3.7 1.6-7L2 9.2l7.1-.6z"/></svg>`;
+    etoile.innerHTML = `<svg class="etoile-fond" viewBox="0 0 24 24" aria-hidden="true">${forme}</svg><span class="etoile-remplie"><svg viewBox="0 0 24 24" aria-hidden="true">${forme}</svg></span>`;
+    if (quandOnChange) {
+      etoile.classList.add("etoile-a-toucher");
+      [[i + 0.5, "gauche"], [i + 1, "droite"]].forEach(([note, cote]) => {
+        const moitie = document.createElement("button");
+        moitie.type = "button";
+        moitie.classList.add("moitie-etoile", cote);
+        moitie.setAttribute("aria-label", `${String(note).replace(".", ",")} étoile${note > 1 ? "s" : ""}`);
+        moitie.addEventListener("click", () => quandOnChange(valeur === note ? 0 : note));
+        etoile.appendChild(moitie);
+      });
+    }
     zone.appendChild(etoile);
   }
   return zone;

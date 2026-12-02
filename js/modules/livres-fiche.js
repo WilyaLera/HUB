@@ -173,6 +173,10 @@ function remplirOngletAvis(zone, livre) {
   };
   dessinerEtoiles();
   zone.appendChild(ligneEtoiles);
+  const astuce = document.createElement("p");
+  astuce.classList.add("sous-titre", "petit", "astuce-etoiles");
+  astuce.textContent = "Une demi-étoile ? Touche la moitié gauche de l'étoile.";
+  zone.appendChild(astuce);
 
   zone.appendChild(creerBlocFiche("Mon avis", "pencil", "lavande", creerTexteFiche(f, "avis", "Ce que j'en ai pensé…", 3)));
 

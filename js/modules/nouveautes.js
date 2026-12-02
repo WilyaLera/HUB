@@ -10,6 +10,14 @@
 
 const NOUVEAUTES = [
   {
+    version: 91,
+    date: "3 décembre 2026",
+    points: [
+      ["star-half", "Les demi-étoiles", "Touche la moitié gauche d'une étoile pour une demie, la moitié droite pour une entière. Touche la même note pour l'enlever."],
+      ["book-check", "Ajouter un livre déjà lu", "Un bouton « Déjà lu » quand tu ajoutes un livre (et « ＋ Un livre déjà lu » dans tes Lus) : les dates de lecture si tu t'en souviens, et tes étoiles."],
+    ],
+  },
+  {
     version: 90,
     date: "3 décembre 2026",
     points: [

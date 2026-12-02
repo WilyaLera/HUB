@@ -551,9 +551,34 @@ function creerFormulaireLivre() {
       });
       return;
     }
+    if (statut === "lu" && !livre.statut_lu_pret) {
+      // Déjà lu : quand (si tu t'en souviens) et tes étoiles
+      ouvrirEdition({
+        titre: "Déjà lu",
+        champs: [
+          { cle: "debut", nom: "Commencé le (si tu t'en souviens)", type: "date", valeur: "" },
+          { cle: "fin", nom: "Fini le (si tu t'en souviens)", type: "date", valeur: "" },
+          { cle: "etoiles", nom: "Tes étoiles", type: "select", valeur: "", options: [["", "Plus tard"], ...[5, 4.5, 4, 3.5, 3, 2.5, 2, 1.5, 1, 0.5].map((n) => [String(n), `${"★".repeat(Math.floor(n))}${n % 1 ? "½" : ""} (${String(n).replace(".", ",")})`])] },
+        ],
+        enregistrer: (v) => {
+          const fin = v.fin && v.fin <= aujourdhuiEnTexte() ? v.fin : "";
+          const debut = v.debut && v.debut <= (fin || aujourdhuiEnTexte()) ? v.debut : fin;
+          livre.lectures = fin || debut ? [{ debut: debut || fin, fin: fin || debut, pauses: [] }] : [];
+          if (v.etoiles) {
+            livre.fiche = livre.fiche || {};
+            livre.fiche.etoiles = Number(v.etoiles);
+          }
+          livre.statut_lu_pret = true;
+          ranger("lu");
+        },
+      });
+      return;
+    }
+    delete livre.statut_lu_pret;
     livre.titre = livre.titre.trim();
     livre.auteur = (livre.auteur || "").trim();
-    if (statut === "encours") commencerLivre(livre);
+    if (statut === "lu") livre.statut = "lu";
+    else if (statut === "encours") commencerLivre(livre);
     else if (statut === "preco") livre.statut = "preco";
     else {
       livre.statut = "pile";
@@ -563,7 +588,7 @@ function creerFormulaireLivre() {
     const ajoute = livre;
     agirAvecAnnuler({
       tiroir: livres,
-      message: statut === "encours" ? `${ajoute.titre} : bonne lecture ✦` : statut === "preco" ? `${ajoute.titre} : précommandé ✦` : `${ajoute.titre} rejoint ta pile ✦`,
+      message: statut === "lu" ? `${ajoute.titre} rejoint tes lus ✦` : statut === "encours" ? `${ajoute.titre} : bonne lecture ✦` : statut === "preco" ? `${ajoute.titre} : précommandé ✦` : `${ajoute.titre} rejoint ta pile ✦`,
       action: () => livres.liste.push(ajoute),
       apres: rafraichirLivres,
     });
@@ -576,6 +601,7 @@ function creerFormulaireLivre() {
     creerBoutonLivre("Dans ma pile", statutVoulu === "pile" && !ajoutLivre.options.pileMois, () => ranger("pile")),
     creerBoutonLivre(`Pile de ${nomDuMois(mois)}`, !!ajoutLivre.options.pileMois, () => ranger("mois")),
     creerBoutonLivre("Je le commence ✦", !statutVoulu, () => ranger("encours")),
+    creerBoutonLivre("Déjà lu", statutVoulu === "lu", () => ranger("lu")),
     creerBoutonLivre("Précommandé", false, () => ranger("preco")),
   );
   form.appendChild(boutons);

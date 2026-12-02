@@ -295,8 +295,8 @@ function dessinerListeBiblio(vue) {
     preco: "Ils passent tout seuls dans ta pile le jour de leur sortie.",
   }[listeBiblio];
   vue.appendChild(resume);
-  if (listeBiblio === "pile") {
-    const ajouter = creerBoutonLivre("＋ Un livre", true, () => ouvrirAjoutLivre({ statut: "pile" }));
+  if (listeBiblio === "pile" || listeBiblio === "lus") {
+    const ajouter = creerBoutonLivre(listeBiblio === "lus" ? "＋ Un livre déjà lu" : "＋ Un livre", true, () => ouvrirAjoutLivre({ statut: listeBiblio === "lus" ? "lu" : "pile" }));
     ajouter.classList.add("bouton-ajout-liste-livres");
     vue.appendChild(ajouter);
   }
