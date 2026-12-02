@@ -103,22 +103,16 @@ async function chercherLivres(requete) {
 }
 
 // La couverture est rangée dans le téléphone (pour l'avoir sans réseau). Si la base refuse, on garde l'adresse.
+// La couverture reste en ligne (la même sur tous tes appareils) : on prend juste la plus nette
 async function rangerCouverture(livre, silencieux) {
   if (!livre.couvertureUrl || livre.couvertureId) return;
-  try {
-    let adresse = livre.couvertureUrl;
-    if (adresse.includes("books.google")) adresse = adresse.replace(/zoom=\d/, "zoom=1") + "&fife=w480";
-    const reponse = await fetch(adresse);
-    if (!reponse.ok) return;
-    const blob = await reponse.blob();
-    if (!blob.type.startsWith("image/") || blob.size < 1500) return;
-    livre.couvertureId = await enregistrerPhoto(blob);
-    if (!silencieux) {
-      sauvegarderLivres();
-      afficherLivres();
-    }
-  } catch (e) {
-    // on garde couvertureUrl
+  let adresse = livre.couvertureUrl;
+  if (adresse.includes("books.google")) adresse = adresse.replace(/zoom=\d/, "zoom=1").replace(/&fife=w\d+/, "") + "&fife=w480";
+  if (adresse === livre.couvertureUrl) return;
+  livre.couvertureUrl = adresse;
+  if (!silencieux) {
+    sauvegarderLivres();
+    afficherLivres();
   }
 }
 

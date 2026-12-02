@@ -184,9 +184,21 @@ function creerCouverture(livre, taille = "moyenne") {
     const img = document.createElement("img");
     img.alt = "";
     img.loading = "lazy";
-    if (livre.couvertureId && typeof afficherPhoto === "function") afficherPhoto(img, livre.couvertureId, livre.couvertureUrl);
-    else img.src = livre.couvertureUrl;
-    img.addEventListener("error", () => img.remove());
+    // La couverture en ligne d'abord (la même sur tous tes appareils) ;
+    // la copie rangée dans l'appareil sert de secours (hors ligne, lien cassé)
+    if (livre.couvertureUrl) {
+      img.src = livre.couvertureUrl;
+      img.addEventListener("error", () => {
+        if (livre.couvertureId && typeof afficherPhoto === "function" && !img.dataset.secours) {
+          img.dataset.secours = "1";
+          afficherPhoto(img, livre.couvertureId);
+        } else img.remove();
+      });
+    } else {
+      // Une couverture prise en photo : seulement dans l'appareil (pour l'instant)
+      if (typeof afficherPhoto === "function") afficherPhoto(img, livre.couvertureId);
+      img.addEventListener("error", () => img.remove());
+    }
     couv.appendChild(img);
   }
   const titre = document.createElement("span");
