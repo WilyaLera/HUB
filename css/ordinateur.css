@@ -218,3 +218,223 @@
     padding-right: max(20px, calc(50% - 360px));
   }
 }
+
+/* =====================================================
+   v87 · Grand écran (1100 px et plus) : la piste B
+   l'accueil avec « Ma journée » à gauche, Moi en tuiles avec aperçus,
+   et des raccourcis + l'état de la synchro dans la barre de gauche
+   ===================================================== */
+.raccourcis-pc,
+.synchro-pc {
+  display: none;
+}
+
+@media (min-width: 1100px) {
+  main {
+    max-width: 1560px;
+  }
+
+  /* La barre de gauche : les raccourcis, puis la synchro tout en bas */
+  .barre-nav {
+    display: flex;
+    flex-direction: column;
+  }
+  .raccourcis-pc {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin-top: 14px;
+  }
+  .raccourcis-pc p {
+    margin: 0 0 4px 16px;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--texte-doux);
+  }
+  .raccourci-pc {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 42px;
+    padding: 0 16px;
+    border: none;
+    border-radius: 999px;
+    background: none;
+    color: var(--texte-doux);
+    font: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    text-align: left;
+    cursor: pointer;
+  }
+  .raccourci-pc:hover { background: var(--fond); color: var(--texte); }
+  .raccourci-pc svg { width: 18px; height: 18px; }
+  .synchro-pc {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: auto;
+    min-height: 44px;
+    padding: 0 14px;
+    border: none;
+    border-radius: 16px;
+    background: var(--fond);
+    color: var(--texte);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    text-align: left;
+    cursor: pointer;
+  }
+  .point-synchro {
+    flex: none;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--trait);
+  }
+  .point-synchro.a-jour { background: #8fcfa8; }
+  .point-synchro.en-attente { background: #e3b867; }
+
+  /* L'accueil : Ma journée (colonne fixe) + la grille des autres cartes */
+  #accueil.actif > .feuille-ecran,
+  #accueil.actif > .feuille-ecran {
+    grid-template-columns: 360px minmax(0, 1fr);
+    gap: 20px;
+  }
+  #accueil > .feuille-ecran > .carte {
+    grid-column: 1 / -1;
+  }
+  #accueil > .feuille-ecran > .colonne-journee {
+    grid-column: 1;
+    position: sticky;
+    top: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 20px;
+    border-radius: 26px;
+    background: var(--carte);
+  }
+  #accueil > .feuille-ecran > .grille-accueil {
+    grid-column: 2;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+    align-items: start;
+  }
+  .colonne-journee .carte {
+    margin: 0;
+    padding: 14px 16px;
+    background: var(--fond);
+    box-shadow: none;
+  }
+  .titre-ma-journee {
+    margin: 0;
+    font-size: 22px;
+  }
+  #menu-du-jour-pc {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  #menu-du-jour-pc:empty { display: none; }
+  .ligne-menu-pc {
+    display: grid;
+    grid-template-columns: 48px 1fr;
+    gap: 10px;
+    align-items: center;
+    min-height: 44px;
+    padding: 8px 12px;
+    border: none;
+    border-radius: 14px;
+    background: color-mix(in srgb, var(--miel) 30%, var(--carte));
+    color: var(--texte);
+    font: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    text-align: left;
+    cursor: pointer;
+  }
+  .ligne-menu-pc b { color: var(--texte-doux); font-size: 13px; }
+  .ligne-menu-pc.menu-soir { background: color-mix(in srgb, var(--peche, #f2b8a8) 35%, var(--carte)); }
+
+  /* Moi : les coins en tuiles, avec un aperçu */
+  #moi.actif {
+    max-width: none;
+  }
+  #moi.actif > .feuille-ecran {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+    align-items: stretch;
+  }
+  #moi > .feuille-ecran > :not(.carte-lien) {
+    grid-column: 1 / -1;
+  }
+  #moi .carte-lien {
+    margin: 0;
+    flex-wrap: wrap;
+    align-content: flex-start;
+    min-height: 140px;
+  }
+  #moi .carte-lien .carte-lien-texte { flex: 1; min-width: 0; }
+  #moi .carte-lien[data-ecran="soin"] {
+    grid-column: 1 / -1;
+    order: 99;
+    min-height: 0;
+    background: color-mix(in srgb, var(--miel) 30%, var(--carte));
+  }
+  .apercu-moi {
+    flex-basis: 100%;
+    display: flex;
+    gap: 8px;
+    min-height: 0;
+  }
+  .apercu-moi:empty { display: none; }
+  .apercu-couvertures .couverture-mini {
+    width: 44px;
+    height: 64px;
+  }
+  .apercu-semaine { justify-content: space-between; }
+  .jour-bouger-pc {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--texte-doux);
+  }
+  .jour-bouger-pc i { font-style: normal; font-size: 22px; color: var(--trait); }
+  .jour-bouger-pc.bouge i { color: #F4C95D; }
+  .apercu-photos img,
+  .apercu-photos i {
+    flex: 1;
+    min-width: 0;
+    height: 72px;
+    border-radius: 12px;
+    object-fit: cover;
+    background: var(--fond);
+  }
+  .apercu-ciel svg {
+    width: 100%;
+    height: 72px;
+    border-radius: 14px;
+    background: linear-gradient(160deg, #2e2a5c, #5a4fa8);
+  }
+}
+
+@media (min-width: 1500px) {
+  #accueil > .feuille-ecran > .grille-accueil {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1100px) {
+  .barre-nav > .onglet {
+    align-self: stretch;
+    justify-content: flex-start;
+  }
+}

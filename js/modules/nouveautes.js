@@ -10,6 +10,13 @@
 
 const NOUVEAUTES = [
   {
+    version: 87,
+    date: "3 décembre 2026",
+    points: [
+      ["monitor", "Astarée sur grand écran", "Sur ordinateur, l'accueil s'ouvre avec « Ma journée » à gauche et tes cartes en grille, Moi devient des tuiles avec un aperçu, et la barre de gauche a des raccourcis et l'état de la synchro. Le téléphone ne change pas."],
+    ],
+  },
+  {
     version: 85,
     date: "3 décembre 2026",
     points: [

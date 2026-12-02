@@ -362,6 +362,7 @@ function texteIlYa(ms) {
 }
 
 function afficherEtatCompte() {
+  if (typeof afficherSynchroPC === "function") afficherSynchroPC();
   ["zone-compte", "zone-compte-bienvenue"].forEach((id) => {
     const zone = document.getElementById(id);
     if (zone) dessinerCompte(zone);
