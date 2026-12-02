@@ -8,7 +8,7 @@
 // Comme ça, une mise à jour ne mélange jamais l'ancien et le nouveau code.
 // =====================================================
 
-const VERSION = "mon-hub-v70";
+const VERSION = "mon-hub-v78";
 const CACHE_RESUME = "hub-resume"; // le résumé préparé par l'appli (agenda-notifs.js)
 
 // Installation : la nouvelle version prend la main tout de suite
@@ -36,6 +36,8 @@ self.addEventListener("activate", (evenement) => {
 self.addEventListener("fetch", (evenement) => {
   const requete = evenement.request;
   if (requete.method !== "GET") return;
+  // Les recherches dans les bases de livres : toujours fraîches, jamais gardées
+  if (/googleapis\.com\/books|openlibrary\.org\/search/.test(requete.url)) return;
 
   evenement.respondWith(
     fetch(requete)

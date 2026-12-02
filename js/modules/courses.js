@@ -179,7 +179,7 @@ function texteQuantite(article) {
   const nombre = Number(String(article.quantite).replace(",", "."));
   let unite = article.unite || "";
   if (UNITES_AU_PLURIEL.includes(unite) && nombre > 1) unite += "s";
-  return `${article.quantite} ${unite}`.trim();
+  return `${article.quantite} ${unite}`.trim() + (article.enPlus ? ` + ${article.enPlus}` : "");
 }
 
 // L'unité choisie (le menu, ou le petit champ « autre… »)
@@ -275,18 +275,21 @@ function afficherCourses() {
   const placardSeul = aPrendre.filter(pourLePlacardSeulement);
   const necessaires = aPrendre.filter((a) => !pourLePlacardSeulement(a));
 
-  // Rayon par rayon, dans ton ordre ; les rayons vides ne s'affichent pas
-  courses.rayons.forEach((rayon) => {
+  // Rayon par rayon, dans ton ordre, sur une seule grande carte : juste les rayons en couleur
+  const COULEURS_RAYONS = ["#5f9e7a", "#c98a3e", "#c0567e", "#b0604a", "#7c6fc4", "#c06a9c", "#4f86b8", "#4a9aa8", "#8a6fc0", "#6b8a4a", "#a07a4a", "#6b66a6"];
+  const feuilleCourses = document.createElement("article");
+  feuilleCourses.classList.add("carte", "carte-rayon", "feuille-courses");
+  courses.rayons.forEach((rayon, i) => {
     const duRayon = necessaires.filter((a) => rayonDe(a.rayonId).id === rayon.id);
     if (duRayon.length === 0) return;
-    const carte = document.createElement("article");
-    carte.classList.add("carte", "carte-rayon");
     const titre = document.createElement("h2");
+    titre.classList.add("titre-rayon-courses");
+    titre.style.setProperty("--couleur-rayon", COULEURS_RAYONS[i % COULEURS_RAYONS.length]);
     titre.textContent = rayon.nom;
-    carte.appendChild(titre);
-    duRayon.forEach((article) => carte.appendChild(creerLigneArticle(article)));
-    listeCourses.appendChild(carte);
+    feuilleCourses.appendChild(titre);
+    duRayon.forEach((article) => feuilleCourses.appendChild(creerLigneArticle(article)));
   });
+  if (feuilleCourses.children.length) listeCourses.appendChild(feuilleCourses);
 
   // Pour remplir le placard : à part, en dessous, parce que ce n'est pas urgent
   if (placardSeul.length > 0) {
@@ -753,3 +756,20 @@ window.addEventListener("load", () => {
   afficherEcran("courses");
   articleNom.focus();
 });
+
+
+// ---------- v77 : le formulaire compact ----------
+// Une seule ligne « Ajouter un article… » avec le micro et le + ;
+// la quantité et le rayon n'apparaissent que pendant qu'on écrit.
+(function formulaireCompact() {
+  const form = document.getElementById("form-article");
+  const ligne = form.querySelector(".ligne-article-dicter");
+  const plus = form.querySelector('button[type="submit"]');
+  if (!form || !ligne || !plus) return;
+  ligne.appendChild(plus);
+  form.classList.add("form-article-compact");
+  const majSaisie = () => form.classList.toggle("saisie-en-cours", articleNom.value.trim() !== "");
+  articleNom.addEventListener("input", majSaisie);
+  form.addEventListener("submit", () => setTimeout(majSaisie, 0));
+})();
+

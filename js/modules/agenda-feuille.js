@@ -232,6 +232,111 @@ document.querySelectorAll('input[name="element-type"]').forEach((bouton) => {
 });
 elementSansDate.addEventListener("change", adapterFeuilleElement);
 elementJournee.addEventListener("change", adapterFeuilleElement);
+
+// ---------- La saisie rapide : « dentiste jeudi 10h » ----------
+// En écrivant le titre d'un nouvel élément, l'appli remplit la date, l'heure,
+// le type et la catégorie. Ce que tu touches toi-même, elle ne le change plus.
+const saisieComprise = document.getElementById("saisie-comprise");
+let departSaisie = null; // les valeurs à l'ouverture (si on efface les mots, on y revient)
+let saisieTouchee = {};
+let derniereSaisie = null;
+
+function preparerSaisieRapide() {
+  departSaisie = {
+    type: typeElementChoisi(),
+    date: elementDate.value,
+    sansDate: elementSansDate.checked,
+    heure: elementHeure.value,
+    fin: elementFin.value,
+    categorie: (formElement.querySelector('input[name="element-categorie"]:checked') || {}).value,
+  };
+  saisieTouchee = {};
+  derniereSaisie = null;
+  montrerAstuceSaisie();
+}
+
+function montrerAstuceSaisie() {
+  if (elementEnModification) {
+    saisieComprise.hidden = true;
+    return;
+  }
+  saisieComprise.hidden = false;
+  saisieComprise.classList.remove("comprise");
+  saisieComprise.textContent = "Astuce : écris « dentiste jeudi 10h », je remplis le reste ✦";
+}
+
+function appliquerSaisieRapide() {
+  if (elementEnModification || !departSaisie) return;
+  const r = comprendreSaisie(elementTitre.value);
+  derniereSaisie = r;
+  // Le type
+  if (!saisieTouchee.type) {
+    const type = r.type || departSaisie.type;
+    const radio = document.querySelector(`input[name="element-type"][value="${type}"]`);
+    if (radio && !radio.checked) radio.checked = true;
+  }
+  // La date
+  if (!saisieTouchee.date) {
+    if (r.date) {
+      elementDate.value = r.date;
+      elementSansDate.checked = false;
+    } else {
+      elementDate.value = departSaisie.date;
+      elementSansDate.checked = departSaisie.sansDate;
+    }
+    dateLibre = false;
+  }
+  // L'heure (et la fin)
+  if (!saisieTouchee.heure) {
+    elementHeure.value = r.heure || departSaisie.heure;
+    elementFin.value = r.heureFin || departSaisie.fin;
+    if (r.heure) elementJournee.checked = false;
+  }
+  // La catégorie (seulement si tu l'as gardée)
+  if (!saisieTouchee.categorie) {
+    const code = r.categorie && agenda.categories.some((c) => c.code === r.categorie) ? r.categorie : departSaisie.categorie;
+    const radio = formElement.querySelector(`input[name="element-categorie"][value="${code}"]`);
+    if (radio) radio.checked = true;
+  }
+  adapterFeuilleElement();
+  // Ce qu'on a compris, en une ligne
+  const morceaux = [];
+  if (r.type === "anniversaire") morceaux.push("Anniversaire");
+  if (r.date) morceaux.push(texteEnDate(r.date).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" }));
+  if (r.heure) morceaux.push(r.heureFin ? `${r.heure}–${r.heureFin}` : r.heure);
+  if (r.categorie) {
+    const categorie = agenda.categories.find((c) => c.code === r.categorie);
+    if (categorie) morceaux.push(categorie.nom);
+  }
+  if (!morceaux.length) {
+    if (elementTitre.value.trim()) saisieComprise.hidden = true;
+    else montrerAstuceSaisie();
+    return;
+  }
+  saisieComprise.hidden = false;
+  saisieComprise.classList.add("comprise");
+  saisieComprise.textContent = `✦ Compris : « ${r.titre} » · ${morceaux.join(" · ")}`;
+}
+
+// Le titre à garder : sans les mots de date et d'heure qu'on a compris
+function titreFinalSaisie() {
+  const brut = elementTitre.value.trim();
+  if (elementEnModification || !derniereSaisie || !derniereSaisie.trouve.length) return brut;
+  return derniereSaisie.titre || brut;
+}
+
+elementTitre.addEventListener("input", appliquerSaisieRapide);
+// Ce que tu choisis toi-même reste ton choix
+document.querySelectorAll(".pastille-date").forEach((p) => p.addEventListener("click", () => (saisieTouchee.date = true)));
+elementDate.addEventListener("change", () => (saisieTouchee.date = true));
+elementSansDate.addEventListener("change", () => (saisieTouchee.date = true));
+elementHeure.addEventListener("change", () => (saisieTouchee.heure = true));
+elementFin.addEventListener("change", () => (saisieTouchee.heure = true));
+elementJournee.addEventListener("change", () => (saisieTouchee.heure = true));
+document.querySelectorAll('input[name="element-type"]').forEach((b) => b.addEventListener("change", () => (saisieTouchee.type = true)));
+formElement.addEventListener("change", (e) => {
+  if (e.target.name === "element-categorie") saisieTouchee.categorie = true;
+});
 elementRepetition.addEventListener("change", adapterFeuilleElement);
 
 // Ouvre la feuille. Avec un élément : on le modifie.
@@ -283,6 +388,7 @@ function ouvrirFeuilleElement(element, propose = {}) {
 
   feuilleElement.hidden = false;
   voile.hidden = false;
+  preparerSaisieRapide();
   elementTitre.focus();
 }
 
@@ -322,7 +428,7 @@ document.getElementById("supprimer-element").addEventListener("click", () => {
 // Enregistrer
 formElement.addEventListener("submit", (evenement) => {
   evenement.preventDefault();
-  const titre = elementTitre.value.trim();
+  const titre = titreFinalSaisie(); // sans « jeudi 10h » si on l'a compris
   if (!titre) return;
 
   const tache = typeElementChoisi() === "tache";

@@ -10,6 +10,74 @@
 
 const NOUVEAUTES = [
   {
+    version: 78,
+    date: "2 décembre 2026",
+    points: [
+      ["calendar-plus", "Du carnet au planning", "Dans la fiche d'une recette, « Au planning » : choisis le jour et le repas sur les deux semaines à venir. Les courses suivent toutes seules."],
+      ["shopping-basket", "Plus de doublons dans les courses", "Un même ingrédient tient sur une seule ligne, même avec deux unités : « Carottes · 6 + 130 g ». La liste imprimée aussi."],
+    ],
+  },
+  {
+    version: 77,
+    date: "2 décembre 2026",
+    points: [
+      ["archive", "Le placard en bocaux", "Un onglet par rangement, des étagères rangées toutes seules (sucré, épices, conserves…), des bocaux colorés, et « Presque fini » qui t'emmène aux courses."],
+      ["utensils", "La semaine des repas", "Un pavé par jour et une petite carte par repas, colorée selon la sorte : gamelle, restes, restaurant, plaisir."],
+      ["shopping-basket", "Courses et envies", "Les courses sur une grande feuille, rayons en couleur ; les envies en petites cartes avec leur photo et ce qui est mis de côté."],
+      ["sticky-note", "Notes, journal et atelier", "Les notes en post-it (on coche directement), « Mon ciel » dans le journal (chaque souvenir devient une étoile), et les infos des projets crochet, coloriage et bricolage."],
+    ],
+  },
+  {
+    version: 76,
+    date: "2 décembre 2026",
+    points: [
+      ["dices", "La roulette et le bingo", "La roulette tire ton prochain livre dans ta pile. Le bingo : une grille surprise de 24 défis, et quand tu finis un livre, l'appli te propose la case qu'il coche."],
+      ["library", "Sagas, collections, précommandes", "Tes sagas en cours, tes collections (Coups de cœur et À relire se remplissent toutes seules), et tes précommandes, avec le jour de sortie dans l'agenda si tu veux."],
+      ["book-x", "Le cimetière des abandons", "Sans culpabilité : sa nuit, ses pierres tombales, et la fiche « Ci-gît… » : la page, la cause, ses derniers mots, et s'il ressuscitera un jour."],
+      ["footprints", "Bouger", "Ta semaine en étoiles : une promenade, dix minutes, tout compte. Un objectif doux, et rien ne se remet jamais à zéro."],
+    ],
+  },
+  {
+    version: 75,
+    date: "2 décembre 2026",
+    points: [
+      ["download", "Importer tes livres", "Depuis Bookmory (le .zip de l'export) ou Goodreads : tes livres lus, en cours, en pause et laissés de côté arrivent avec tes étoiles, tes avis, tes citations et tes sagas."],
+    ],
+  },
+  {
+    version: 74,
+    date: "2 décembre 2026",
+    points: [
+      ["book-open", "Mes livres", "Un nouvel espace dans Moi : tes livres en cours (papier et audio), ta pile et la pile du mois, et chaque jour lu devient une étoile."],
+      ["bookmark", "Mon marque-page", "Pages, %, chapitres ou minutes, à ta façon. Si tu as oublié de noter, l'appli te demande quels jours tu as lu."],
+      ["search", "Ajouter un livre en un clin d'œil", "Cherche un titre ou scanne le code-barres : couverture, pages, langue et saga se remplissent toutes seules."],
+      ["notebook-pen", "Ta fiche lecture", "Étoiles, avis, citations, second rôle préféré… en style Carnet ou Épuré, et la fiche ⓘ pour tout savoir sur le livre."],
+    ],
+  },
+  {
+    version: 73,
+    date: "2 décembre 2026",
+    points: [
+      ["notebook-pen", "Une vraie page par loisir", "Chaque loisir a maintenant sa page, avec son petit ciel : « Je pratique depuis 3 semaines · 12 séances », « + Une séance » toujours à portée, la photo de chaque projet, et ton avancement en photos."],
+    ],
+  },
+  {
+    version: 72,
+    date: "2 décembre 2026",
+    points: [
+      ["heart-pulse", "Ma santé", "Un nouvel espace dans Moi : tes rendez-vous santé (ceux de l'agenda), les questions à poser, l'ordonnance en photo, tes contacts à un tap."],
+      ["repeat", "Les suivis réguliers", "Dentiste tous les 6 mois, ophtalmo tous les 2 ans… l'appli s'en souvient pour toi, et te le dit doucement un mois avant. Pour toi, et pour toute la petite famille (animaux compris)."],
+    ],
+  },
+  {
+    version: 71,
+    date: "2 décembre 2026",
+    points: [
+      ["wand-sparkles", "La saisie rapide", "Écris « dentiste jeudi 10h », « resto vendredi de 19h à 21h » ou « anniv Léa 12 mars » : l'appli remplit le jour, l'heure, le type et la catégorie toute seule."],
+      ["grip-vertical", "Les cartes de l'accueil se glissent", "Dans Réglages › Mon accueil, attrape une carte par sa poignée et glisse-la à sa place."],
+    ],
+  },
+  {
     version: 70,
     date: "1er décembre 2026",
     points: [

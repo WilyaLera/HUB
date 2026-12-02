@@ -419,19 +419,23 @@ function mesureDeLArticle(article) {
 
 // Recalculer la quantité, le « pour mer. 25 » d'un article à partir de ses apports
 function recalculerArticle(article) {
-  const base = (article.apports.find((x) => x.base) || {}).base || (article.quantiteManuelle || {}).base;
-  let total = article.quantiteManuelle ? article.quantiteManuelle.valeur : 0;
-  article.apports.forEach((x) => {
-    if (x.valeur && x.base === base) total += x.valeur;
-  });
-  if (base && total > 0) {
-    const ecrit = ecrireMesure(total, base);
-    article.quantite = ecrit.quantite;
-    article.unite = ecrit.unite;
+  // Un total par unité (g, ml, pièce…) : la première est la quantité, les autres s'écrivent « + 130 g »
+  const totaux = new Map();
+  const ajouterTotal = (base, valeur) => base && valeur && totaux.set(base, (totaux.get(base) || 0) + valeur);
+  if (article.quantiteManuelle) ajouterTotal(article.quantiteManuelle.base, article.quantiteManuelle.valeur);
+  article.apports.forEach((x) => ajouterTotal(x.base, x.valeur));
+  const ecrits = [...totaux].filter(([, t]) => t > 0).map(([base, total]) => ecrireMesure(total, base));
+  if (ecrits.length) {
+    article.quantite = ecrits[0].quantite;
+    article.unite = ecrits[0].unite;
   } else {
     article.quantite = "";
     article.unite = "";
   }
+  article.enPlus = ecrits
+    .slice(1)
+    .map((e) => `${e.quantite}${e.unite && e.unite !== "pièce" ? ` ${e.unite}` : ""}`)
+    .join(" + ");
   // « mer. 2 · Paella » : le jour, et le plat (sans ses accompagnements)
   article.pour = [
     ...new Set(
@@ -453,12 +457,9 @@ function ajouterIngredientAuxCourses(ingredient, facteur, cleRepas) {
   const cle = cleIngredient(ingredient.nom);
   const mesure = ingredient.quantite !== null ? versBase(ingredient.quantite * facteur, ingredient.unite) : null;
   const apport = { repas: cleRepas, valeur: mesure ? mesure.valeur : null, base: mesure ? mesure.base : null };
-  // Le même ingrédient, pas encore pris, avec une unité qu'on peut additionner
-  const existant = courses.articles.find((a) => {
-    if (a.coche || cleIngredient(a.nom) !== cle) return false;
-    const sienne = a.apports ? (a.apports.find((x) => x.base) || {}).base || (a.quantiteManuelle || {}).base : (mesureDeLArticle(a) || {}).base;
-    return !mesure || !sienne || sienne === mesure.base;
-  });
+  // Le même ingrédient, pas encore pris : une seule ligne, même si les unités diffèrent
+  // (« 6 pièces + 130 g » plutôt que deux fois « Carottes »)
+  const existant = courses.articles.find((a) => !a.coche && cleIngredient(a.nom) === cle);
   if (existant) {
     // Un article noté à la main (ou d'une ancienne version) : on garde sa quantité à part
     if (!existant.apports) {
@@ -620,15 +621,95 @@ document.getElementById("semaine-repas-aujourdhui").addEventListener("click", ()
   afficherSemaineRepas();
 });
 
+// La semaine en grille : un pavé par jour, puis une case par repas (midi, soir…), colorée selon sa sorte
+function creerCaseRepas(date, moment) {
+  const leRepas = repasDu(date, moment);
+  const caseRepas = document.createElement("button");
+  caseRepas.type = "button";
+  caseRepas.classList.add("carte-moment-repas");
+  const moment1 = document.createElement("span");
+  moment1.classList.add("moment-case-repas");
+  moment1.textContent = { matin: "MATIN", midi: "MIDI", soir: "SOIR" }[moment] || moment.toUpperCase();
+  const nom = document.createElement("span");
+  nom.classList.add("nom-case-repas");
+  if (repasVide(leRepas)) {
+    caseRepas.classList.add("carte-moment-repas-vide");
+    nom.textContent = "＋";
+    caseRepas.setAttribute("aria-label", `${texteJourCourt(date)}, ${nomDuMoment(moment)} : rien de prévu`);
+  } else {
+    nom.textContent = (leRepas.gamelle && leRepas.type === "cuisine" ? "Gamelle : " : "") + nomDuRepas(leRepas);
+    const sorte = leRepas.plaisir ? "plaisir" : leRepas.type === "cuisine" ? (leRepas.gamelle ? "gamelle" : "cuisine") : leRepas.type === "restes" ? "restes" : "dehors";
+    caseRepas.classList.add(`carte-moment-repas-${sorte}`);
+    if (leRepas.fait) caseRepas.classList.add("carte-moment-repas-fait");
+    const recette = recetteDe(leRepas.recetteId);
+    if (recette && aTester(recette) && !leRepas.fait) caseRepas.classList.add("carte-moment-repas-a-tester");
+    if (leRepas.envoye && !leRepas.fait) {
+      const panier = creerIcone("shopping-basket");
+      panier.classList.add("panier-case-repas");
+      caseRepas.appendChild(panier);
+    }
+  }
+  caseRepas.prepend(moment1);
+  caseRepas.appendChild(nom);
+  caseRepas.addEventListener("click", () => ouvrirFeuilleJourRepas(date, moment));
+  return caseRepas;
+}
+
 function afficherSemaineRepas() {
   document.getElementById("semaine-repas-label").textContent = texteSemaine(lundiRepas);
   document.getElementById("semaine-repas-aujourdhui").hidden = lundiRepas === lundiDe(aujourdhuiEnTexte());
   const zone = document.getElementById("liste-semaine-repas");
   zone.replaceChildren();
+  zone.classList.add("grille-semaine-repas");
   const jours = joursDeLaSemaine(lundiRepas);
-  jours.forEach((date) => momentsDu(date).forEach((moment) => zone.appendChild(creerLigneRepas(date, moment))));
+  const auj = aujourdhuiEnTexte();
+  jours.forEach((date) => {
+    const moments = momentsDu(date);
+    if (!moments.length) return;
+    const ligne = document.createElement("div");
+    ligne.classList.add("jour-semaine-repas");
+    const d = texteEnDate(date);
+    const pave = document.createElement("span");
+    pave.classList.add("pave-jour-repas");
+    pave.classList.toggle("aujourdhui", date === auj);
+    pave.innerHTML = `<span>${NOMS_JOURS_COURTS[d.getDay()].replace(".", "")}</span><strong>${d.getDate()}</strong>`;
+    const cases = document.createElement("div");
+    cases.classList.add("cases-jour-repas");
+    cases.style.setProperty("--nb-moments", moments.length);
+    moments.forEach((moment) => cases.appendChild(creerCaseRepas(date, moment)));
+    ligne.append(pave, cases);
+    zone.appendChild(ligne);
+  });
   afficherAlertesRepas(jours);
   afficherReserveRepas();
+  afficherActionsSemaineRepas();
+}
+
+// En bas de la semaine : ce qui attend au frigo, imprimer, le batch cooking
+function afficherActionsSemaineRepas() {
+  let zone = document.getElementById("actions-semaine-repas");
+  if (!zone) {
+    zone = document.createElement("div");
+    zone.id = "actions-semaine-repas";
+    zone.classList.add("actions-semaine-repas");
+    document.getElementById("liste-semaine-repas").after(zone);
+  }
+  zone.replaceChildren();
+  const imprimer = document.createElement("button");
+  imprimer.type = "button";
+  imprimer.classList.add("pastille-action-repas");
+  imprimer.append(creerIcone("printer"), "Imprimer");
+  imprimer.addEventListener("click", () => document.getElementById("imprimer-repas").click());
+  zone.appendChild(imprimer);
+  const batch = document.querySelector("[data-ouvrir-batch]");
+  if (batch && getComputedStyle(batch).display !== "none") {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.classList.add("pastille-action-repas");
+    b.append(creerIcone("chef-hat"), "Batch cooking");
+    b.addEventListener("click", () => batch.click());
+    zone.appendChild(b);
+  }
 }
 
 // Les parts du batch cooking gardées au frigo : visibles, et qu'on peut retirer (mangées autrement, données…)
@@ -1629,6 +1710,7 @@ function afficherFicheRecette() {
       fermerFicheRecette();
       ouvrirModeCuisine(r.id, portionsFiche, null);
     }, true),
+    creerBoutonEnvie("Au planning", () => choisirJourPourRecette(r, zone, boutons)),
     creerBoutonEnvie("Modifier", () => {
       fermerFicheRecette();
       ouvrirFormRecette(r);
@@ -2605,4 +2687,90 @@ function importerCarnetDeDepart() {
   sauvegarderRepas();
   afficherRepas();
   return ajoutees;
+}
+
+
+// v78 (posé ici car repas.js se charge après courses.js) : les doublons d'avant (« Carottes » deux fois, en pièces et en grammes) se rassemblent
+(function rassemblerDoublons() {
+  if (courses.doublonsV78 || typeof cleIngredient !== "function" || typeof recalculerArticle !== "function") return;
+  const vus = new Map();
+  courses.articles = courses.articles.filter((a) => {
+    if (a.coche || !a.apports) return true;
+    const cle = cleIngredient(a.nom);
+    const premier = vus.get(cle);
+    if (!premier) {
+      vus.set(cle, a);
+      return true;
+    }
+    premier.apports.push(...a.apports);
+    if (!premier.quantiteManuelle && a.quantiteManuelle) premier.quantiteManuelle = a.quantiteManuelle;
+    recalculerArticle(premier);
+    return false;
+  });
+  courses.doublonsV78 = true;
+  sauvegarderCourses();
+})();
+
+
+// ---------- v78 : depuis le carnet, mettre une recette au planning ----------
+// Les 14 prochains jours, repas par repas (ceux de ta grille ; le dîner si le jour n'en a pas).
+// Un repas déjà prévu est remplacé (avec « Annuler »), et les courses suivent.
+function choisirJourPourRecette(recette, zone, apres) {
+  const deja = zone.querySelector(".choix-jour-recette");
+  if (deja) {
+    deja.remove();
+    return;
+  }
+  const bloc = document.createElement("div");
+  bloc.classList.add("choix-jour-recette");
+  const titre = document.createElement("p");
+  titre.classList.add("etiquette");
+  titre.textContent = "Pour quel repas ?";
+  bloc.appendChild(titre);
+  const auj = aujourdhuiEnTexte();
+  for (let i = 0; i < 14; i++) {
+    const date = ajouterJours(auj, i);
+    let moments = momentsDu(date).filter((m) => m !== "matin" || recette.categorie === "Petit-déjeuner");
+    if (!moments.length) moments = ["soir"];
+    const ligne = document.createElement("div");
+    ligne.classList.add("ligne-jour-recette");
+    const jour = document.createElement("span");
+    jour.classList.add("jour-recette");
+    jour.textContent = i === 0 ? "Aujourd'hui" : i === 1 ? "Demain" : texteJourCourt(date);
+    ligne.appendChild(jour);
+    moments.forEach((moment) => {
+      const leRepas = repasDu(date, moment);
+      const occupe = !repasVide(leRepas);
+      const b = document.createElement("button");
+      b.type = "button";
+      b.classList.add("pastille-temps", "pastille-jour-recette");
+      b.classList.toggle("occupee", occupe);
+      b.textContent = occupe ? `${nomDuMoment(moment).toLowerCase()} · ${nomDuRepas(leRepas).split(/[,(]/)[0].trim()}` : nomDuMoment(moment);
+      b.addEventListener("click", () => {
+        agirAvecAnnuler({
+          tiroir: repas,
+          message: `« ${recette.nom.split(/[,(]/)[0].trim()} » ${i === 0 ? "aujourd'hui" : i === 1 ? "demain" : texteJourCourt(date)} ✦`,
+          action: () => {
+            repasOuvert = { date, moment };
+            changerRepas((r) => {
+              r.type = "cuisine";
+              r.recetteId = recette.id;
+              r.texte = "";
+              r.fait = false;
+            });
+            repasOuvert = null;
+          },
+          apres: () => {
+            sauvegarderRepas();
+            afficherRepas();
+          },
+        });
+        bloc.remove();
+      });
+      ligne.appendChild(b);
+    });
+    bloc.appendChild(ligne);
+  }
+  apres.after(bloc);
+  bloc.scrollIntoView({ behavior: "smooth", block: "nearest" });
 }

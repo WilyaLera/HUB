@@ -7,7 +7,7 @@
       content="width=device-width, initial-scale=1.0, viewport-fit=cover"
     />
     <!-- L'appli installable (PWA) -->
-    <link rel="manifest" href="manifest.webmanifest?v=70" />
+    <link rel="manifest" href="manifest.webmanifest?v=78" />
     <meta name="theme-color" content="#A3A3EA" />
     <link rel="icon" href="image/astaree-favicon-48.png" />
     <link rel="apple-touch-icon" href="image/astaree-apple-180.png" />
@@ -20,12 +20,12 @@
       href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Nunito+Sans:ital,opsz,wght@0,6..12,200..1000;1,6..12,200..1000&family=Kalam:wght@400;700&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="css/base.css?v=70" />
-    <link rel="stylesheet" href="css/navigation.css?v=70" />
-    <link rel="stylesheet" href="css/budget.css?v=70" />
-    <link rel="stylesheet" href="css/agenda.css?v=70" />
-    <link rel="stylesheet" href="css/confort.css?v=70" />
-    <link rel="stylesheet" href="css/ordinateur.css?v=70" />
+    <link rel="stylesheet" href="css/base.css?v=78" />
+    <link rel="stylesheet" href="css/navigation.css?v=78" />
+    <link rel="stylesheet" href="css/budget.css?v=78" />
+    <link rel="stylesheet" href="css/agenda.css?v=78" />
+    <link rel="stylesheet" href="css/confort.css?v=78" />
+    <link rel="stylesheet" href="css/ordinateur.css?v=78" />
   </head>
 
   <body>
@@ -738,6 +738,14 @@
       </section>
 
       <!-- ===================== Atelier découverte ===================== -->
+      <!-- La page d'un loisir : son carnet d'avancement (la fiche y est rangée par atelier.js) -->
+      <section id="loisir" class="ecran" data-parent="moi">
+        <button class="retour" data-ecran="atelier"><i data-lucide="chevron-left"></i> Mon atelier</button>
+        <h1 id="loisir-nom-page">Loisir</h1>
+        <p id="loisir-resume-page" class="sous-titre"></p>
+        <div id="loisir-page"></div>
+      </section>
+
       <section id="atelier" class="ecran" data-parent="moi">
         <button class="retour" data-ecran="moi">
           <i data-lucide="chevron-left"></i> Moi
@@ -1477,6 +1485,33 @@
           <i data-lucide="chevron-right"></i>
         </button>
 
+        <button class="carte carte-lien" data-ecran="bouger" data-module="bouger">
+          <span class="carte-lien-icone"><i data-lucide="footprints"></i></span>
+          <span class="carte-lien-texte">
+            <strong>Bouger</strong>
+            <span id="moi-bouger-resume" class="sous-titre">Ma semaine en étoiles, dix minutes comptent</span>
+          </span>
+          <i data-lucide="chevron-right"></i>
+        </button>
+
+        <button class="carte carte-lien" data-ecran="sante" data-module="sante">
+          <span class="carte-lien-icone"><i data-lucide="heart-pulse"></i></span>
+          <span class="carte-lien-texte">
+            <strong>Ma santé</strong>
+            <span id="moi-sante-resume" class="sous-titre">Rendez-vous, questions et suivis</span>
+          </span>
+          <i data-lucide="chevron-right"></i>
+        </button>
+
+        <button class="carte carte-lien" data-ecran="livres" data-module="livres">
+          <span class="carte-lien-icone"><i data-lucide="book-open"></i></span>
+          <span class="carte-lien-texte">
+            <strong>Mes livres</strong>
+            <span id="moi-livres-resume" class="sous-titre">Ta pile, tes lectures, tes jours lus</span>
+          </span>
+          <i data-lucide="chevron-right"></i>
+        </button>
+
         <button class="carte carte-lien" data-ecran="atelier" data-module="atelier">
           <span class="carte-lien-icone"><i data-lucide="palette"></i></span>
           <span class="carte-lien-texte">
@@ -1498,9 +1533,10 @@
         <p id="journal-resume" class="sous-titre"></p>
         <div id="barre-journal" class="carnet-entete">
           <button type="button" id="nouveau-souvenir" class="bouton"><i data-lucide="plus"></i> Un petit souvenir</button>
-          <div class="vue-carnet">
-            <button type="button" class="bouton-rond" data-vue-journal="carnet" aria-label="Voir le carnet"><i data-lucide="book-open"></i></button>
-            <button type="button" class="bouton-rond" data-vue-journal="mur" aria-label="Voir le mur de polaroïds"><i data-lucide="layout-grid"></i></button>
+          <div class="vue-carnet vues-journal">
+            <button type="button" class="pastille-vue-journal" data-vue-journal="carnet">Carnet</button>
+            <button type="button" class="pastille-vue-journal" data-vue-journal="mur">Mur</button>
+            <button type="button" class="pastille-vue-journal" data-vue-journal="ciel">Mon ciel</button>
           </div>
         </div>
         <div id="contenu-journal"></div>
@@ -1510,6 +1546,60 @@
       </section>
 
       <!-- ===================== Jardin d'objectifs ===================== -->
+      <!-- ===================== Mes livres (livres.js, livres-fiche.js, livres-ajout.js) ===================== -->
+      <section id="livres" class="ecran" data-parent="moi">
+        <button class="retour" data-ecran="moi"><i data-lucide="chevron-left"></i> Moi</button>
+        <h1>Mes livres</h1>
+        <p id="livres-resume" class="sous-titre">Ta pile, tes lectures, tes jours lus</p>
+        <div id="livres-page"></div>
+        <button type="button" class="lien-reglages" data-reglages="carte-reglages-livres">
+          <i data-lucide="settings-2"></i> Style des fiches et écriture manuscrite : dans les réglages, rubrique Journal, loisirs & livres
+        </button>
+      </section>
+
+      <section id="livres-liste" class="ecran" data-parent="moi">
+        <button class="retour" data-ecran="livres"><i data-lucide="chevron-left"></i> Mes livres</button>
+        <h1 id="livres-liste-titre">Ma pile</h1>
+        <p id="livres-liste-resume" class="sous-titre"></p>
+        <div id="livres-liste-contenu"></div>
+      </section>
+
+      <section id="livre" class="ecran" data-parent="moi">
+        <button class="retour" data-ecran="livres"><i data-lucide="chevron-left"></i> Mes livres</button>
+        <h1 id="livre-titre">Ma fiche lecture</h1>
+        <p id="livre-sous-titre" class="sous-titre">Ma fiche lecture</p>
+        <div id="livre-fiche"></div>
+      </section>
+
+      <!-- ===================== Bouger (bouger.js) ===================== -->
+      <section id="bouger" class="ecran" data-parent="moi">
+        <button class="retour" data-ecran="moi"><i data-lucide="chevron-left"></i> Moi</button>
+        <h1>Bouger</h1>
+        <p id="bouger-resume" class="sous-titre">Dix minutes, ça compte déjà</p>
+        <div id="bouger-page"></div>
+      </section>
+
+      <!-- ===================== Ma santé (sante.js) ===================== -->
+      <section id="sante" class="ecran" data-parent="moi">
+        <button class="retour" data-ecran="moi"><i data-lucide="chevron-left"></i> Moi</button>
+        <h1>Ma santé</h1>
+        <p id="sante-resume" class="sous-titre">Prendre soin de soi, sans y penser tout le temps</p>
+
+        <div id="filtre-sante" class="choix"></div>
+
+        <div class="titre-section-atelier"><h2>Prochains rendez-vous</h2>
+          <button type="button" id="ajouter-rdv-sante" class="bouton-rond" aria-label="Ajouter un rendez-vous"><i data-lucide="plus"></i></button></div>
+        <div id="sante-rdv"></div>
+
+        <div class="titre-section-atelier"><h2>Mes suivis réguliers</h2>
+          <button type="button" id="ajouter-suivi" class="bouton-rond" aria-label="Ajouter un suivi"><i data-lucide="plus"></i></button></div>
+        <article class="carte"><div id="sante-suivis"></div></article>
+
+        <div class="titre-section-atelier"><h2>Mes contacts</h2>
+          <button type="button" id="ajouter-contact-sante" class="bouton-rond" aria-label="Ajouter un contact"><i data-lucide="plus"></i></button></div>
+        <article class="carte"><div id="sante-contacts"></div></article>
+      </section>
+
       <section id="jardin" class="ecran" data-parent="moi">
         <button class="retour" data-ecran="moi">
           <i data-lucide="chevron-left"></i> Moi
@@ -1613,7 +1703,7 @@
         <!-- Les cartes de l'accueil : ordre et affichage (accueil-cartes.js) -->
         <details id="carte-accueil-cartes" class="carte carte-repliable">
           <summary><h2>Les cartes de l'accueil</h2></summary>
-          <p class="sous-titre petit">Change l'ordre avec les flèches, et éteins ce dont tu n'as pas besoin.</p>
+          <p class="sous-titre petit">Glisse une carte par sa poignée pour changer l'ordre, et éteins ce dont tu n'as pas besoin.</p>
         </details>
 
         <!-- Le ciel et la lune de l'accueil (les réglages viennent de l'apparence) -->
@@ -1912,6 +2002,29 @@
             <input id="type-loisir-nom" class="champ-note" type="text" placeholder="Nouveau type (ex. Musique)" maxlength="25" required />
             <button type="submit" class="bouton-rond bouton-rond-plein" aria-label="Ajouter le type"><i data-lucide="plus"></i></button>
           </form>
+        </details>
+
+        <!-- Mes livres (livres.js) -->
+        <details id="carte-reglages-livres" class="carte carte-repliable" data-module="livres">
+          <summary><h2>Mes livres</h2></summary>
+          <p class="etiquette">Style des fiches souvenirs</p>
+          <div class="choix">
+            <label class="pastille"><input type="radio" name="style-fiches" value="carnet" /> Carnet</label>
+            <label class="pastille"><input type="radio" name="style-fiches" value="epure" /> Épuré</label>
+          </div>
+          <p class="sous-titre petit">Pour les fiches lecture. Les pages de tous les jours restent épurées. Changer de style ne perd rien.</p>
+          <label class="ligne-interrupteur">
+            <span class="ligne-module-texte"><strong>Mes mots en écriture manuscrite</strong><span class="sous-titre petit">Avis, citations, notes. Le reste garde la police de l'appli.</span></span>
+            <input id="reglage-livres-manuscrit" type="checkbox" class="interrupteur" />
+          </label>
+          <label class="ligne-interrupteur">
+            <span class="ligne-module-texte"><strong>Le cimetière des abandons</strong><span class="sous-titre petit">Sinon, une simple liste « Laissés de côté »</span></span>
+            <input id="reglage-livres-cimetiere" type="checkbox" class="interrupteur" />
+          </label>
+          <label class="ligne-interrupteur">
+            <span class="ligne-module-texte"><strong>Le bingo lecture</strong><span class="sous-titre petit">Une grille surprise chaque année</span></span>
+            <input id="reglage-livres-bingo" type="checkbox" class="interrupteur" />
+          </label>
         </details>
 
         <!-- Mes données : sauvegarder et restaurer -->
@@ -2507,6 +2620,72 @@
     </div>
 
     <!-- Modifier une envie ou une idée de cadeau (envies.js) -->
+    <!-- Un rendez-vous santé : questions, après, revenir, ordonnance (sante.js) -->
+    <!-- Mes livres : une feuille commune, remplie par livres*.js -->
+    <div id="feuille-livre" class="feuille feuille-haute feuille-livre" hidden>
+      <div class="feuille-haut">
+        <h2 id="feuille-livre-titre"></h2>
+        <button type="button" id="fermer-feuille-livre" class="bouton-supprimer" aria-label="Fermer"><i data-lucide="x"></i></button>
+      </div>
+      <div id="feuille-livre-contenu"></div>
+    </div>
+
+    <div id="feuille-rdv-sante" class="feuille feuille-haute" hidden>
+      <div class="feuille-haut">
+        <h2 id="rdv-sante-titre">Rendez-vous</h2>
+        <button type="button" id="fermer-rdv-sante" class="bouton-supprimer" aria-label="Fermer"><i data-lucide="x"></i></button>
+      </div>
+      <p id="rdv-sante-infos" class="sous-titre petit"></p>
+      <p class="etiquette">Pour qui ?</p>
+      <div id="rdv-sante-pour" class="choix"></div>
+      <h3 class="titre-bloc-sante">Mes questions</h3>
+      <p class="sous-titre petit">Note-les quand elles te viennent, coche pendant le rendez-vous.</p>
+      <div id="rdv-sante-questions"></div>
+      <form id="form-question-sante" class="form-article-ligne">
+        <input id="question-sante" class="champ-note" type="text" maxlength="120" placeholder="Une question…" />
+        <button type="submit" class="bouton-rond bouton-rond-plein" aria-label="Ajouter la question"><i data-lucide="plus"></i></button>
+      </form>
+      <h3 class="titre-bloc-sante">Après le rendez-vous</h3>
+      <textarea id="rdv-sante-apres" class="champ-note" rows="3" placeholder="Ce qu'on m'a dit… (si tu veux)"></textarea>
+      <p class="etiquette">Revenir dans</p>
+      <div id="rdv-sante-revenir" class="choix"></div>
+      <label class="seance-photo photo-ordonnance">
+        <input id="rdv-sante-photo" type="file" accept="image/*" hidden />
+        <img id="rdv-sante-photo-apercu" alt="" hidden />
+        <span id="rdv-sante-photo-texte"><i data-lucide="camera"></i> Photo de l'ordonnance (rangée ici, privée)</span>
+      </label>
+      <div class="form-categorie-boutons">
+        <button type="button" id="rdv-sante-agenda" class="lien">Modifier dans l'agenda</button>
+        <button type="button" id="rdv-sante-ok" class="bouton">C'est noté</button>
+      </div>
+    </div>
+
+    <!-- Un suivi régulier (sante.js) -->
+    <div id="feuille-suivi" class="feuille" hidden>
+      <div class="feuille-haut">
+        <h2 id="suivi-titre">Un suivi régulier</h2>
+        <button type="button" id="fermer-suivi" class="bouton-supprimer" aria-label="Fermer"><i data-lucide="x"></i></button>
+      </div>
+      <p class="sous-titre petit">Choisis un modèle (le rythme se modifie), ou crée le tien.</p>
+      <div id="suivi-modeles" class="choix"></div>
+      <input id="suivi-nom" class="champ-note" type="text" maxlength="50" placeholder="Ex. : Dentiste" />
+      <label class="champ">Tous les
+        <select id="suivi-rythme" class="champ-note"></select>
+      </label>
+      <p class="etiquette">Pour qui ?</p>
+      <div id="suivi-pour" class="choix"></div>
+      <p class="etiquette">La dernière fois</p>
+      <div class="ligne-fin">
+        <input id="suivi-derniere" class="champ-date" type="month" />
+        <label class="reglage-case"><input type="checkbox" id="suivi-sais-plus" /> Je ne sais plus</label>
+      </div>
+      <p class="sous-titre petit">Un mois avant l'échéance, l'appli te le dit doucement.</p>
+      <div class="form-categorie-boutons">
+        <button type="button" id="suivi-retirer" class="lien lien-danger">Ne plus suivre</button>
+        <button type="button" id="suivi-ok" class="bouton">Suivre ✦</button>
+      </div>
+    </div>
+
     <!-- Une séance d'atelier : en quelques secondes (atelier.js) -->
     <div id="feuille-seance" class="feuille feuille-haute" hidden>
       <div class="feuille-haut">
@@ -2623,6 +2802,8 @@
         </div>
 
         <input id="element-titre" class="champ-note champ-titre" type="text" required />
+        <!-- La saisie rapide : ce que l'appli a compris de la phrase (saisie-rapide.js) -->
+        <p id="saisie-comprise" class="saisie-comprise" aria-live="polite" hidden></p>
 
         <input
           id="element-naissance"
@@ -2748,53 +2929,61 @@
     </nav>
 
     <script src="https://unpkg.com/lucide@latest"></script>
-    <script src="js/donnees/stockage.js?v=70"></script>
-    <script src="js/outils/dates.js?v=70"></script>
-    <script src="js/outils/annuler.js?v=70"></script>
-    <script src="js/outils/icones.js?v=70"></script>
-    <script src="js/donnees/astres.js?v=70"></script>
-    <script src="js/donnees/icones-pages.js?v=70"></script>
-    <script src="js/outils/vide.js?v=70"></script>
-    <script src="js/modules/modules.js?v=70"></script>
-    <script src="js/modules/navigation.js?v=70"></script>
-    <script src="js/outils/modifier.js?v=70"></script>
-    <script src="js/modules/infos.js?v=70"></script>
-    <script src="js/modules/accueil.js?v=70"></script>
-    <script src="js/modules/budget.js?v=70"></script>
-    <script src="js/modules/budget-repartition.js?v=70"></script>
-    <script src="js/modules/budget-mois.js?v=70"></script>
-    <script src="js/modules/budget-raccourcis.js?v=70"></script>
-    <script src="js/modules/budget-epargne.js?v=70"></script>
-    <script src="js/modules/budget-point.js?v=70"></script>
-    <script src="js/donnees/sauvegarde.js?v=70"></script>
-    <script src="js/modules/agenda.js?v=70"></script>
-    <script src="js/modules/agenda-vues.js?v=70"></script>
-    <script src="js/modules/agenda-feuille.js?v=70"></script>
-    <script src="js/modules/agenda-reglages.js?v=70"></script>
-    <script src="js/modules/agenda-notifs.js?v=70"></script>
-    <script src="js/modules/accueil-cartes.js?v=70"></script>
-    <script src="js/modules/courses.js?v=70"></script>
-    <script src="js/modules/envies.js?v=70"></script>
-    <script src="js/modules/atelier.js?v=70"></script>
-    <script src="js/modules/soin.js?v=70"></script>
-    <script src="js/donnees/recettes-import.js?v=70"></script>
-    <script src="js/modules/repas.js?v=70"></script>
-    <script src="js/modules/batch.js?v=70"></script>
-    <script src="js/modules/famille.js?v=70"></script>
-    <script src="js/modules/placard.js?v=70"></script>
-    <script src="js/modules/notes.js?v=70"></script>
-    <script src="js/modules/maison.js?v=70"></script>
-    <script src="js/outils/photos.js?v=70"></script>
-    <script src="js/modules/journal.js?v=70"></script>
-    <script src="js/modules/impression.js?v=70"></script>
-    <script src="js/modules/jardin.js?v=70"></script>
-    <script src="js/modules/bienvenue.js?v=70"></script>
-    <script src="js/modules/nouveautes.js?v=70"></script>
-    <script src="js/modules/raccourcis.js?v=70"></script>
-    <script src="js/modules/orbite.js?v=70"></script>
-    <script src="js/modules/moi.js?v=70"></script>
-    <script src="js/modules/reglages.js?v=70"></script>
-    <script src="js/modules/ciel.js?v=70"></script>
-    <script src="js/app.js?v=70"></script>
+    <script src="js/donnees/stockage.js?v=78"></script>
+    <script src="js/outils/dates.js?v=78"></script>
+    <script src="js/outils/annuler.js?v=78"></script>
+    <script src="js/outils/icones.js?v=78"></script>
+    <script src="js/donnees/astres.js?v=78"></script>
+    <script src="js/donnees/icones-pages.js?v=78"></script>
+    <script src="js/outils/vide.js?v=78"></script>
+    <script src="js/outils/saisie-rapide.js?v=78"></script>
+    <script src="js/modules/modules.js?v=78"></script>
+    <script src="js/modules/navigation.js?v=78"></script>
+    <script src="js/outils/modifier.js?v=78"></script>
+    <script src="js/modules/infos.js?v=78"></script>
+    <script src="js/modules/accueil.js?v=78"></script>
+    <script src="js/modules/budget.js?v=78"></script>
+    <script src="js/modules/budget-repartition.js?v=78"></script>
+    <script src="js/modules/budget-mois.js?v=78"></script>
+    <script src="js/modules/budget-raccourcis.js?v=78"></script>
+    <script src="js/modules/budget-epargne.js?v=78"></script>
+    <script src="js/modules/budget-point.js?v=78"></script>
+    <script src="js/donnees/sauvegarde.js?v=78"></script>
+    <script src="js/modules/agenda.js?v=78"></script>
+    <script src="js/modules/agenda-vues.js?v=78"></script>
+    <script src="js/modules/agenda-feuille.js?v=78"></script>
+    <script src="js/modules/agenda-reglages.js?v=78"></script>
+    <script src="js/modules/agenda-notifs.js?v=78"></script>
+    <script src="js/modules/accueil-cartes.js?v=78"></script>
+    <script src="js/modules/courses.js?v=78"></script>
+    <script src="js/modules/envies.js?v=78"></script>
+    <script src="js/modules/atelier.js?v=78"></script>
+    <script src="js/modules/sante.js?v=78"></script>
+    <script src="js/modules/livres.js?v=78"></script>
+    <script src="js/modules/livres-ajout.js?v=78"></script>
+    <script src="js/modules/livres-fiche.js?v=78"></script>
+    <script src="js/modules/livres-import.js?v=78"></script>
+    <script src="js/modules/livres-jeux.js?v=78"></script>
+    <script src="js/modules/bouger.js?v=78"></script>
+    <script src="js/modules/soin.js?v=78"></script>
+    <script src="js/donnees/recettes-import.js?v=78"></script>
+    <script src="js/modules/repas.js?v=78"></script>
+    <script src="js/modules/batch.js?v=78"></script>
+    <script src="js/modules/famille.js?v=78"></script>
+    <script src="js/modules/placard.js?v=78"></script>
+    <script src="js/modules/notes.js?v=78"></script>
+    <script src="js/modules/maison.js?v=78"></script>
+    <script src="js/outils/photos.js?v=78"></script>
+    <script src="js/modules/journal.js?v=78"></script>
+    <script src="js/modules/impression.js?v=78"></script>
+    <script src="js/modules/jardin.js?v=78"></script>
+    <script src="js/modules/bienvenue.js?v=78"></script>
+    <script src="js/modules/nouveautes.js?v=78"></script>
+    <script src="js/modules/raccourcis.js?v=78"></script>
+    <script src="js/modules/orbite.js?v=78"></script>
+    <script src="js/modules/moi.js?v=78"></script>
+    <script src="js/modules/reglages.js?v=78"></script>
+    <script src="js/modules/ciel.js?v=78"></script>
+    <script src="js/app.js?v=78"></script>
   </body>
 </html>

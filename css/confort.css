@@ -2020,6 +2020,15 @@ body.en-cuisine .barre-nav {
 .sans-notes [data-module~="notes"] {
   display: none !important;
 }
+.sans-bouger [data-module~="bouger"] {
+  display: none !important;
+}
+.sans-livres [data-module~="livres"] {
+  display: none !important;
+}
+.sans-sante [data-module~="sante"] {
+  display: none !important;
+}
 .sans-soin [data-module~="soin"] {
   display: none !important;
 }
@@ -6043,4 +6052,2477 @@ body.orbite-ouverte .barre-nav .bouton-plus {
 .ligne-suivre {
   min-height: 44px;
   border-top: 1px solid var(--trait);
+}
+
+/* ---------- La saisie rapide (v71) ---------- */
+.saisie-comprise {
+  margin: -4px 2px 8px;
+  font-size: 13px;
+  line-height: 1.35;
+  color: var(--texte-doux);
+}
+
+.saisie-comprise.comprise {
+  padding: 8px 12px;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--or) 16%, var(--carte));
+  color: var(--texte);
+  font-weight: 700;
+}
+
+/* Les cartes de l'accueil : on les glisse par leur poignée (v71) */
+.poignee-carte {
+  width: 36px;
+  height: 44px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border: none;
+  background: transparent;
+  color: var(--texte-doux);
+  cursor: grab;
+  touch-action: none;
+}
+
+.poignee-carte .icone,
+.poignee-carte svg {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+}
+
+.ligne-carte-accueil {
+  position: relative;
+  background: var(--carte);
+  transition: transform 0.15s ease;
+}
+
+.ligne-carte-accueil.en-deplacement {
+  z-index: 2;
+  transition: none;
+  border-radius: 14px;
+  box-shadow: 0 8px 22px rgba(46, 42, 92, 0.2);
+  cursor: grabbing;
+}
+
+.famille-reglages .ligne-carte-accueil {
+  background: var(--carte);
+}
+
+/* =====================================================
+   v72 : Ma santé
+   ===================================================== */
+.carte-rdv-sante {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  margin-bottom: 10px;
+  padding: 12px 14px;
+  border: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.carte-rdv-sante > .icone,
+.carte-rdv-sante > svg:last-child {
+  width: 18px;
+  height: 18px;
+  color: var(--texte-doux);
+}
+
+.pave-date {
+  width: 54px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 6px 0;
+  border-radius: 14px;
+  background: #fbe3ea;
+  color: #2e2a5c;
+  line-height: 1.1;
+}
+
+.pave-date span {
+  font-size: 11px;
+  font-weight: 800;
+  color: #6b66a6;
+  text-transform: uppercase;
+}
+
+.pave-date strong {
+  font-family: var(--police-titre);
+  font-weight: 400;
+  font-size: 22px;
+}
+
+.questions-a-poser {
+  font-size: 12px !important;
+  font-weight: 800;
+  color: #3f7a5c !important;
+}
+
+.ligne-suivi {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 56px;
+  border-top: 1px solid var(--trait);
+}
+
+.ligne-suivi:first-child {
+  border-top: none;
+}
+
+.ligne-suivi-texte {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 6px 0;
+  border: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  line-height: 1.3;
+  cursor: pointer;
+}
+
+.ligne-suivi-texte strong {
+  font-size: 15px;
+}
+
+.ligne-suivi-texte span {
+  font-size: 12px;
+  color: var(--texte-doux);
+}
+
+.etat-suivi {
+  flex-shrink: 0;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.etat-ok {
+  background: #e3f3ea;
+  color: #3f7a5c;
+}
+
+.etat-bientot {
+  background: #fbeec4;
+  color: #7d5a0c;
+}
+
+.ligne-question {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+}
+
+.ligne-question span {
+  flex: 1;
+}
+
+.ligne-question.posee span {
+  text-decoration: line-through;
+  color: var(--texte-doux);
+}
+
+.titre-bloc-sante {
+  margin: 16px 0 2px;
+  font-size: 17px;
+}
+
+.photo-ordonnance {
+  margin: 12px 0;
+  min-height: 56px;
+}
+
+#feuille-rdv-sante textarea {
+  width: 100%;
+  box-sizing: border-box;
+  resize: vertical;
+}
+
+/* =====================================================
+   v73 : la page d'un loisir (son carnet d'avancement)
+   ===================================================== */
+.fiche-loisir-page {
+  position: static;
+  display: block;
+  background: transparent;
+  box-shadow: none;
+  padding: 0;
+  max-height: none;
+  overflow: visible;
+  animation: none;
+  transform: none;
+}
+
+.fiche-loisir-page .loisir-statut {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.fiche-loisir-page .loisir-statut select {
+  flex: 0 1 auto;
+  width: auto;
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: 999px;
+  font-weight: 800;
+  font-size: 13px;
+}
+
+.fiche-loisir-page #ajouter-seance {
+  margin: 0 0 4px;
+}
+
+.fiche-loisir-page > details.section-loisir {
+  background: var(--carte);
+  border-radius: 22px;
+  padding: 12px 16px;
+  margin-bottom: 12px;
+  box-shadow: var(--ombre);
+}
+
+#loisir-nom-page {
+  cursor: pointer;
+}
+
+.couverture-projet {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 170px;
+  margin: -12px -14px 10px;
+  border-radius: 20px 20px 0 0;
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.couverture-projet img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.couverture-projet.couverture-vide {
+  height: 88px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 2px dashed var(--lavande);
+  border-radius: 20px;
+  margin: 0 0 10px;
+  color: var(--texte-doux);
+  font-weight: 800;
+}
+
+.couverture-changer {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(255, 251, 242, 0.92);
+  color: #2e2a5c;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.couverture-projet .icone,
+.couverture-projet svg {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+}
+
+.carte-projet {
+  background: var(--carte);
+  box-shadow: var(--ombre);
+  overflow: hidden;
+}
+
+.frise-photos {
+  margin-bottom: 8px;
+}
+
+.frise-photos-bande {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  padding-bottom: 6px;
+  scroll-snap-type: x mandatory;
+}
+
+.frise-photos-bande figure {
+  flex: 0 0 auto;
+  margin: 0;
+  scroll-snap-align: end;
+}
+
+.frise-photos-bande img {
+  display: block;
+  width: 92px;
+  height: 92px;
+  border-radius: 16px;
+  object-fit: cover;
+}
+
+.frise-photos-bande figcaption {
+  margin-top: 3px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--texte-doux);
+  text-align: center;
+}
+
+/* =====================================================
+   v74 · Mes livres
+   Identité : dégradé lavande → pêche, la bibliothèque dans le ciel, le ruban marque-page
+   ===================================================== */
+
+:is(#livres, #livres-liste, #livre) .ciel-ecran {
+  background: linear-gradient(160deg, #9b8fe0, #f2b8a8) !important;
+  color: #fffbf2;
+}
+[data-theme="nuit"] :is(#livres, #livres-liste, #livre) .ciel-ecran {
+  background: linear-gradient(170deg, #2a2560, #6b5aa6 70%, #a4788a) !important;
+}
+/* La petite étagère de livres, discrète, en bas à droite du ciel */
+:is(#livres, #livres-liste, #livre) .ciel-ecran::after {
+  content: "";
+  position: absolute;
+  right: 74px;
+  bottom: 34px;
+  width: 150px;
+  height: 66px;
+  pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 150 66'%3E%3Cg fill='%23fffbf2'%3E%3Crect x='6' y='16' width='12' height='46' rx='2' opacity='.3'/%3E%3Crect x='21' y='6' width='15' height='56' rx='2' opacity='.42'/%3E%3Crect x='39' y='22' width='10' height='40' rx='2' opacity='.3'/%3E%3Crect x='52' y='2' width='13' height='60' rx='2' opacity='.36'/%3E%3Crect x='68' y='12' width='17' height='50' rx='2' opacity='.3'/%3E%3Crect x='88' y='20' width='10' height='42' rx='2' opacity='.42'/%3E%3Crect x='101' y='8' width='13' height='54' rx='2' opacity='.3'/%3E%3Crect x='118' y='26' width='18' height='36' rx='2' opacity='.36' transform='rotate(-12 118 62)'/%3E%3Crect x='0' y='62' width='150' height='4' rx='2' opacity='.5'/%3E%3C/g%3E%3C/svg%3E") no-repeat center / contain;
+}
+
+.bouton-doux {
+  border: none;
+  border-radius: 999px;
+  min-height: 44px;
+  padding: 0 16px;
+  background: color-mix(in srgb, var(--lavande) 28%, var(--carte));
+  color: var(--texte);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.lien-section-livres {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--texte-doux);
+  min-height: 44px;
+}
+
+/* Les couvertures */
+.couverture-livre {
+  position: relative;
+  display: inline-flex;
+  align-items: flex-end;
+  flex: none;
+  overflow: hidden;
+  border-radius: 4px 8px 8px 4px;
+  background: linear-gradient(160deg, var(--couv-1), var(--couv-2));
+  box-shadow: inset 4px 0 0 rgba(0, 0, 0, 0.14), 0 3px 8px rgba(46, 42, 92, 0.12);
+}
+.couverture-livre img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.couverture-titre {
+  padding: 4px 5px 6px 8px;
+  color: #fffbf2;
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 1.1;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+}
+.couverture-mini { width: 38px; height: 56px; }
+.couverture-mini .couverture-titre { font-size: 7px; padding: 2px 3px 3px 6px; }
+.couverture-petite { width: 50px; height: 74px; }
+.couverture-moyenne { width: 72px; height: 106px; }
+.couverture-moyenne .couverture-titre { font-size: 12px; }
+.couverture-grande { width: 96px; height: 140px; }
+.couverture-grande .couverture-titre { font-size: 13px; }
+
+/* En ce moment */
+.carte-livre-en-cours {
+  position: relative;
+  padding: 14px 16px;
+}
+.ruban-livre {
+  position: absolute;
+  top: -2px;
+  right: 22px;
+  width: 18px;
+  height: 32px;
+  background: #9b8fe0;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 78%, 0 100%);
+}
+.carte-livre-haut,
+.ligne-livre-ouvrir,
+.resultat-livre {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  border: none;
+  background: none;
+  padding: 0;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+.carte-livre-texte {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.carte-livre-texte strong {
+  font-size: 15px;
+}
+.format-livre {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--texte-doux);
+}
+.format-livre .icone,
+.format-livre svg {
+  width: 14px;
+  height: 14px;
+}
+.ligne-progression-livre {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+  font-size: 12px;
+}
+.barre-livre {
+  flex: 1;
+  height: 8px;
+  border-radius: 99px;
+  background: color-mix(in srgb, var(--lavande) 30%, var(--carte));
+  overflow: hidden;
+}
+.barre-livre span {
+  display: block;
+  height: 100%;
+  border-radius: 99px;
+  background: #9b8fe0;
+}
+.boutons-livre {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+.boutons-livre > * {
+  flex: 1;
+  min-height: 44px;
+  border-radius: 999px;
+  white-space: nowrap;
+  padding: 0 10px;
+}
+
+/* La pile du mois */
+.rangee-pile {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  overflow-x: auto;
+  padding: 12px 2px 6px;
+}
+.bouton-couverture {
+  border: none;
+  background: none;
+  padding: 0;
+  cursor: pointer;
+}
+.ajout-pile {
+  width: 50px;
+  height: 74px;
+  flex: none;
+  border-radius: 8px;
+  border: 2px dashed var(--lavande);
+  background: none;
+  color: var(--texte-doux);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+/* Les jours de lecture */
+.entete-calendrier-lecture {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.grille-lecture {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 2px;
+  margin: 8px 0 4px;
+}
+.jour-semaine-lecture {
+  text-align: center;
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--texte-doux);
+}
+.jour-lecture {
+  height: 34px;
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+  color: var(--texte-doux);
+  border-radius: 50%;
+}
+.jour-lecture svg {
+  width: 26px;
+  height: 26px;
+  fill: var(--or);
+  stroke: var(--or);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+.jour-lecture.aujourdhui {
+  box-shadow: inset 0 0 0 2px var(--texte);
+}
+
+/* Les listes */
+.listes-livres {
+  padding: 4px 16px;
+}
+.ligne-liste-livres {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 56px;
+  border: none;
+  border-top: 1px solid var(--trait);
+  background: none;
+  padding: 6px 0;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.ligne-liste-livres:first-child {
+  border-top: none;
+}
+.pastille-liste-livres {
+  width: 38px;
+  height: 38px;
+  flex: none;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  color: #2e2a5c;
+}
+.ligne-livre {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  margin-top: 10px;
+}
+.ligne-livre > button:last-child:not(.ligne-livre-ouvrir) {
+  flex: none;
+}
+.pastille-pile-mois {
+  align-self: flex-start;
+  margin-top: 4px;
+  padding: 2px 8px;
+  border-radius: 99px;
+  background: color-mix(in srgb, var(--or) 30%, var(--carte));
+  font-size: 11px;
+  font-weight: 800;
+}
+.bouton-ajout-liste-livres {
+  width: 100%;
+  min-height: 48px;
+  border-radius: 999px;
+}
+
+/* Les étoiles */
+.etoiles-livre {
+  display: inline-flex;
+  gap: 2px;
+}
+.etoile-livre {
+  width: var(--taille-etoile);
+  height: var(--taille-etoile);
+  border: none;
+  background: none;
+  padding: 0;
+  cursor: pointer;
+}
+button.etoile-livre {
+  width: calc(var(--taille-etoile) + 8px);
+  height: 44px;
+}
+.etoile-livre svg {
+  width: var(--taille-etoile);
+  height: var(--taille-etoile);
+  stroke: var(--or);
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+  fill: none;
+}
+.etoile-livre.vide svg {
+  stroke: color-mix(in srgb, var(--texte) 35%, transparent);
+}
+.etoile-livre.pleine svg {
+  fill: var(--or);
+}
+.etoile-livre.demi svg {
+  fill: url(#demi-etoile);
+}
+
+/* La feuille des livres */
+.entete-marque-page {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  margin: 4px 0 12px;
+}
+.titre-auteur-livre {
+  margin: 0;
+  text-align: center;
+  font-size: 13px;
+  color: var(--texte-doux);
+}
+.titre-auteur-livre strong {
+  color: var(--texte);
+}
+.feuille-marque-page .feuille-haut {
+  justify-content: center;
+  position: relative;
+}
+.feuille-marque-page .feuille-haut .bouton-supprimer {
+  position: absolute;
+  right: 0;
+}
+.choix-centre {
+  justify-content: center;
+}
+.compteur-marque-page {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  margin: 14px 0 8px;
+}
+.bouton-compteur {
+  width: 52px;
+  height: 52px;
+  font-size: 26px;
+  font-weight: 800;
+}
+.centre-compteur {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+.centre-compteur .etiquette {
+  margin: 0;
+}
+.champ-compteur {
+  width: 130px;
+  border: none;
+  background: none;
+  text-align: center;
+  font-family: var(--police-titre);
+  font-size: 46px;
+  color: var(--texte);
+  -moz-appearance: textfield;
+}
+.champ-compteur::-webkit-inner-spin-button,
+.champ-compteur::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+}
+.carte-jours-oublies {
+  margin: 10px 0;
+  padding: 12px 14px;
+  border-radius: 18px;
+  border: 2px dashed var(--peche);
+  background: var(--fond);
+}
+.carte-jours-oublies p {
+  margin: 0 0 8px;
+  font-size: 14px;
+}
+.bouton-large {
+  width: 100%;
+  min-height: 52px;
+  border-radius: 999px;
+  font-size: 16px;
+  margin-top: 8px;
+}
+.liens-marque-page {
+  text-align: center;
+  margin-top: 10px;
+  color: var(--texte-doux);
+  font-size: 13px;
+}
+.liens-marque-page .lien {
+  min-height: 44px;
+  font-size: 13px;
+}
+.centre {
+  display: block;
+  text-align: center;
+  margin-left: auto;
+  margin-right: auto;
+}
+.boutons-feuille-livre {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 14px;
+}
+.boutons-feuille-livre > * {
+  min-height: 48px;
+  border-radius: 999px;
+}
+.choix-pile-mois {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 8px 0 12px;
+}
+.choix-pile-mois .ligne-livre-ouvrir {
+  min-height: 64px;
+}
+
+/* Fini ! */
+.entete-fini {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.titre-fini {
+  margin: 0;
+  font-family: var(--police-titre);
+  font-size: 26px;
+}
+.entete-fini .sous-titre {
+  margin: 2px 0 4px;
+}
+.carte-suite-saga {
+  margin-top: 14px;
+  padding: 12px 14px;
+  border-radius: 18px;
+  background: var(--fond);
+}
+.carte-suite-saga .etiquette {
+  margin: 0 0 8px;
+}
+.ligne-suite-saga {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.ligne-suite-saga > span {
+  flex: 1;
+  font-size: 14px;
+}
+
+/* Ajouter un livre */
+.facons-ajout {
+  display: flex;
+  gap: 8px;
+  margin: 10px 0 12px;
+}
+.facon-ajout {
+  flex: 1;
+  min-height: 64px;
+  border: none;
+  border-radius: 16px;
+  background: var(--fond);
+  color: var(--texte);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.facon-ajout.choisie {
+  background: var(--texte);
+  color: var(--carte);
+}
+.recherche-livre .champ-note {
+  width: 100%;
+  box-sizing: border-box;
+}
+.resultats-livres {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 12px;
+}
+.resultat-livre {
+  padding: 10px 12px;
+  border-radius: 16px;
+  background: var(--fond);
+}
+.zone-scan {
+  position: relative;
+  border-radius: 18px;
+  overflow: hidden;
+  background: #1e1b44;
+  min-height: 120px;
+}
+.zone-scan video {
+  display: block;
+  width: 100%;
+  max-height: 46vh;
+  object-fit: cover;
+}
+.cadre-scan {
+  position: absolute;
+  left: 15%;
+  right: 15%;
+  top: 35%;
+  height: 22%;
+  border: 3px solid var(--or);
+  border-radius: 12px;
+  pointer-events: none;
+}
+.zone-scan .sous-titre {
+  color: #fffbf2;
+  padding: 8px;
+  margin: 0;
+}
+.zone-scan .message-vide {
+  color: #fffbf2;
+}
+.haut-formulaire-livre {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+}
+.choix-couverture {
+  flex: none;
+  cursor: pointer;
+}
+.vide-couverture {
+  width: 72px;
+  height: 106px;
+  border-radius: 6px 12px 12px 6px;
+  border: 2px dashed var(--lavande);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--texte-doux);
+}
+.champs-formulaire-livre {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.ligne-champs-livre {
+  display: flex;
+  gap: 8px;
+}
+.ligne-champs-livre > * {
+  flex: 1;
+  min-width: 0;
+}
+.ligne-champs-livre .champ-tome {
+  flex: 0 0 84px;
+}
+.formulaire-livre .champ-note {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+/* La fiche lecture */
+.entete-fiche-livre {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  color: var(--texte-doux);
+}
+.entete-fiche-livre > span {
+  flex: 1;
+}
+.entete-fiche-livre strong {
+  color: var(--texte);
+}
+.bouton-info-livre {
+  flex: none;
+}
+.etat-lecture-fiche {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 12px;
+  padding: 10px 12px 10px 16px;
+  border-radius: 18px;
+  background: var(--carte);
+  box-shadow: 0 2px 8px var(--ombre);
+  font-size: 14px;
+}
+.etat-lecture-fiche .bouton {
+  border-radius: 999px;
+  min-height: 44px;
+  padding: 0 16px;
+}
+.bandeau-saga {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 12px;
+  padding: 8px 6px;
+  border-radius: 18px;
+  background: var(--carte);
+  box-shadow: 0 2px 8px var(--ombre);
+}
+.fleche-saga {
+  min-width: 44px;
+  min-height: 44px;
+  border: none;
+  background: none;
+  font: inherit;
+  font-weight: 800;
+  font-size: 13px;
+  color: var(--texte);
+  cursor: pointer;
+}
+.fleche-saga.precedent {
+  font-size: 22px;
+}
+.fleche-saga:disabled {
+  color: var(--trait);
+  cursor: default;
+}
+.milieu-saga {
+  flex: 1;
+  min-width: 0;
+}
+.milieu-saga .etiquette {
+  margin: 0 0 6px;
+}
+.couvertures-saga {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding: 4px 2px;
+}
+.tome-saga {
+  position: relative;
+  border: none;
+  background: none;
+  padding: 0;
+  cursor: pointer;
+  opacity: 0.5;
+}
+.tome-saga.lu,
+.tome-saga.actuel {
+  opacity: 1;
+}
+.tome-saga.actuel {
+  outline: 2px solid var(--or);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+.tome-saga.lu::after {
+  content: "✓";
+  position: absolute;
+  right: -4px;
+  top: -4px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--sauge);
+  color: #fff;
+  font-size: 10px;
+  font-weight: 800;
+  display: grid;
+  place-items: center;
+}
+.ligne-etoiles-fiche {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 12px;
+}
+.coeur-livre {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 12px;
+  border: 1.5px solid var(--trait);
+  border-radius: 999px;
+  background: none;
+  color: var(--texte-doux);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.coeur-livre .icone,
+.coeur-livre svg {
+  width: 16px;
+  height: 16px;
+}
+.coeur-livre.choisi {
+  background: #fbe3ea;
+  border-color: #fbe3ea;
+  color: #b0446a;
+}
+.coeur-livre.choisi svg {
+  fill: #e07a9c;
+}
+.bloc-fiche {
+  position: relative;
+  margin-top: 18px;
+  min-width: 0;
+}
+#livre-fiche {
+  overflow-x: hidden;
+  padding: 4px 2px 8px;
+}
+.titre-bloc-fiche {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 6px;
+  font-size: 16px;
+}
+.titre-bloc-fiche .icone,
+.titre-bloc-fiche svg {
+  width: 16px;
+  height: 16px;
+}
+.duo-blocs {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 12px;
+}
+.texte-fiche {
+  width: 100%;
+  box-sizing: border-box;
+  border: none;
+  background: transparent;
+  resize: vertical;
+  font: inherit;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--texte);
+}
+.texte-fiche:focus,
+.ajout-puce-fiche input:focus {
+  outline: 2px solid var(--lavande);
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+.puce-fiche {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  font-size: 15px;
+}
+.puce-fiche::before {
+  content: "";
+  width: 12px;
+  height: 12px;
+  flex: none;
+  border-radius: 50%;
+  border: 1.6px solid var(--texte-doux);
+}
+.puce-fiche > span {
+  flex: 1;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.ajout-puce-fiche {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.ajout-puce-fiche input {
+  flex: 1;
+  min-width: 0;
+  min-height: 40px;
+  border: none;
+  border-bottom: 1.5px solid var(--trait);
+  background: transparent;
+  font: inherit;
+  font-size: 15px;
+  color: var(--texte);
+}
+.ajout-citation .champ-page-citation {
+  flex: 0 0 52px;
+}
+.citation-fiche {
+  position: relative;
+  margin: 0 0 8px;
+  padding: 10px 40px 10px 14px;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--pervenche) 22%, var(--carte));
+  cursor: pointer;
+}
+.citation-fiche > span:first-child {
+  display: block;
+  font-size: 15px;
+  font-style: italic;
+}
+.citation-fiche .bouton-supprimer {
+  position: absolute;
+  right: 4px;
+  top: 4px;
+}
+.question-fiche {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 14px;
+  padding: 8px 10px 8px 16px;
+  border-radius: 999px;
+  background: var(--carte);
+  box-shadow: 0 2px 8px var(--ombre);
+}
+.question-fiche strong {
+  flex: 1;
+  font-size: 14px;
+}
+.question-fiche .pastille-temps {
+  min-height: 38px;
+  padding: 0 12px;
+}
+.ajout-blocs {
+  margin-top: 16px;
+}
+.retirer-bloc {
+  position: absolute;
+  top: -4px;
+  right: 0;
+  width: 44px;
+  height: 44px;
+  border: none;
+  background: none;
+  color: var(--texte-doux);
+  cursor: pointer;
+}
+.spoiler-fiche.floute {
+  filter: blur(5px);
+  cursor: pointer;
+}
+.photos-souvenirs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.photo-souvenir {
+  position: relative;
+  width: 96px;
+  height: 96px;
+  border-radius: 12px;
+  overflow: hidden;
+}
+.photo-souvenir img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.photo-souvenir .bouton-supprimer {
+  position: absolute;
+  top: 0;
+  right: 0;
+  background: rgba(255, 251, 242, 0.85);
+}
+.ajout-photo-souvenir {
+  width: 96px;
+  height: 96px;
+  border-radius: 12px;
+  border: 2px dashed var(--lavande);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  text-align: center;
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--texte-doux);
+  cursor: pointer;
+}
+
+/* Style Épuré : des cartes Astarée */
+.fiche-epure .bloc-fiche {
+  background: var(--carte);
+  border-radius: 20px;
+  padding: 12px 14px;
+  box-shadow: 0 2px 8px var(--ombre);
+}
+.fiche-epure .titre-bloc-fiche {
+  font-family: var(--police-texte);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--texte-doux);
+}
+.fiche-epure .duo-blocs .bloc-fiche {
+  margin-top: 12px;
+}
+
+/* Style Carnet : papier crème, cadres dessinés à la main, étiquette soulignée d'une vague */
+.fiche-carnet {
+  --papier: #fffcf6;
+  --trait-carnet: #3a356e;
+}
+[data-theme="nuit"] .fiche-carnet {
+  --papier: #34306a;
+  --trait-carnet: #cdbdf5;
+}
+#livre .feuille-ecran:has(.fiche-carnet) {
+  background: #fffcf6;
+}
+[data-theme="nuit"] #livre .feuille-ecran:has(.fiche-carnet) {
+  background: #34306a;
+}
+.fiche-carnet .bloc-fiche {
+  margin-top: 24px;
+  padding: 18px 12px 10px;
+  border: 2px solid var(--trait-carnet);
+  border-radius: 20px 24px 18px 26px / 24px 18px 26px 20px;
+  background-color: transparent;
+}
+.fiche-carnet .titre-bloc-fiche {
+  position: absolute;
+  top: -15px;
+  left: 14px;
+  margin: 0;
+  padding: 0 6px 4px;
+  background: var(--papier);
+  font-family: "Kalam", var(--police-texte);
+  font-weight: 700;
+  font-size: 19px;
+  line-height: 1;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 6'%3E%3Cpath d='M1 3Q5 0 9 3T17 3T25 3T33 3T41 3T49 3T57 3T63 3' fill='none' stroke='%23cdbdf5' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat: repeat-x;
+  background-position: 6px bottom;
+  background-size: 64px 6px;
+}
+.fiche-carnet .bloc-rose .titre-bloc-fiche { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 6'%3E%3Cpath d='M1 3Q5 0 9 3T17 3T25 3T33 3T41 3T49 3T57 3T63 3' fill='none' stroke='%23f4a7c2' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E"); }
+.fiche-carnet .bloc-peche .titre-bloc-fiche { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 6'%3E%3Cpath d='M1 3Q5 0 9 3T17 3T25 3T33 3T41 3T49 3T57 3T63 3' fill='none' stroke='%23f6b69a' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E"); }
+.fiche-carnet .bloc-sauge .titre-bloc-fiche { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 6'%3E%3Cpath d='M1 3Q5 0 9 3T17 3T25 3T33 3T41 3T49 3T57 3T63 3' fill='none' stroke='%238fc5a6' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E"); }
+.fiche-carnet .bloc-pervenche .titre-bloc-fiche { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 6'%3E%3Cpath d='M1 3Q5 0 9 3T17 3T25 3T33 3T41 3T49 3T57 3T63 3' fill='none' stroke='%239fb4ee' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E"); }
+.fiche-carnet .bloc-or .titre-bloc-fiche { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 6'%3E%3Cpath d='M1 3Q5 0 9 3T17 3T25 3T33 3T41 3T49 3T57 3T63 3' fill='none' stroke='%23f4c95d' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E"); }
+.fiche-carnet .bloc-lavande .texte-fiche {
+  background-image: radial-gradient(color-mix(in srgb, var(--lavande) 70%, transparent) 1.1px, transparent 1.4px);
+  background-size: 12px 12px;
+  background-position: 4px 4px;
+}
+.fiche-carnet .retirer-bloc {
+  top: -22px;
+  right: 4px;
+  background: var(--papier);
+  border-radius: 50%;
+}
+.fiche-carnet .question-fiche,
+.fiche-carnet .etat-lecture-fiche,
+.fiche-carnet .bandeau-saga {
+  background: transparent;
+  box-shadow: none;
+  border: 2px solid var(--trait-carnet);
+}
+.fiche-carnet .question-fiche strong {
+  font-family: "Kalam", var(--police-texte);
+  font-size: 18px;
+}
+.fiche-carnet .citation-fiche {
+  background: color-mix(in srgb, var(--pervenche) 18%, var(--papier));
+}
+/* Mes mots, écrits à la main */
+.fiche-manuscrite .mots-a-moi {
+  font-family: "Kalam", var(--police-texte);
+  font-size: 17px;
+}
+.fiche-manuscrite .citation-fiche > span:first-child {
+  font-style: normal;
+}
+
+/* La fiche du livre ⓘ */
+.haut-fiche-info {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  margin-top: 8px;
+}
+.titre-fiche-info {
+  margin: 0;
+  font-family: var(--police-titre);
+  font-size: 20px;
+  line-height: 1.15;
+}
+.haut-fiche-info .sous-titre {
+  margin: 2px 0 8px;
+}
+.pastilles-fiche-info {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.pastille-info-livre {
+  padding: 3px 10px;
+  border-radius: 99px;
+  background: var(--fond);
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--texte-doux);
+}
+.resume-livre {
+  margin: 12px 0 0;
+  font-size: 13px;
+  line-height: 1.45;
+  cursor: pointer;
+}
+.resume-livre.replie {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.infos-livre {
+  padding: 2px 14px;
+  box-shadow: none;
+  background: var(--fond);
+}
+.ligne-info-livre {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 44px;
+  align-items: center;
+  border: none;
+  border-top: 1px solid var(--trait);
+  background: none;
+  padding: 6px 0;
+  font: inherit;
+  font-size: 13px;
+  color: var(--texte);
+  text-align: right;
+  cursor: pointer;
+}
+.ligne-info-livre:first-child {
+  border-top: none;
+}
+.ligne-info-livre span:first-child {
+  color: var(--texte-doux);
+  font-weight: 700;
+  text-align: left;
+}
+.historique-lectures {
+  box-shadow: none;
+  background: var(--fond);
+  padding: 10px 14px;
+}
+.historique-lectures .etiquette {
+  margin: 0 0 4px;
+}
+.ligne-historique {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 6px 0;
+  font-size: 13px;
+}
+.point-historique {
+  width: 10px;
+  height: 10px;
+  flex: none;
+  border-radius: 50%;
+}
+.lien-retirer-livre {
+  margin-top: 18px;
+  min-height: 44px;
+  color: var(--texte-doux);
+}
+
+/* v74 · Importer mes livres */
+.choix-fichier-import {
+  display: grid;
+  place-items: center;
+  margin: 12px 0;
+  cursor: pointer;
+}
+.carte-apercu-import {
+  padding: 14px 16px;
+  border-radius: 18px;
+  background: var(--fond);
+}
+.carte-apercu-import p {
+  margin: 2px 0;
+}
+.exemples-import {
+  display: flex;
+  gap: 6px;
+  overflow: hidden;
+  margin: 12px 0 4px;
+}
+.facons-ajout .facon-ajout {
+  min-width: 0;
+  font-size: 11px;
+}
+
+/* =====================================================
+   v76 · Livres : sagas, collections, roulette, bingo, cimetière
+   ===================================================== */
+.bouton-roulette {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  margin-left: auto;
+  padding: 0 16px;
+  border-radius: 999px;
+}
+.bouton-roulette .icone,
+.bouton-roulette svg {
+  width: 18px;
+  height: 18px;
+}
+.carte-saga strong {
+  font-size: 16px;
+}
+.carte-saga .sous-titre {
+  margin: 2px 0 6px;
+}
+.carte-saga .bouton {
+  width: 100%;
+  min-height: 44px;
+  border-radius: 999px;
+  margin-top: 8px;
+}
+.collections-livre {
+  margin-top: 12px;
+}
+
+/* La roulette */
+.roue-roulette {
+  display: flex;
+  justify-content: center;
+  margin: 10px 0;
+}
+.roue-roulette svg {
+  width: 230px;
+  height: 245px;
+}
+.resultat-roulette > .bouton {
+  width: 100%;
+  min-height: 52px;
+  border-radius: 999px;
+}
+.carte-resultat-roulette {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 18px;
+  background: var(--fond);
+}
+.carte-resultat-roulette .etiquette {
+  margin: 0;
+}
+
+/* Le bingo */
+.grille-bingo {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 5px;
+  margin-top: 12px;
+}
+.case-bingo {
+  aspect-ratio: 1;
+  border: none;
+  border-radius: 10px;
+  background: var(--carte);
+  box-shadow: 0 1px 4px var(--ombre);
+  color: var(--texte);
+  font: inherit;
+  font-size: 10.5px;
+  font-weight: 800;
+  line-height: 1.1;
+  padding: 3px;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.case-bingo.cochee {
+  background: #fbe6ec;
+  color: #2e2a5c;
+  position: relative;
+}
+.case-bingo.cochee::after {
+  content: "✦";
+  position: absolute;
+  top: 2px;
+  right: 4px;
+  color: var(--or);
+  font-size: 12px;
+}
+.case-bingo.en-ligne {
+  background: #fff3cf;
+  box-shadow: inset 0 0 0 2px var(--or);
+}
+.case-libre {
+  background: #f9c6d3;
+  color: #2e2a5c;
+  border-radius: 50%;
+  cursor: default;
+}
+
+/* Le cimetière des abandons */
+.liste-cimetiere .ciel-ecran {
+  background: linear-gradient(180deg, #1c1846, #3b3378 70%, #5a4f9a) !important;
+}
+.liste-cimetiere .ciel-ecran::after {
+  display: none;
+}
+.liste-cimetiere .feuille-ecran {
+  background: #2b2858;
+  color: #f3eeff;
+}
+.liste-cimetiere .feuille-ecran .sous-titre {
+  color: #c9c0ec;
+}
+.nuit-cimetiere {
+  padding: 4px 0 20px;
+}
+.phrase-cimetiere {
+  margin: 0 0 14px;
+  text-align: center;
+  font-family: "Kalam", var(--police-texte);
+  font-size: 18px;
+}
+.champ-tombes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px 10px;
+}
+.tombe-livre {
+  position: relative;
+  border: none;
+  background: none;
+  padding: 0;
+  cursor: pointer;
+  color: #2e2a5c;
+}
+.tombe-livre svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.tombe-livre .pierre {
+  fill: #fffcf6;
+  stroke: #cdbdf5;
+  stroke-width: 2.2;
+}
+.tombe-livre .fissure {
+  fill: none;
+  stroke: #6b66a6;
+  stroke-width: 1.3;
+}
+.tombe-livre .herbe {
+  fill: none;
+  stroke: #8fc5a6;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+.nom-tombe {
+  position: absolute;
+  top: 26%;
+  left: 16%;
+  right: 16%;
+  text-align: center;
+  font-family: "Kalam", var(--police-texte);
+  font-weight: 700;
+  font-size: 13px;
+  line-height: 1;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+}
+.page-tombe {
+  position: absolute;
+  bottom: 18%;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-size: 10px;
+  font-weight: 800;
+  color: #6b66a6;
+}
+.haut-ci-git {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.mot-ci-git {
+  font-family: "Kalam", var(--police-texte);
+  font-weight: 700;
+  font-size: 26px;
+}
+.haut-ci-git strong {
+  font-size: 17px;
+}
+.haut-ci-git .sous-titre {
+  margin-left: auto;
+  cursor: pointer;
+  text-decoration: underline dotted;
+}
+.ci-git .texte-fiche {
+  background: var(--fond);
+  border-radius: 14px;
+  padding: 8px 12px;
+}
+.ci-git .boutons-livre {
+  margin-top: 16px;
+}
+.precommande .champ-note {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+/* =====================================================
+   v76 · Bouger : ma semaine en étoiles (menthe → pervenche)
+   ===================================================== */
+#bouger .ciel-ecran {
+  background: linear-gradient(160deg, #6fb58f, #9fb4ee) !important;
+  color: #fffbf2;
+}
+[data-theme="nuit"] #bouger .ciel-ecran {
+  background: linear-gradient(170deg, #1f3a44, #3f6a8a 70%, #6f7fc0) !important;
+}
+#bouger .ciel-ecran::after {
+  content: "";
+  position: absolute;
+  right: 80px;
+  bottom: 38px;
+  width: 140px;
+  height: 50px;
+  pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 140 50'%3E%3Cpath d='M4 44 Q40 10 70 30 T136 8' fill='none' stroke='%23fffbf2' stroke-opacity='.5' stroke-width='3' stroke-dasharray='2 8' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat center / contain;
+}
+.haut-semaine-bouger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.haut-semaine-bouger h2 {
+  margin: 0;
+}
+.compte-bouger {
+  font-family: var(--police-titre);
+  font-size: 22px;
+}
+.jours-bouger {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+  margin: 12px 0 8px;
+}
+.jour-bouger {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--texte-doux);
+}
+.rond-bouger {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 2px dashed var(--trait);
+  display: grid;
+  place-items: center;
+}
+.jour-bouger.aujourdhui .rond-bouger {
+  border: 2px solid var(--texte);
+}
+.jour-bouger.futur .rond-bouger {
+  opacity: 0.5;
+}
+.jour-bouger.bouge .rond-bouger {
+  border: none;
+  background: color-mix(in srgb, var(--sauge) 30%, var(--carte));
+}
+.rond-bouger svg {
+  width: 26px;
+  height: 26px;
+  fill: var(--or);
+  stroke: var(--or);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+.bouton-jai-bouge {
+  margin-top: 16px;
+}
+.bilan-bouger {
+  text-align: center;
+  font-size: 14px;
+  color: var(--texte-doux);
+  margin: 12px 0 0;
+}
+.liste-bouger {
+  padding: 4px 14px;
+}
+.ligne-bouger {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  border-top: 1px solid var(--trait);
+}
+.ligne-bouger:first-child {
+  border-top: none;
+}
+.pastille-bouger {
+  width: 38px;
+  height: 38px;
+  flex: none;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--sauge) 28%, var(--carte));
+  display: grid;
+  place-items: center;
+}
+.texte-bouger {
+  flex: 1;
+  border: none;
+  background: none;
+  padding: 6px 0;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+.jai-bouge .champ-note {
+  width: 100%;
+  box-sizing: border-box;
+  margin-top: 12px;
+}
+
+/* =====================================================
+   v77 · Finitions : le placard en bocaux
+   ===================================================== */
+.onglets-placard {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding: 2px 2px 10px;
+  scrollbar-width: none;
+}
+.onglet-placard {
+  position: relative;
+  flex: none;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1.5px solid var(--trait);
+  border-radius: 999px;
+  background: var(--carte);
+  color: var(--texte);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.onglet-placard.choisi {
+  background: var(--texte);
+  border-color: var(--texte);
+  color: var(--carte);
+}
+.point-onglet-placard {
+  position: absolute;
+  top: 4px;
+  right: 6px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--alerte);
+}
+.bandeau-presque-fini {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 2px 0 12px;
+  padding: 10px 14px;
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--rose) 22%, var(--carte));
+  font-size: 14px;
+}
+.bandeau-presque-fini .lien {
+  flex: none;
+  min-height: 40px;
+  font-weight: 800;
+  text-decoration: none;
+}
+.etageres {
+  padding: 0;
+  background: none;
+  box-shadow: none;
+}
+.titre-etagere {
+  margin: 14px 2px 2px;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--texte-doux);
+}
+.etagere {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+  padding: 8px 0 0;
+  margin-bottom: 8px;
+  border-bottom: 5px solid color-mix(in srgb, var(--lavande) 55%, var(--carte));
+  border-radius: 0 0 3px 3px;
+}
+.pot-forme {
+  border-color: var(--texte);
+  border-width: 2px;
+  background: var(--carte);
+}
+.pot-bocal .pot-forme {
+  border-top-width: 6px;
+}
+.pot-nom {
+  font-size: 12px;
+  font-weight: 700;
+}
+.pot-etat-la .pot-etat {
+  display: none;
+}
+.etageres > .ligne-modifier-placard {
+  margin-bottom: 4px;
+}
+
+/* =====================================================
+   v77 · Finitions : la semaine des repas en grille
+   ===================================================== */
+.grille-semaine-repas {
+  background: none;
+  box-shadow: none;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.jour-semaine-repas {
+  display: flex;
+  gap: 8px;
+  align-items: stretch;
+}
+.pave-jour-repas {
+  flex: 0 0 46px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border-radius: 14px;
+  background: var(--carte);
+  box-shadow: 0 1px 4px var(--ombre);
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--texte-doux);
+}
+.pave-jour-repas strong {
+  font-family: var(--police-titre);
+  font-weight: 400;
+  font-size: 19px;
+  color: var(--texte);
+}
+.pave-jour-repas.aujourdhui {
+  background: var(--texte);
+  color: var(--carte);
+}
+.pave-jour-repas.aujourdhui strong {
+  color: var(--carte);
+}
+.cases-jour-repas {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: repeat(var(--nb-moments), minmax(0, 1fr));
+  gap: 8px;
+}
+.carte-moment-repas {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  min-height: 54px;
+  padding: 6px 10px;
+  border: none;
+  border-radius: 14px;
+  background: var(--carte);
+  box-shadow: 0 1px 4px var(--ombre);
+  color: var(--texte);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.moment-case-repas {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: var(--texte-doux);
+}
+.nom-case-repas {
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1.2;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+.carte-moment-repas-vide {
+  background: none;
+  box-shadow: inset 0 0 0 1.5px var(--trait);
+}
+.carte-moment-repas-vide .nom-case-repas {
+  color: var(--texte-doux);
+}
+.carte-moment-repas-gamelle { background: #fdebd9; color: #2e2a5c; }
+.carte-moment-repas-restes { background: #e6eefb; color: #2e2a5c; }
+.carte-moment-repas-dehors { background: #fbe3ea; color: #2e2a5c; }
+.carte-moment-repas-plaisir { background: #fff3cf; color: #2e2a5c; }
+:is(.carte-moment-repas-gamelle, .carte-moment-repas-restes, .carte-moment-repas-dehors, .carte-moment-repas-plaisir) .moment-case-repas {
+  color: #6b66a6;
+}
+.carte-moment-repas-fait .nom-case-repas::after {
+  content: " ✓";
+  color: var(--sauge);
+}
+.carte-moment-repas-a-tester::after {
+  content: "à tester";
+  position: absolute;
+  top: 5px;
+  right: 8px;
+  font-size: 9px;
+  font-weight: 800;
+  color: #c0603e;
+}
+.panier-case-repas {
+  position: absolute;
+  right: 6px;
+  bottom: 5px;
+  width: 14px;
+  height: 14px;
+  color: var(--texte-doux);
+}
+.actions-semaine-repas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 12px 0 4px;
+}
+.pastille-action-repas {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1.5px solid var(--trait);
+  border-radius: 999px;
+  background: var(--carte);
+  color: var(--texte);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.pastille-action-repas .icone,
+.pastille-action-repas svg {
+  width: 16px;
+  height: 16px;
+}
+.pastille-frigo {
+  border-color: transparent;
+  background: color-mix(in srgb, var(--sauge) 30%, var(--carte));
+  cursor: default;
+}
+#panneau-semaine-repas > #imprimer-repas,
+#panneau-semaine-repas > [data-ouvrir-batch] {
+  display: none;
+}
+
+/* =====================================================
+   v77 · Finitions : les courses sur une grande feuille
+   ===================================================== */
+.form-article-compact .ligne-article-dicter {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.form-article-compact .ligne-article-dicter .champ-note {
+  flex: 1;
+  min-width: 0;
+}
+.form-article-compact:not(.saisie-en-cours) :is(.form-article-quantite, .form-article-ligne) {
+  display: none;
+}
+.form-article-compact .form-article-ligne select {
+  flex: 1;
+}
+.feuille-courses {
+  padding: 6px 18px 10px;
+}
+.titre-rayon-courses {
+  margin: 14px 0 2px !important;
+  font-family: var(--police-texte);
+  font-size: 12px !important;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--couleur-rayon);
+}
+[data-theme="nuit"] .titre-rayon-courses {
+  filter: brightness(1.6);
+}
+.feuille-courses .ligne-article,
+.carte-panier .ligne-article,
+.carte-pour-placard .ligne-article {
+  border-bottom: none;
+  min-height: 52px;
+}
+.ligne-article input[type="checkbox"] {
+  appearance: none;
+  -webkit-appearance: none;
+  flex: none;
+  width: 26px;
+  height: 26px;
+  margin: 0;
+  border: 2px solid var(--lavande);
+  border-radius: 50%;
+  background: var(--carte);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+.ligne-article input[type="checkbox"]:checked {
+  background: var(--lavande);
+  border-color: var(--lavande);
+}
+.ligne-article input[type="checkbox"]:checked::after {
+  content: "✓";
+  color: #2e2a5c;
+  font-size: 15px;
+  font-weight: 800;
+}
+.ligne-article.est-coche .ligne-article-titre {
+  text-decoration: line-through;
+  color: var(--texte-doux);
+}
+.ligne-article-quantite {
+  font-weight: 800;
+}
+.carte-pour-placard {
+  background: transparent;
+  box-shadow: none;
+  border: 2px dashed var(--lavande);
+}
+
+/* =====================================================
+   v77 · Finitions : les envies en petites cartes
+   ===================================================== */
+.titre-section-envies {
+  margin: 18px 2px 8px;
+  font-size: 18px;
+}
+.grille-envies {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.vignette-envie {
+  position: relative;
+  display: grid;
+  grid-template-columns: 46px minmax(0, 1fr);
+  grid-template-rows: auto auto auto;
+  column-gap: 10px;
+  row-gap: 6px;
+  align-items: start;
+  padding: 12px;
+  border: none;
+  border-radius: 20px;
+  background: var(--carte);
+  box-shadow: 0 2px 8px var(--ombre);
+  color: var(--texte);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.dessin-envie {
+  grid-row: 1;
+  width: 46px;
+  height: 46px;
+  border-radius: 12px;
+  border: 2px dashed var(--lavande);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  color: var(--texte-doux);
+}
+.dessin-envie img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.texte-vignette-envie {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.texte-vignette-envie strong {
+  font-size: 14px;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+.barre-envie {
+  grid-column: 1 / -1;
+  height: 8px;
+  border-radius: 99px;
+  background: color-mix(in srgb, var(--lavande) 30%, var(--carte));
+  overflow: hidden;
+}
+.barre-envie span {
+  display: block;
+  height: 100%;
+  border-radius: 99px;
+  background: var(--rose);
+}
+.vignette-envie-prete .barre-envie span { background: var(--or); }
+.vignette-envie-murir .barre-envie span { background: var(--pervenche); }
+.legende-envie {
+  grid-column: 1 / -1;
+  font-size: 12px;
+  color: var(--texte-doux);
+}
+.vignette-envie .coeurs {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  transform: scale(0.75);
+  transform-origin: right bottom;
+}
+.mot-envie-prete {
+  margin: 4px 0 4px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--or) 25%, var(--carte));
+  font-size: 14px;
+}
+.etape-envie .envie-achat {
+  border: none;
+  padding: 0;
+}
+.photo-envie {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  margin-top: 12px;
+  border: 2px dashed var(--lavande);
+  border-radius: 16px;
+  color: var(--texte-doux);
+  font-weight: 800;
+  font-size: 13px;
+  cursor: pointer;
+}
+.form-achat-replie > :not(h2) {
+  display: none;
+}
+.form-achat-replie h2 {
+  margin: 0;
+  cursor: pointer;
+}
+.form-achat-replie {
+  padding-top: 14px;
+  padding-bottom: 14px;
+}
+
+/* =====================================================
+   v77 · Finitions : les notes en post-it
+   ===================================================== */
+.liste-notes {
+  display: block;
+  columns: 2;
+  column-gap: 10px;
+}
+.liste-notes > .vide-ciel,
+.liste-notes > .message-vide {
+  column-span: all;
+}
+.carte-note {
+  position: relative;
+  width: 100%;
+  margin: 0 0 10px;
+  break-inside: avoid;
+  border: none;
+  border-radius: 4px 4px 18px 4px;
+  box-shadow: 0 4px 10px rgba(46, 42, 92, 0.1);
+  text-align: left;
+  min-height: 0;
+  color: #2e2a5c;
+}
+.carte-note:nth-child(4n + 1) { transform: rotate(-0.8deg); }
+.carte-note:nth-child(4n + 2) { transform: rotate(0.6deg); }
+.carte-note:nth-child(4n + 3) { transform: rotate(0.4deg); }
+.carte-note:nth-child(4n) { transform: rotate(-0.5deg); }
+:root[data-calme] .carte-note { transform: none; }
+.carte-note::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 18px;
+  height: 18px;
+  border-radius: 0 0 18px 0;
+  background: linear-gradient(135deg, rgba(46, 42, 92, 0.1) 50%, transparent 50%);
+}
+.carte-note-haut strong {
+  font-size: 15px;
+  line-height: 1.2;
+}
+.carte-note-resume {
+  color: #4a4470;
+  white-space: pre-line;
+}
+.carte-note-items {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.carte-note-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  font-size: 13px;
+  line-height: 1.3;
+  color: #4a4470;
+}
+.case-note-item {
+  flex: none;
+  width: 15px;
+  height: 15px;
+  margin-top: 1px;
+  border: 1.5px solid #6b66a6;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.6);
+  cursor: pointer;
+}
+.carte-note-item.fait {
+  text-decoration: line-through;
+  opacity: 0.6;
+}
+.carte-note-item.fait .case-note-item {
+  background: #cdbdf5;
+}
+.carte-note-plus {
+  font-size: 12px;
+  font-weight: 800;
+  color: #6b66a6;
+}
+
+/* =====================================================
+   v77 · Finitions : le journal (Carnet · Mur · Mon ciel)
+   ===================================================== */
+.vues-journal {
+  display: flex;
+  gap: 4px;
+}
+.pastille-vue-journal {
+  min-height: 40px;
+  padding: 0 12px;
+  border: none;
+  border-radius: 999px;
+  background: var(--carte);
+  color: var(--texte);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 800;
+  box-shadow: 0 1px 4px var(--ombre);
+  cursor: pointer;
+}
+.pastille-vue-journal.choisie {
+  background: var(--lavande);
+  color: #2e2a5c;
+}
+#barre-journal {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.ciel-journal {
+  margin-top: 8px;
+  border-radius: 24px;
+  overflow: hidden;
+  background: linear-gradient(180deg, #1e1b44, #3b3378 70%, #6b5aa6);
+  box-shadow: 0 6px 16px var(--ombre);
+}
+.ciel-journal svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.poussiere-ciel circle {
+  fill: #fffbf2;
+  opacity: 0.45;
+}
+.traits-ciel line {
+  stroke: #cdbdf5;
+  stroke-width: 1.2;
+  stroke-dasharray: 3 4;
+  opacity: 0.8;
+}
+.etoile-souvenir {
+  cursor: pointer;
+}
+.etoile-souvenir path {
+  fill: #f4c95d;
+  filter: drop-shadow(0 0 4px rgba(244, 201, 93, 0.7));
+}
+.etoile-souvenir:focus {
+  outline: none;
+}
+.etoile-souvenir:focus path {
+  fill: #fffbf2;
+}
+.legende-ciel-journal {
+  text-align: center;
+  margin: 10px 8px 0;
+}
+
+/* v77 · Les infos d'un projet (crochet, coloriage, bricolage) */
+.infos-projet {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 100%;
+  margin-top: 8px;
+  padding: 8px 12px;
+  border: none;
+  border-radius: 14px;
+  background: var(--fond);
+  color: var(--texte);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.infos-projet-vides {
+  min-height: 44px;
+  justify-content: center;
+  background: none;
+  border: 2px dashed var(--trait);
+  color: var(--texte-doux);
+  font-size: 13px;
+  font-weight: 800;
+}
+.ligne-infos-projet {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 13px;
+}
+.ligne-infos-projet span {
+  color: var(--texte-doux);
+}
+
+/* v78 · Depuis le carnet : choisir le repas du planning */
+.choix-jour-recette {
+  margin: 12px 0;
+  padding: 12px 14px;
+  border-radius: 18px;
+  background: var(--fond);
+}
+.choix-jour-recette .etiquette {
+  margin: 0 0 6px;
+}
+.ligne-jour-recette {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 0;
+  border-top: 1px solid var(--trait);
+}
+.ligne-jour-recette:nth-child(2) {
+  border-top: none;
+}
+.jour-recette {
+  flex: 0 0 96px;
+  font-size: 13px;
+  font-weight: 800;
+}
+.pastille-jour-recette {
+  min-height: 40px;
+  font-size: 13px;
+}
+.pastille-jour-recette.occupee {
+  border-style: dashed;
+  color: var(--texte-doux);
+  font-weight: 600;
 }

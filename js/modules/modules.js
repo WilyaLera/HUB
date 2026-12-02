@@ -17,6 +17,9 @@ const MODULES = [
   { code: "journal", nom: "Mon journal", espace: "moi", icone: "book-heart", detail: "Un petit carnet de souvenirs, une photo ou une phrase" },
   { code: "jardin", nom: "Mon ciel", espace: "moi", icone: "sparkles", detail: "Tes objectifs en constellations : chaque petit pas allume une étoile" },
   { code: "atelier", nom: "Mon atelier", espace: "moi", icone: "palette", detail: "Les loisirs que je pratique, que je teste, qui me font envie" },
+  { code: "livres", nom: "Mes livres", espace: "moi", icone: "book-open", detail: "Ta pile, tes lectures papier et audio, tes jours lus et tes fiches lecture" },
+  { code: "bouger", nom: "Bouger", espace: "moi", icone: "footprints", detail: "Ma semaine en étoiles : une promenade, dix minutes, tout compte" },
+  { code: "sante", nom: "Ma santé", espace: "moi", icone: "heart-pulse", detail: "Rendez-vous, questions à poser, suivis réguliers et contacts" },
   { code: "soin", nom: "Coin douceur", espace: "moi", icone: "flower-2", detail: "Les douceurs et la Journée difficile" },
 ];
 
@@ -123,6 +126,7 @@ function reafficherApresModules() {
     "afficherRepas",
     "afficherEnvies",
     "afficherAtelier",
+    "afficherSante",
     "afficherSoin",
     "afficherPlacard",
     "placerCartesAccueil",

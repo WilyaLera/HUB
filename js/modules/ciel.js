@@ -184,6 +184,11 @@ function messageDuCiel() {
       const evenement = rappelPhotoDuJour();
       if (evenement) return `Aujourd'hui : ${evenement.titre}. Pense à une photo !`;
     }
+    // La santé : un rappel doux, un jour sur trois (pas tous les jours)
+    if (typeof rappelSante === "function" && new Date().getDate() % 3 === 0) {
+      const rappel = rappelSante();
+      if (rappel) return rappel;
+    }
     if (typeof repasDu === "function" && moduleActif("repas") && new Date().getHours() < 20) {
       const soir = repasDu(aujourdhui, "soir");
       if (soir && !repasVide(soir)) return `Ce soir : ${nomDuRepas(soir)}`;

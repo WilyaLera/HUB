@@ -97,6 +97,14 @@ function photosEnUsage() {
       (l.projets || []).forEach((p) => p.photoId && ids.push(p.photoId));
     });
   }
+  if (typeof sante !== "undefined") Object.values(sante.rdv).forEach((r) => r.photoId && ids.push(r.photoId));
+  if (typeof envies !== "undefined") envies.envies.forEach((e) => e.photoId && ids.push(e.photoId));
+  if (typeof livres !== "undefined") {
+    livres.liste.forEach((l) => {
+      if (l.couvertureId) ids.push(l.couvertureId);
+      ((l.fiche && l.fiche.photos) || []).forEach((id) => ids.push(id));
+    });
+  }
   return ids;
 }
 

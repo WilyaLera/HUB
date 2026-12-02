@@ -18,6 +18,11 @@ function afficherEcran(idEcran) {
     o.classList.toggle("actif", o.dataset.ecran === idOnglet);
   });
 
+  // Ma santé lit l'agenda : on la remet à jour en arrivant (et le résumé dans Moi)
+  if ((idEcran === "sante" || idEcran === "moi") && typeof afficherSante === "function") afficherSante();
+  if ((idEcran === "livres" || idEcran === "moi") && typeof afficherLivres === "function") afficherLivres();
+  if ((idEcran === "bouger" || idEcran === "moi") && typeof afficherBouger === "function") afficherBouger();
+
   // On remonte en haut de la page
   window.scrollTo(0, 0);
 }

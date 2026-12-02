@@ -255,12 +255,12 @@ function coursesDeLaSemaine(plats) {
           return;
         }
         const mesure = ingredient.quantite !== null ? versBase(ingredient.quantite * facteur, ingredient.unite) : null;
-        const cle = `${cleIngredient(ingredient.nom)}|${mesure ? mesure.base : "?"}`;
+        const cle = cleIngredient(ingredient.nom);
         if (!articles.has(cle)) {
-          articles.set(cle, { nom: ingredient.nom, valeur: 0, base: mesure ? mesure.base : null, pour: new Set(), rayonId: devinerRayon(ingredient.nom) });
+          articles.set(cle, { nom: ingredient.nom, mesures: new Map(), pour: new Set(), rayonId: devinerRayon(ingredient.nom) });
         }
         const article = articles.get(cle);
-        if (mesure) article.valeur += mesure.valeur;
+        if (mesure) article.mesures.set(mesure.base, (article.mesures.get(mesure.base) || 0) + mesure.valeur);
         article.pour.add(`${texteJourCourt(plat.date)} · ${platCourt}`);
       });
     });
@@ -310,8 +310,11 @@ function imprimerCourses(zone, plats, avecLaListe) {
     duRayon
       .sort((a, b) => a.nom.localeCompare(b.nom, "fr"))
       .forEach((a) => {
-        const quantite = a.base && a.valeur > 0 ? ecrireMesure(a.valeur, a.base) : null;
-        const texteQuantite = quantite ? ` · ${quantite.quantite}${quantite.unite && quantite.unite !== "pièce" ? ` ${quantite.unite}` : ""}` : "";
+        const morceaux = [...a.mesures].filter(([, v]) => v > 0).map(([base, v]) => {
+          const q = ecrireMesure(v, base);
+          return `${q.quantite}${q.unite && q.unite !== "pièce" ? ` ${q.unite}` : ""}`;
+        });
+        const texteQuantite = morceaux.length ? ` · ${morceaux.join(" + ")}` : "";
         ul.appendChild(caseAcocherImpression(`${a.nom}${texteQuantite}`, [...a.pour].join(", ")));
       });
     notes.forEach((a) => {

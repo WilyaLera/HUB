@@ -403,25 +403,42 @@ document.getElementById("tourner-roue").addEventListener("click", () => {
 const feuilleLoisir = document.getElementById("feuille-loisir");
 let loisirOuvert = null;
 
+// La fiche n'est plus une feuille qui monte : c'est une vraie page, avec son petit ciel
+// (comme sur la maquette). On la range une fois dans la section « loisir ».
+(function rangerLaFicheEnPage() {
+  const page = document.getElementById("loisir-page");
+  feuilleLoisir.classList.remove("feuille", "feuille-haute");
+  feuilleLoisir.classList.add("fiche-loisir-page");
+  feuilleLoisir.hidden = false;
+  feuilleLoisir.querySelector(".feuille-haut").hidden = true; // le nom est dans le ciel
+  page.appendChild(feuilleLoisir);
+  // « + Une séance » toujours à portée de main, au-dessus des onglets
+  const seance = document.getElementById("ajouter-seance");
+  feuilleLoisir.querySelector(".loisir-statut").after(seance);
+  // Toucher le nom (dans le ciel) pour le renommer
+  document.getElementById("loisir-nom-page").addEventListener("click", () => document.getElementById("loisir-titre-bouton").click());
+})();
+
+function ficheLoisirOuverte() {
+  return document.getElementById("loisir").classList.contains("actif");
+}
+
 function ouvrirFicheLoisir(id) {
   loisirOuvert = id;
   const loisir = loisirDe(id);
   // Un loisir pratiqué s'ouvre sur ses projets ; un loisir à tester, sur son carnet
   choisirOngletLoisir(loisir && loisir.etape === "adopte" ? "projets" : "carnet");
   afficherFicheLoisir();
-  feuilleLoisir.hidden = false;
-  voile.hidden = false;
+  afficherEcran("loisir");
 }
 
 function fermerFicheLoisir() {
-  feuilleLoisir.hidden = true;
-  voile.hidden = true;
+  if (ficheLoisirOuverte()) afficherEcran("atelier");
   loisirOuvert = null;
 }
 
 document.getElementById("fermer-loisir").addEventListener("click", fermerFicheLoisir);
 voile.addEventListener("click", () => {
-  if (!feuilleLoisir.hidden) fermerFicheLoisir();
 });
 
 // Modifier le loisir ouvert, puis tout réafficher
@@ -455,10 +472,29 @@ function creerLigneSimple(texte, quandOnSupprime, avant, quandOnModifie) {
   return ligne;
 }
 
+// « Je pratique depuis 3 semaines · 12 séances »
+function resumeLoisir(loisir) {
+  const n = loisir.essais.length;
+  const premiere = [...loisir.essais].sort((a, b) => a.date.localeCompare(b.date))[0];
+  const depuis = premiere ? Math.round((texteEnDate(aujourdhuiEnTexte()) - texteEnDate(premiere.date)) / 86400000) : 0;
+  const duree = depuis < 14 ? `${depuis || 1} jour${depuis > 1 ? "s" : ""}` : depuis < 60 ? `${Math.round(depuis / 7)} semaines` : `${Math.round(depuis / 30)} mois`;
+  const minutes = loisir.essais.reduce((t, e) => t + (Number(e.duree) || 0), 0);
+  const temps = minutes ? ` · ${minutes >= 60 ? `${Math.floor(minutes / 60)} h${minutes % 60 ? ` ${minutes % 60}` : ""}` : `${minutes} min`} en tout` : "";
+  if (loisir.etape === "adopte") return n ? `Je pratique depuis ${duree} · ${n} séance${n > 1 ? "s" : ""}${temps}` : "Je pratique";
+  if (loisir.etape === "test") return n ? `En test · ${n} essai${n > 1 ? "s" : ""}` : "En test";
+  if (loisir.etape === "range") return "Pas pour moi, sans regret";
+  return "J'ai envie d'essayer";
+}
+
 function afficherFicheLoisir() {
   const loisir = loisirDe(loisirOuvert);
   if (!loisir) return;
   document.getElementById("loisir-titre").textContent = loisir.nom;
+  document.getElementById("loisir-nom-page").textContent = loisir.nom;
+  document.getElementById("loisir-resume-page").textContent = resumeLoisir(loisir);
+  // Le petit ciel prend la couleur de l'étape
+  const ciel = document.querySelector("#loisir .ciel-ecran");
+  if (ciel) ciel.style.background = `linear-gradient(160deg, ${ETAPES_LOISIR[loisir.etape].couleur}, #b9a6ee)`;
   document.getElementById("loisir-etape").value = loisir.etape;
   const menuType = document.getElementById("loisir-type");
   menuType.replaceChildren();
@@ -609,6 +645,30 @@ function afficherEssais(loisir) {
   document.getElementById("compte-essais").textContent = loisir.essais.length ? `· ${loisir.essais.length}` : "";
   const zone = document.getElementById("liste-essais");
   zone.replaceChildren();
+  // Mon avancement en photos : la frise des séances avec photo, de la plus ancienne à la plus récente
+  const avecPhoto = [...loisir.essais].filter((e) => e.photoId).sort((a, b) => a.date.localeCompare(b.date));
+  if (avecPhoto.length >= 2) {
+    const frise = document.createElement("div");
+    frise.classList.add("frise-photos");
+    const titre = document.createElement("p");
+    titre.classList.add("etiquette");
+    titre.textContent = "Mon avancement en photos";
+    const bande = document.createElement("div");
+    bande.classList.add("frise-photos-bande");
+    avecPhoto.forEach((e) => {
+      const fig = document.createElement("figure");
+      const img = document.createElement("img");
+      img.alt = "";
+      afficherPhoto(img, e.photoId);
+      const date = document.createElement("figcaption");
+      date.textContent = formaterDate(e.date, false);
+      fig.append(img, date);
+      bande.appendChild(fig);
+    });
+    frise.append(titre, bande);
+    zone.appendChild(frise);
+    requestAnimationFrame(() => (bande.scrollLeft = bande.scrollWidth)); // la plus récente en vue
+  }
   [...loisir.essais]
     .sort((a, b) => b.date.localeCompare(a.date))
     .forEach((essai) => {
@@ -720,7 +780,7 @@ function ouvrirSeance(loisirId) {
 function fermerSeance() {
   feuilleSeance.hidden = true;
   // la fiche du loisir peut être encore ouverte dessous : on garde le voile pour elle
-  voile.hidden = feuilleLoisir.hidden;
+  voile.hidden = true;
 }
 
 function dessinerChoixSeance() {
@@ -841,7 +901,7 @@ document.getElementById("garder-seance").addEventListener("click", () => {
   }
   sauvegarderAtelier();
   afficherAtelier();
-  if (!feuilleLoisir.hidden) afficherFicheLoisir();
+  if (ficheLoisirOuverte()) afficherFicheLoisir();
   fermerSeance();
   const etoiles = seance.etapesFinies.length;
   montrerPetitMessage(
@@ -877,6 +937,47 @@ function afficherProjetsLoisir(loisir) {
   [...loisir.projets]
     .sort((a, b) => Number(Boolean(a.fini)) - Number(Boolean(b.fini)))
     .forEach((projet) => zone.appendChild(creerCarteProjet(loisir, projet)));
+}
+
+// La photo du projet : celle que tu as choisie, sinon la dernière photo d'une séance du projet
+function photoDuProjet(loisir, projet) {
+  if (projet.photoId) return projet.photoId;
+  const seance = [...loisir.essais].filter((e) => e.projetId === projet.id && e.photoId).sort((a, b) => b.date.localeCompare(a.date))[0];
+  return seance ? seance.photoId : "";
+}
+
+function creerCouvertureProjet(loisir, projet) {
+  const zone = document.createElement("label");
+  zone.classList.add("couverture-projet");
+  const champ = document.createElement("input");
+  champ.type = "file";
+  champ.accept = "image/*";
+  champ.hidden = true;
+  champ.addEventListener("change", async () => {
+    const fichier = champ.files[0];
+    if (!fichier) return;
+    try {
+      const id = await enregistrerPhoto(fichier);
+      changerLoisir(() => (projet.photoId = id));
+    } catch (erreur) {
+      montrerPetitMessage("La photo n'a pas pu être gardée");
+    }
+  });
+  zone.appendChild(champ);
+  const idPhoto = photoDuProjet(loisir, projet);
+  if (idPhoto) {
+    const img = document.createElement("img");
+    img.alt = `Photo de ${projet.nom}`;
+    afficherPhoto(img, idPhoto);
+    const changer = document.createElement("span");
+    changer.classList.add("couverture-changer");
+    changer.append(creerIcone("camera"), "Changer");
+    zone.append(img, changer);
+  } else {
+    zone.classList.add("couverture-vide");
+    zone.append(creerIcone("camera"), "Une photo du projet");
+  }
+  return zone;
 }
 
 function creerCarteProjet(loisir, projet) {
@@ -920,7 +1021,10 @@ function creerCarteProjet(loisir, projet) {
       }),
     ),
   );
+  carte.prepend(creerCouvertureProjet(loisir, projet));
   carte.appendChild(haut);
+  const infos = creerInfosProjet(loisir, projet);
+  if (infos) carte.appendChild(infos);
 
   // Les étapes : une étoile à toucher pour l'allumer
   const etapes = document.createElement("div");
@@ -1393,7 +1497,6 @@ function remplirChoixLoisirs(choisi) {
 document.getElementById("planifier-loisir").addEventListener("click", () => {
   const loisir = loisirDe(loisirOuvert);
   const etape = loisir.etapes.find((e) => !e.fait);
-  fermerFicheLoisir();
   ouvrirFeuilleElement(null, { type: "evenement", date: prochainWeekend() }); // agenda-feuille.js
   document.getElementById("element-titre").value = etape ? `${loisir.nom} : ${etape.nom}` : `${loisir.nom}`;
 });
@@ -1530,3 +1633,63 @@ document.getElementById("loisir-titre-bouton").addEventListener("click", () => {
     enregistrer: (v) => changerLoisir((l) => (l.nom = v.nom || l.nom)),
   });
 });
+
+
+// ---------- v77 : les infos d'un projet, selon le loisir ----------
+// Crochet : patron, fil, taille du crochet · Coloriage : livre ou page, crayons, palette
+// Bricolage : matériaux, outils, dimensions, coût. Les autres loisirs n'en ont pas besoin.
+const INFOS_PROJET = [
+  [/crochet|tricot|couture|broderie/i, [["patron", "Patron"], ["fil", "Fil"], ["outil", "Crochet (taille)"]]],
+  [/coloriage|dessin|aquarelle|peinture/i, [["support", "Livre ou page"], ["outils", "Crayons ou feutres"], ["palette", "Palette"]]],
+  [/brico|travaux|menuiserie|d[eé]co|r[eé]novation/i, [["materiaux", "Matériaux"], ["outils", "Outils"], ["mesures", "Dimensions"], ["cout", "Coût du matériel"]]],
+];
+
+function champsInfosProjet(loisir) {
+  const trouve = INFOS_PROJET.find(([motif]) => motif.test(loisir.nom));
+  return trouve ? trouve[1] : null;
+}
+
+function creerInfosProjet(loisir, projet) {
+  const champs = champsInfosProjet(loisir);
+  if (!champs) return null;
+  if (!projet.infos) projet.infos = {};
+  const remplis = champs.filter(([cle]) => projet.infos[cle]);
+  const zone = document.createElement("button");
+  zone.type = "button";
+  zone.classList.add("infos-projet");
+  if (!remplis.length) {
+    zone.classList.add("infos-projet-vides");
+    zone.textContent = `＋ Les infos (${champs.map(([, nom]) => nom.toLowerCase()).slice(0, 3).join(", ")}…)`;
+  } else {
+    remplis.forEach(([cle, nom]) => {
+      const ligne = document.createElement("span");
+      ligne.classList.add("ligne-infos-projet");
+      const n = document.createElement("span");
+      n.textContent = nom;
+      const v = document.createElement("strong");
+      v.textContent = projet.infos[cle];
+      ligne.append(n, v);
+      zone.appendChild(ligne);
+    });
+  }
+  zone.addEventListener("click", () =>
+    ouvrirEdition({
+      titre: "Les infos du projet",
+      champs: champs.map(([cle, nom]) => ({ cle, nom, valeur: projet.infos[cle] || "" })),
+      enregistrer: (v) =>
+        changerLoisir(() => {
+          projet.infos = { ...projet.infos, ...v };
+        }),
+    }),
+  );
+  return zone;
+}
+
+// Les loisirs de Wilya arrivent dans l'atelier (une seule fois, et jamais chez une nouvelle personne)
+if (!atelier.v77 && typeof PREMIERE_VISITE !== "undefined" && !PREMIERE_VISITE) {
+  [["Crochet", /crochet/i], ["Coloriage", /coloriage/i], ["Bricolage et travaux manuels", /brico|travaux manuels/i]].forEach(([nom, motif]) => {
+    if (!atelier.loisirs.some((l) => motif.test(l.nom))) nouveauLoisir(nom, "main");
+  });
+  atelier.v77 = true;
+  sauvegarderAtelier();
+}

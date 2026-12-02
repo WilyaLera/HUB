@@ -11,9 +11,14 @@
 // notes : [{ id, titre, type ("texte" | "liste"), texte, items: [{ id, texte, fait }],
 //            couleur, epinglee, archivee, evenementId, creeLe, modifieLe }]
 
-const COULEURS_NOTES = ["#F3E6DC", "#F1E1B8", "#DEE7CF", "#DCE8EF", "#EADDF0", "#F4D9D3"];
+// v77 : des post-it aux couleurs du ciel (pêche, miel, menthe, pervenche, lavande, rose)
+const COULEURS_NOTES = ["#FDEBD9", "#FFF3CF", "#E3F3EA", "#E6EEFB", "#EFE8FD", "#FBE3EA"];
+const ANCIENNES_COULEURS_NOTES = { "#F3E6DC": "#FDEBD9", "#F1E1B8": "#FFF3CF", "#DEE7CF": "#E3F3EA", "#DCE8EF": "#E6EEFB", "#EADDF0": "#EFE8FD", "#F4D9D3": "#FBE3EA" };
 
 let carnetNotes = charger("notes", { notes: [] });
+carnetNotes.notes.forEach((n) => {
+  if (ANCIENNES_COULEURS_NOTES[n.couleur]) n.couleur = ANCIENNES_COULEURS_NOTES[n.couleur];
+});
 
 function sauvegarderNotes() {
   sauvegarder("notes", carnetNotes);
@@ -71,10 +76,45 @@ function creerCarteNote(note) {
   titre.textContent = note.titre || "Sans titre";
   haut.appendChild(titre);
   if (note.epinglee) haut.appendChild(creerIcone("pin"));
-  const resume = document.createElement("span");
-  resume.classList.add("carte-note-resume");
-  resume.textContent = resumeNote(note);
-  carte.append(haut, resume);
+  carte.appendChild(haut);
+  // v77 : le post-it montre son contenu (les premières cases d'une liste, le début du texte)
+  if (note.type === "liste" && note.items.length) {
+    const liste = document.createElement("span");
+    liste.classList.add("carte-note-items");
+    note.items.slice(0, 4).forEach((item) => {
+      const ligne = document.createElement("span");
+      ligne.classList.add("carte-note-item");
+      ligne.classList.toggle("fait", item.fait);
+      const caseItem = document.createElement("span");
+      caseItem.classList.add("case-note-item");
+      caseItem.setAttribute("role", "checkbox");
+      caseItem.setAttribute("aria-checked", item.fait);
+      caseItem.setAttribute("aria-label", item.texte);
+      caseItem.addEventListener("click", (e) => {
+        e.stopPropagation();
+        item.fait = !item.fait;
+        sauvegarderNotes(); // sans changer la date : le post-it reste à sa place
+        afficherNotes();
+      });
+      const t = document.createElement("span");
+      t.textContent = item.texte;
+      ligne.append(caseItem, t);
+      liste.appendChild(ligne);
+    });
+    if (note.items.length > 4) {
+      const plus = document.createElement("span");
+      plus.classList.add("carte-note-plus");
+      plus.textContent = `+ ${note.items.length - 4} autre${note.items.length - 4 > 1 ? "s" : ""}`;
+      liste.appendChild(plus);
+    }
+    carte.appendChild(liste);
+  } else {
+    const resume = document.createElement("span");
+    resume.classList.add("carte-note-resume");
+    const texte = (note.texte || "").trim();
+    resume.textContent = texte ? (texte.length > 160 ? `${texte.slice(0, 160)}…` : texte) : resumeNote(note);
+    carte.appendChild(resume);
+  }
   const evenement = note.evenementId ? evenementDe(note.evenementId) : null;
   if (evenement) {
     const lien = document.createElement("span");

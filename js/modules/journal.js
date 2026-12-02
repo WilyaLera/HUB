@@ -427,6 +427,81 @@ function afficherCarnetJournal(zone) {
   zone.appendChild(navigation);
 }
 
+// v77 · « Mon ciel » : chaque souvenir du mois devient une étoile, reliées en constellation
+let moisCielJournal = null;
+function afficherCielJournal(zone) {
+  const souvenirs = entreesTriees().filter((e) => e.visibilite !== "moi");
+  if (!moisCielJournal) moisCielJournal = aujourdhuiEnTexte().slice(0, 7);
+  const navigation = document.createElement("div");
+  navigation.classList.add("nav-semaine-repas");
+  const changerMois = (pas) => {
+    const d = texteEnDate(`${moisCielJournal}-01`);
+    d.setMonth(d.getMonth() + pas);
+    moisCielJournal = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+    afficherJournal();
+  };
+  const precedent = document.createElement("button");
+  precedent.type = "button";
+  precedent.classList.add("bouton-rond");
+  precedent.setAttribute("aria-label", "Mois précédent");
+  precedent.appendChild(creerIcone("chevron-left"));
+  precedent.addEventListener("click", () => changerMois(-1));
+  const nom = document.createElement("p");
+  nom.textContent = majuscule(texteEnDate(`${moisCielJournal}-01`).toLocaleDateString("fr-FR", { month: "long", year: "numeric" }));
+  const suivant = document.createElement("button");
+  suivant.type = "button";
+  suivant.classList.add("bouton-rond");
+  suivant.setAttribute("aria-label", "Mois suivant");
+  suivant.appendChild(creerIcone("chevron-right"));
+  suivant.addEventListener("click", () => changerMois(1));
+  suivant.disabled = moisCielJournal >= aujourdhuiEnTexte().slice(0, 7);
+  navigation.append(precedent, nom, suivant);
+  zone.appendChild(navigation);
+
+  const duMois = souvenirs.filter((e) => e.date.startsWith(moisCielJournal)).sort((a, b) => a.date.localeCompare(b.date));
+  const ciel = document.createElement("div");
+  ciel.classList.add("ciel-journal");
+  const largeur = 340;
+  const hauteur = 260;
+  const nbJours = new Date(Number(moisCielJournal.slice(0, 4)), Number(moisCielJournal.slice(5, 7)), 0).getDate();
+  const points = duMois.map((e, i) => {
+    const jour = Number(e.date.slice(8, 10));
+    const graine = [...`${e.id}${e.date}`].reduce((s, c, k) => s + c.charCodeAt(0) * (k + 1), 0);
+    const hasard = Math.abs(Math.sin(graine) * 10000) % 1;
+    return {
+      e,
+      x: 24 + ((jour - 1) / Math.max(1, nbJours - 1)) * (largeur - 48),
+      y: 36 + hasard * (hauteur - 72),
+      r: e.photo ? 11 : 8,
+    };
+  });
+  let traits = "";
+  for (let i = 1; i < points.length; i++) traits += `<line x1="${points[i - 1].x}" y1="${points[i - 1].y}" x2="${points[i].x}" y2="${points[i].y}"/>`;
+  const fond = Array.from({ length: 26 }, (_, i) => `<circle cx="${(i * 97) % largeur}" cy="${(i * 61) % hauteur}" r="${i % 3 ? 0.9 : 1.4}"/>`).join("");
+  const etoile = (x, y, r) => `M${x} ${y - r}C${x + r * 0.15} ${y - r * 0.15} ${x + r * 0.15} ${y - r * 0.15} ${x + r} ${y}C${x + r * 0.15} ${y + r * 0.15} ${x + r * 0.15} ${y + r * 0.15} ${x} ${y + r}C${x - r * 0.15} ${y + r * 0.15} ${x - r * 0.15} ${y + r * 0.15} ${x - r} ${y}C${x - r * 0.15} ${y - r * 0.15} ${x - r * 0.15} ${y - r * 0.15} ${x} ${y - r}Z`;
+  ciel.innerHTML = `<svg viewBox="0 0 ${largeur} ${hauteur}" role="img" aria-label="${duMois.length} souvenir${duMois.length > 1 ? "s" : ""} ce mois-ci"><g class="poussiere-ciel">${fond}</g><g class="traits-ciel">${traits}</g></svg>`;
+  const svg = ciel.querySelector("svg");
+  points.forEach(({ e, x, y, r }) => {
+    const lien = document.createElementNS("http://www.w3.org/2000/svg", "g");
+    lien.classList.add("etoile-souvenir");
+    lien.setAttribute("tabindex", "0");
+    lien.setAttribute("role", "button");
+    lien.setAttribute("aria-label", `${texteDateJournal(e.date)} : ${e.texte || e.reponse || "un souvenir"}`);
+    lien.innerHTML = `<circle cx="${x}" cy="${y}" r="${r + 10}" fill="transparent"/><path d="${etoile(x, y, r)}"/>`;
+    const ouvrir = () => ouvrirSouvenir(e.id);
+    lien.addEventListener("click", ouvrir);
+    lien.addEventListener("keydown", (ev) => ev.key === "Enter" && ouvrir());
+    svg.appendChild(lien);
+  });
+  zone.appendChild(ciel);
+  const legende = document.createElement("p");
+  legende.classList.add("sous-titre", "petit", "legende-ciel-journal");
+  legende.textContent = duMois.length
+    ? `${duMois.length} souvenir${duMois.length > 1 ? "s" : ""}, ${duMois.length} étoile${duMois.length > 1 ? "s" : ""}. Touche une étoile pour retrouver son souvenir.`
+    : "Ton ciel de ce mois attend sa première étoile : un souvenir suffit.";
+  zone.appendChild(legende);
+}
+
 function afficherMurJournal(zone) {
   const souvenirs = entreesTriees().filter((e) => e.visibilite !== "moi").reverse();
   if (!moisMur) moisMur = souvenirs.length ? souvenirs[0].date.slice(0, 7) : aujourdhuiEnTexte().slice(0, 7);
@@ -833,6 +908,7 @@ function afficherJournal() {
   if (remonte) zone.appendChild(remonte);
   afficherProposes(zone);
   if (journal.vue === "mur") afficherMurJournal(zone);
+  else if (journal.vue === "ciel") afficherCielJournal(zone);
   else afficherCarnetJournal(zone);
 }
 

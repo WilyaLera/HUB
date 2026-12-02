@@ -834,14 +834,103 @@ function creerCarteAchat(envie) {
   return carte;
 }
 
-function creerSectionAchats(titre, liste) {
-  const carte = document.createElement("article");
-  carte.classList.add("carte");
-  const h2 = document.createElement("h2");
-  h2.textContent = titre;
-  carte.appendChild(h2);
-  liste.forEach((envie) => carte.appendChild(creerCarteAchat(envie)));
+// v77 : chaque envie devient une petite carte (son dessin, son prix, ce qui est mis de côté) ;
+// on la touche pour voir son étape et ses boutons
+function avancementEnvie(envie) {
+  if (envie.statut === "epargne") {
+    const projet = typeof budget !== "undefined" && budget.epargne ? budget.epargne.projets.find((p) => p.id === envie.projetId) : null;
+    if (projet && projet.objectif) {
+      const pc = Math.min(100, Math.round((projet.dejaDeCote / projet.objectif) * 100));
+      return { pc, texte: `${pc} % mis de côté` };
+    }
+    return { pc: 0, texte: "J'économise" };
+  }
+  if (envie.statut === "murir") {
+    const total = Math.max(1, Math.round((texteEnDate(envie.finDelai) - texteEnDate(envie.dateAjout)) / UN_JOUR));
+    const reste = joursAvant(envie.finDelai);
+    return { pc: Math.round(((total - reste) / total) * 100), texte: `Ça mûrit · encore ${reste} j` };
+  }
+  return { pc: 100, texte: "Prête ✦" };
+}
+
+function creerVignetteEnvie(envie) {
+  const carte = document.createElement("button");
+  carte.type = "button";
+  carte.classList.add("vignette-envie", `vignette-envie-${envie.statut}`);
+  const dessin = document.createElement("span");
+  dessin.classList.add("dessin-envie");
+  if (envie.photoId && typeof afficherPhoto === "function") {
+    const img = document.createElement("img");
+    img.alt = "";
+    afficherPhoto(img, envie.photoId);
+    dessin.appendChild(img);
+  } else dessin.appendChild(creerIcone(envie.statut === "epargne" ? "piggy-bank" : envie.statut === "murir" ? "hourglass" : "gift"));
+  const texte = document.createElement("span");
+  texte.classList.add("texte-vignette-envie");
+  const nom = document.createElement("strong");
+  nom.textContent = envie.nom;
+  texte.appendChild(nom);
+  if (envie.prix) {
+    const prix = document.createElement("span");
+    prix.classList.add("sous-titre", "petit");
+    prix.textContent = formaterMontant(envie.prix);
+    texte.appendChild(prix);
+  }
+  const { pc, texte: etat } = avancementEnvie(envie);
+  const barre = document.createElement("span");
+  barre.classList.add("barre-envie");
+  const remplie = document.createElement("span");
+  remplie.style.width = `${pc}%`;
+  barre.appendChild(remplie);
+  const legende = document.createElement("span");
+  legende.classList.add("legende-envie");
+  legende.textContent = etat;
+  carte.append(dessin, texte, barre, legende);
+  if (envie.coeurs) carte.appendChild(creerCoeurs(envie.coeurs));
+  carte.addEventListener("click", () => ouvrirEtapeEnvie(envie));
   return carte;
+}
+
+// La feuille d'une envie : sa carte complète (étape, conseil du budget, boutons), et sa photo
+function ouvrirEtapeEnvie(envie) {
+  const contenu = document.createElement("div");
+  contenu.classList.add("etape-envie");
+  const carte = creerCarteAchat(envie);
+  carte.querySelectorAll("button").forEach((b) => b.addEventListener("click", () => fermerFeuilleLivre()));
+  const photo = document.createElement("label");
+  photo.classList.add("photo-envie");
+  const entree = document.createElement("input");
+  entree.type = "file";
+  entree.accept = "image/*";
+  entree.hidden = true;
+  entree.addEventListener("change", async () => {
+    const fichier = entree.files[0];
+    if (!fichier) return;
+    try {
+      envie.photoId = await enregistrerPhoto(fichier);
+      sauvegarderEnvies();
+      afficherEnvies();
+      ouvrirEtapeEnvie(envie);
+    } catch (e) {
+      montrerPetitMessage("Cette image n'a pas pu être lue");
+    }
+  });
+  photo.append(entree, creerIcone("camera"), envie.photoId ? "Changer la photo ou le dessin" : "Ajouter une photo ou ton dessin");
+  contenu.append(carte, photo);
+  ouvrirFeuilleLivre("Mon envie", contenu);
+}
+
+function creerSectionAchats(titre, liste) {
+  const section = document.createElement("section");
+  section.classList.add("section-envies");
+  const h2 = document.createElement("h2");
+  h2.classList.add("titre-section-envies");
+  h2.textContent = titre;
+  const grille = document.createElement("div");
+  grille.classList.add("grille-envies");
+  liste.forEach((envie) => grille.appendChild(creerVignetteEnvie(envie)));
+  section.append(h2, grille);
+  return section;
 }
 
 function afficherAchats() {
@@ -851,6 +940,34 @@ function afficherAchats() {
   const pretes = achats("prete");
   const murir = achats("murir");
   const epargne = achats("epargne");
+  // Le petit mot doux : une envie prête qui tient dans le budget
+  const offrable = pretes.find((e) => /tient dans ton bocal/.test(conseilBudget(e))) || epargne.find((e) => avancementEnvie(e).pc >= 100);
+  if (offrable) {
+    const mot = document.createElement("p");
+    mot.classList.add("mot-envie-prete");
+    const fort = document.createElement("strong");
+    fort.textContent = offrable.nom;
+    mot.append(fort, " : c'est prêt, tu peux te l'offrir ✶");
+    zone.appendChild(mot);
+  }
+  // Le formulaire passe sous les cartes, replié en « ＋ Une nouvelle envie » quand il y en a déjà
+  const form = document.getElementById("form-achat");
+  const enCours = pretes.length + murir.length + epargne.length;
+  zone.after(form);
+  form.classList.toggle("form-achat-replie", enCours > 0 && !form.classList.contains("ouvert"));
+  if (!form.dataset.pliable) {
+    form.dataset.pliable = "1";
+    const titre = form.querySelector("h2");
+    titre.setAttribute("role", "button");
+    titre.tabIndex = 0;
+    titre.addEventListener("click", () => {
+      if (!form.classList.contains("form-achat-replie") && !form.classList.contains("ouvert")) return;
+      form.classList.toggle("ouvert");
+      form.classList.toggle("form-achat-replie", !form.classList.contains("ouvert"));
+      if (form.classList.contains("ouvert")) document.getElementById("achat-nom").focus();
+    });
+  }
+  form.querySelector("h2").textContent = enCours ? "＋ Une nouvelle envie" : "Une envie ?";
   if (pretes.length) zone.appendChild(creerSectionAchats("Toujours envie ?", pretes));
   if (murir.length) zone.appendChild(creerSectionAchats("Ça mûrit", murir));
   if (epargne.length) zone.appendChild(creerSectionAchats("J'économise", epargne));

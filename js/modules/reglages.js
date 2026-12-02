@@ -17,7 +17,7 @@ const FAMILLES_REGLAGES = [
   ["agenda", "Agenda", "Catégories, jours fériés, résumé du jour", ["carte-reglages-agenda"]],
   ["repas", "Repas & courses", "Moments des repas, batch, rayons", ["carte-reglages-repas", "carte-rayons"]],
   ["budget", "Budget & envies", "Organisation du budget, envies", ["carte-reglages", "carte-reglages-envies"]],
-  ["journal", "Journal & loisirs", "Mon journal, mon atelier", ["carte-reglages-journal", "carte-reglages-atelier"]],
+  ["journal", "Journal, loisirs & livres", "Mon journal, mon atelier, mes livres", ["carte-reglages-journal", "carte-reglages-atelier", "carte-reglages-livres"]],
 ];
 
 const ecranReglages = document.getElementById("reglages");

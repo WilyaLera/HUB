@@ -248,11 +248,40 @@ document.getElementById("modifier-placard").addEventListener("click", () => {
   afficherPlacard();
 });
 
+// La couleur de ce qu'il y a dans le pot (café brun, thé vert…), sinon une nuance douce
+const COULEURS_CONTENU = [
+  [/caf[eé]|chocolat|cacao|sauce soja|vinaigre balsamique/i, "#9c6b4e"],
+  [/th[eé]|herbes|basilic|persil|matcha|petits pois|haricots/i, "#a8d5b5"],
+  [/riz|farine|sucre|sel|lait|levure|maïzena|cr[eè]me|yaourt/i, "#fbf1dc"],
+  [/p[aâ]tes|orzo|nouilles|chapelure|c[eé]r[eé]ales|flocons|biscuits|miel|ma[iï]s|beurre|fromage|parmesan|huile/i, "#f2d38b"],
+  [/curry|paprika|cumin|moutarde|curcuma/i, "#e7b24a"],
+  [/lentilles|tomate|ketchup|confiture|jambon|piment/i, "#f2a98e"],
+];
+function couleurDuContenu(article, rangement) {
+  const trouve = COULEURS_CONTENU.find(([motif]) => motif.test(article.nom));
+  return trouve ? trouve[1] : rangement.couleur;
+}
+
+// Les étagères du placard épicerie se rangent d'elles-mêmes : sucré, salé, épices, conserves…
+const ETAGERES_DEVINEES = [
+  ["Le petit-déjeuner et le sucré", /caf[eé]|th[eé]|chocolat|sucre|miel|confiture|biscuits|c[eé]r[eé]ales|flocons|lait\b|levure|maïzena|farine/i],
+  ["Les féculents", /riz|p[aâ]tes|orzo|nouilles|chapelure|semoule|quinoa|lentilles|pois chiches/i],
+  ["Les épices", /sel|poivre|paprika|cumin|curry|herbes|ail|oignons|curcuma|cannelle/i],
+  ["Les conserves", /tomates|concentr[eé]|thon|ma[iï]s|lait de coco|bouillon|bo[iî]te/i],
+  ["Les sauces et les huiles", /huile|vinaigre|sauce|moutarde|ketchup|mayonnaise/i],
+];
+function etagereDe(article) {
+  if (article.etagere) return article.etagere;
+  // Les conserves d'abord : « lait de coco » n'est pas du lait du petit-déjeuner
+  const trouve = [ETAGERES_DEVINEES[3], ...ETAGERES_DEVINEES].find(([, motif]) => motif.test(article.nom));
+  return trouve ? trouve[0] : "Le reste";
+}
+
 function creerPot(article, rangement) {
   const bouton = document.createElement("button");
   bouton.type = "button";
   bouton.classList.add("pot", `pot-${article.forme || "bocal"}`, `pot-etat-${article.etat}`);
-  bouton.style.setProperty("--couleur-pot", rangement.couleur);
+  bouton.style.setProperty("--couleur-pot", couleurDuContenu(article, rangement));
   bouton.style.setProperty("--remplissage", `${REMPLISSAGE[article.etat]}%`);
   const etat = ETATS_PLACARD.find(([code]) => code === article.etat)[1];
   bouton.setAttribute("aria-label", `${article.nom} : ${etat}. Toucher pour changer.`);
@@ -307,31 +336,85 @@ function afficherRangements(zone) {
   if (modePlacardModifier) zone.appendChild(creerFormRangement());
 }
 
-function afficherEtageres(zone, rangement) {
-  const retour = document.createElement("button");
-  retour.type = "button";
-  retour.classList.add("lien", "lien-retour-placard");
-  retour.append(creerIcone("chevron-left"), "Tous les rangements");
-  retour.addEventListener("click", () => {
-    rangementOuvert = null;
-    afficherPlacard();
+function creerOngletsRangements(zone, rangement) {
+  const onglets = document.createElement("div");
+  onglets.classList.add("onglets-placard");
+  placard.rangements.forEach((r) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.classList.add("onglet-placard");
+    b.classList.toggle("choisi", r.id === rangement.id);
+    b.setAttribute("aria-pressed", r.id === rangement.id);
+    b.style.setProperty("--couleur-rangement", r.couleur);
+    b.append(majuscule(r.nom.replace(/^Placard\s+/i, "")));
+    const manque = aRacheter(r.id).length;
+    if (manque) {
+      const point = document.createElement("span");
+      point.classList.add("point-onglet-placard");
+      point.setAttribute("aria-label", `${manque} à racheter`);
+      b.appendChild(point);
+    }
+    b.addEventListener("click", () => {
+      rangementOuvert = r.id;
+      afficherPlacard();
+    });
+    onglets.appendChild(b);
   });
-  const titre = document.createElement("h2");
-  titre.classList.add("titre-rangement");
-  titre.textContent = rangement.nom;
-  zone.append(retour, titre);
+  zone.appendChild(onglets);
+}
+
+function afficherEtageres(zone, rangement) {
+  creerOngletsRangements(zone, rangement);
+  const articles = placard.articles.filter((a) => a.rangementId === rangement.id);
+
+  // « Presque fini » : ce qui manque ici, et le chemin vers les courses
+  const manque = articles.filter((a) => a.etat !== "la");
+  if (manque.length && !modePlacardModifier) {
+    const bandeau = document.createElement("div");
+    bandeau.classList.add("bandeau-presque-fini");
+    const texte = document.createElement("span");
+    const fort = document.createElement("strong");
+    fort.textContent = "Presque fini : ";
+    texte.append(fort, manque.map((a) => a.nom.toLowerCase()).slice(0, 4).join(", ") + (manque.length > 4 ? "…" : ""));
+    bandeau.appendChild(texte);
+    if (typeof moduleActif !== "function" || moduleActif("courses")) {
+      const aller = document.createElement("button");
+      aller.type = "button";
+      aller.classList.add("lien");
+      aller.textContent = "Aux courses ›";
+      aller.addEventListener("click", () => afficherEcran("courses"));
+      bandeau.appendChild(aller);
+    }
+    zone.appendChild(bandeau);
+  }
 
   const meuble = document.createElement("div");
   meuble.classList.add("etageres");
   meuble.style.setProperty("--couleur-rangement", rangement.couleur);
-  const articles = placard.articles.filter((a) => a.rangementId === rangement.id);
   if (articles.length === 0) meuble.appendChild(creerMessageVide("Rien ici pour l'instant."));
-  // Une étagère toutes les 3 étiquettes
-  for (let i = 0; i < articles.length; i += 3) {
-    const etagere = document.createElement("div");
-    etagere.classList.add("etagere");
-    articles.slice(i, i + 3).forEach((a) => etagere.appendChild(modePlacardModifier ? creerLigneModifier(a) : creerPot(a, rangement)));
-    meuble.appendChild(etagere);
+  if (modePlacardModifier) {
+    articles.forEach((a) => meuble.appendChild(creerLigneModifier(a)));
+  } else {
+    // Les étagères (devinées pour l'épicerie), puis une rangée toutes les 4 étiquettes
+    const groupes = {};
+    articles.forEach((a) => (groupes[etagereDe(a)] = groupes[etagereDe(a)] || []).push(a));
+    const noms = Object.keys(groupes);
+    const avecTitres = noms.length > 1;
+    [...ETAGERES_DEVINEES.map(([n]) => n), "Le reste", ...noms].filter((n, i, t) => groupes[n] && t.indexOf(n) === i).forEach((nom) => {
+      if (avecTitres) {
+        const t = document.createElement("p");
+        t.classList.add("titre-etagere");
+        t.textContent = nom;
+        meuble.appendChild(t);
+      }
+      const liste = groupes[nom];
+      for (let i = 0; i < liste.length; i += 4) {
+        const etagere = document.createElement("div");
+        etagere.classList.add("etagere");
+        liste.slice(i, i + 4).forEach((a) => etagere.appendChild(creerPot(a, rangement)));
+        meuble.appendChild(etagere);
+      }
+    });
   }
   zone.appendChild(meuble);
   if (!modePlacardModifier) {
@@ -342,6 +425,7 @@ function afficherEtageres(zone, rangement) {
   } else {
     zone.appendChild(creerFormArticle(rangement.id));
     zone.appendChild(creerModifierRangement(rangement));
+    zone.appendChild(creerFormRangement());
   }
   if (rangement.id === "congel" || /cong[eé]l/i.test(rangement.nom)) zone.appendChild(creerPlatsPrets());
 }
@@ -684,7 +768,8 @@ function afficherPlacard() {
   const resume = total ? `${total} chose${total > 1 ? "s" : ""} à racheter` : "Tout est là 🌱";
   document.getElementById("placard-resume").textContent = resume;
   document.getElementById("foyer-placard-resume").textContent = total ? resume : "Ce qu'il y a, ce qui manque";
-  const rangement = rangementOuvert ? rangementDe(rangementOuvert) : null;
+  const rangement = (rangementOuvert && rangementDe(rangementOuvert)) || placard.rangements[0];
+  document.querySelector(".legende-placard")?.toggleAttribute("hidden", placard.vue !== "liste");
   if (placard.vue === "liste") afficherListePlacard(zone);
   else if (rangement) afficherEtageres(zone, rangement);
   else afficherRangements(zone);

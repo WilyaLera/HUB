@@ -84,6 +84,64 @@ function creerFleche(texte, etiquette, desactive, quandOnTouche) {
   return bouton;
 }
 
+// La poignée : on attrape la ligne et on la glisse à sa place.
+// (Au clavier : la poignée prend le focus, et les flèches ↑ ↓ déplacent la carte.)
+function creerPoignee(ligne, code, nom) {
+  const poignee = document.createElement("button");
+  poignee.type = "button";
+  poignee.classList.add("poignee-carte");
+  poignee.setAttribute("aria-label", `Déplacer ${nom} (glisse, ou flèches haut et bas)`);
+  poignee.appendChild(creerIcone("grip-vertical"));
+  poignee.addEventListener("keydown", (e) => {
+    if (e.key !== "ArrowUp" && e.key !== "ArrowDown") return;
+    e.preventDefault();
+    deplacerCarte(code, e.key === "ArrowUp" ? -1 : 1);
+    const meme = listeCartesAccueil.querySelector(`[data-code="${code}"] .poignee-carte`);
+    if (meme) meme.focus();
+  });
+  poignee.addEventListener("pointerdown", (e) => {
+    e.preventDefault();
+    poignee.setPointerCapture(e.pointerId);
+    const lignes = [...listeCartesAccueil.querySelectorAll(".ligne-carte-accueil")];
+    const depart = lignes.indexOf(ligne);
+    const hauteur = ligne.getBoundingClientRect().height;
+    const y0 = e.clientY;
+    let arrivee = depart;
+    ligne.classList.add("en-deplacement");
+    const bouger = (ev) => {
+      const dy = ev.clientY - y0;
+      ligne.style.transform = `translateY(${dy}px)`;
+      arrivee = Math.max(0, Math.min(lignes.length - 1, depart + Math.round(dy / hauteur)));
+      // les autres lignes se poussent pour faire la place
+      lignes.forEach((autre, k) => {
+        if (autre === ligne) return;
+        let decalage = 0;
+        if (depart < arrivee && k > depart && k <= arrivee) decalage = -hauteur;
+        if (depart > arrivee && k < depart && k >= arrivee) decalage = hauteur;
+        autre.style.transform = decalage ? `translateY(${decalage}px)` : "";
+      });
+    };
+    const lacher = () => {
+      poignee.removeEventListener("pointermove", bouger);
+      poignee.removeEventListener("pointerup", lacher);
+      poignee.removeEventListener("pointercancel", lacher);
+      lignes.forEach((l) => (l.style.transform = ""));
+      ligne.classList.remove("en-deplacement");
+      if (arrivee === depart) return;
+      // l'ordre suit les lignes affichées (les cartes de modules éteints gardent leur place à la fin)
+      const visibles = lignes.map((l) => l.dataset.code);
+      visibles.splice(arrivee, 0, visibles.splice(depart, 1)[0]);
+      reglagesAccueil.ordre = [...visibles, ...reglagesAccueil.ordre.filter((c) => !visibles.includes(c))];
+      enregistrerAccueil();
+      montrerPetitMessage("C'est rangé ✦");
+    };
+    poignee.addEventListener("pointermove", bouger);
+    poignee.addEventListener("pointerup", lacher);
+    poignee.addEventListener("pointercancel", lacher);
+  });
+  return poignee;
+}
+
 function afficherListeCartesAccueil() {
   listeCartesAccueil.replaceChildren();
   const ordre = reglagesAccueil.ordre;
@@ -113,12 +171,8 @@ function afficherListeCartesAccueil() {
     detail.textContent = carte.detail;
     texte.append(nom, detail);
 
-    ligne.append(
-      caseACocher,
-      texte,
-      creerFleche("↑", `Monter ${carte.nom}`, i === 0, () => deplacerCarte(code, -1)),
-      creerFleche("↓", `Descendre ${carte.nom}`, i === ordre.length - 1, () => deplacerCarte(code, 1)),
-    );
+    ligne.dataset.code = code;
+    ligne.append(creerPoignee(ligne, code, carte.nom), caseACocher, texte);
     listeCartesAccueil.appendChild(ligne);
   });
 }
