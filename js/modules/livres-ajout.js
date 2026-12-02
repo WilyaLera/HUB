@@ -81,10 +81,12 @@ async function chercherOpenLibrary(requete) {
 // Google d'abord (meilleur pour retrouver un titre mal tapé et pour les couvertures), Open Library en secours
 async function chercherLivres(requete) {
   let resultats = [];
+  let echecs = 0;
   try {
     resultats = await chercherGoogleBooks(requete);
   } catch (e) {
     resultats = [];
+    echecs++;
   }
   if (resultats.length < 3) {
     try {
@@ -93,13 +95,15 @@ async function chercherLivres(requete) {
       autres.forEach((r) => !deja.has(`${r.titre}|${r.auteur}`.toLowerCase()) && resultats.push(r));
     } catch (e) {
       // pas de réseau, ou la base ne répond pas : on le dira
+      echecs++;
     }
   }
+  if (echecs === 2) throw new Error("bases injoignables");
   return resultats.filter((r) => r.titre);
 }
 
 // La couverture est rangée dans le téléphone (pour l'avoir sans réseau). Si la base refuse, on garde l'adresse.
-async function rangerCouverture(livre) {
+async function rangerCouverture(livre, silencieux) {
   if (!livre.couvertureUrl || livre.couvertureId) return;
   try {
     let adresse = livre.couvertureUrl;
@@ -109,8 +113,10 @@ async function rangerCouverture(livre) {
     const blob = await reponse.blob();
     if (!blob.type.startsWith("image/") || blob.size < 1500) return;
     livre.couvertureId = await enregistrerPhoto(blob);
-    sauvegarderLivres();
-    afficherLivres();
+    if (!silencieux) {
+      sauvegarderLivres();
+      afficherLivres();
+    }
   } catch (e) {
     // on garde couvertureUrl
   }

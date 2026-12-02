@@ -38,7 +38,7 @@ function sauvegarderLivres() {
 
 // Tous les textes du module au même endroit : la version anglaise n'aura qu'à traduire ce bloc
 const TL = {
-  formats: { papier: "Papier", numerique: "Numérique", audio: "Audio" },
+  formats: { papier: "Papier", numerique: "Liseuse", audio: "Audiobook" },
   suivis: { jailu: "Juste « j'ai lu »", pages: "Pages", pourcent: "%", chapitres: "Chapitres", minutes: "Minutes" },
   unites: { pages: "page", pourcent: "%", chapitres: "chapitre", minutes: "minute" },
   statuts: { pile: "Dans ma pile", encours: "En cours", pause: "En pause", lu: "Lu", abandon: "Abandonné", preco: "Précommandé" },
@@ -300,6 +300,12 @@ function afficherLivres() {
     return;
   }
 
+  // Ma bibliothèque : chaque liste à un tap, tout en haut, et une recherche
+  page.appendChild(creerPastillesBibliotheque());
+  page.appendChild(creerRechercheBibliotheque());
+  const sansCouverture = livres.liste.filter((l) => !l.couvertureId && !l.couvertureUrl && !l.couvertureCherchee);
+  if (sansCouverture.length >= 3 || couverturesEnCours) page.appendChild(creerCarteCouvertures(sansCouverture));
+
   // En ce moment
   page.appendChild(titreSectionLivres(TL.enCeMoment, lienSection("＋ Un livre", () => ouvrirAjoutLivre())));
   const enCours = livres.liste.filter((l) => l.statut === "encours");
@@ -348,44 +354,128 @@ function afficherLivres() {
   page.appendChild(titreSectionLivres(TL.joursLecture));
   page.appendChild(creerCalendrierLecture());
 
-  // Les listes
-  const listes = document.createElement("article");
-  listes.classList.add("carte", "listes-livres");
-  const pause = livres.liste.filter((l) => l.statut === "pause");
-  const lus = livres.liste.filter((l) => l.statut === "lu");
-  const abandons = livres.liste.filter((l) => l.statut === "abandon");
-  const sagas = typeof sagasEnCours === "function" ? sagasEnCours() : [];
+}
+
+// ---------- Ma bibliothèque : les listes en pastilles, la recherche, les couvertures ----------
+
+function creerPastillesBibliotheque() {
+  const compte = (s) => livres.liste.filter((l) => l.statut === s).length;
+  const sagas = typeof sagasEnCours === "function" ? sagasEnCours().length : 0;
   const g = typeof grilleBingo === "function" && livres.reglages.bingo ? grilleBingo() : null;
-  const precos = livres.liste.filter((l) => l.statut === "preco");
-  [
-    ["sagas", "library", "Sagas en cours", sagas.length ? sagas.slice(0, 2).map((s) => `${s.nom} ${s.lus}/${s.tomes.length}`).join(" · ") : "Aucune pour l'instant", "#EFE8FD"],
-    ["collections", "heart", "Mes collections", "Coups de cœur · À relire · Kindle…", "#FBE3EA"],
-    ...(g ? [["bingo", "grid-3x3", `Bingo ${anneeBingo()}`, `${Object.keys(g.coches).length} case${Object.keys(g.coches).length > 1 ? "s" : ""} sur 24${lignesBingo(g).length ? " · une ligne ✦" : ""}`, "#FFF3CF"]] : []),
-    ...(precos.length ? [["preco", "calendar-heart", "Précommandés", precos.map((l) => l.titre).slice(0, 2).join(" · "), "#E6EEFB"]] : []),
-    ["pause", "pause", "En pause", pause.length ? pause.map((l) => l.titre).slice(0, 2).join(" · ") : "Aucun livre en pause", "#FDEFD9"],
-    ["lus", "book-check", "Mes livres lus", `${lus.length} livre${lus.length > 1 ? "s" : ""}`, "#E3F3EA"],
-    ["abandon", "book-x", livres.reglages.cimetiere ? "Le cimetière des abandons" : "Laissés de côté", abandons.length ? `${abandons.length} en paix` : "Aucun, pour l'instant", "#E6E3F3"],
-  ].forEach(([code, icone, nom, detail, couleur]) => {
-    const ligne = document.createElement("button");
-    ligne.type = "button";
-    ligne.classList.add("ligne-liste-livres");
-    const pastille = document.createElement("span");
-    pastille.classList.add("pastille-liste-livres");
-    pastille.style.background = couleur;
-    pastille.appendChild(creerIcone(icone));
-    const texte = document.createElement("span");
-    texte.classList.add("ligne-module-texte");
-    const fort = document.createElement("strong");
-    fort.textContent = nom;
-    const sous = document.createElement("span");
-    sous.classList.add("sous-titre", "petit");
-    sous.textContent = detail;
-    texte.append(fort, sous);
-    ligne.append(pastille, texte, creerIcone("chevron-right"));
-    ligne.addEventListener("click", () => ouvrirListeLivres(code));
-    listes.appendChild(ligne);
+  const listes = [
+    ["lus", "book-check", "Lus", compte("lu")],
+    ["pile", "layers", "Ma pile", compte("pile")],
+    ["pause", "pause", "En pause", compte("pause")],
+    ["sagas", "library", "Sagas", sagas],
+    ["collections", "heart", "Collections", null],
+    ...(g ? [["bingo", "grid-3x3", "Bingo", `${Object.keys(g.coches).length}/24`]] : []),
+    ["abandon", livres.reglages.cimetiere ? "ghost" : "book-x", livres.reglages.cimetiere ? "Cimetière" : "Laissés de côté", compte("abandon")],
+    ...(compte("preco") ? [["preco", "calendar-heart", "Précommandés", compte("preco")]] : []),
+  ];
+  const zone = document.createElement("div");
+  zone.classList.add("pastilles-bibliotheque");
+  listes.forEach(([code, icone, nom, n]) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.classList.add("pastille-bibliotheque");
+    b.append(creerIcone(icone), nom);
+    if (n !== null && n !== 0) {
+      const nombre = document.createElement("span");
+      nombre.classList.add("nombre-bibliotheque");
+      nombre.textContent = n;
+      b.appendChild(nombre);
+    }
+    b.addEventListener("click", () => ouvrirListeLivres(code));
+    zone.appendChild(b);
   });
-  page.appendChild(listes);
+  return zone;
+}
+
+let rechercheBibliotheque = "";
+function creerRechercheBibliotheque() {
+  const zone = document.createElement("div");
+  zone.classList.add("recherche-bibliotheque");
+  const champ = document.createElement("input");
+  champ.type = "search";
+  champ.classList.add("champ-note");
+  champ.placeholder = "Chercher dans ma bibliothèque…";
+  champ.setAttribute("aria-label", "Chercher dans ma bibliothèque");
+  champ.value = rechercheBibliotheque;
+  const resultats = document.createElement("div");
+  resultats.classList.add("resultats-bibliotheque");
+  const dessiner = () => {
+    resultats.replaceChildren();
+    const texte = simplifierTexteLivre(rechercheBibliotheque);
+    if (texte.length < 2) return;
+    const trouves = livres.liste.filter((l) => simplifierTexteLivre(`${l.titre} ${l.auteur} ${l.saga ? l.saga.nom : ""}`).includes(texte)).slice(0, 12);
+    if (!trouves.length) resultats.appendChild(creerMessageVide("Pas dans ta bibliothèque. L'ajouter ?"));
+    trouves.forEach((l) => resultats.appendChild(creerLigneLivre(l)));
+    if (window.lucide) lucide.createIcons();
+  };
+  champ.addEventListener("input", () => {
+    rechercheBibliotheque = champ.value;
+    dessiner();
+  });
+  dessiner();
+  zone.append(champ, resultats);
+  return zone;
+}
+
+function simplifierTexteLivre(texte) {
+  return (texte || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
+}
+
+// Les couvertures que l'export n'avait pas : on les cherche une par une dans la base de livres
+let couverturesEnCours = null; // { total, faits, trouves, arret }
+function creerCarteCouvertures(sansCouverture) {
+  const carte = document.createElement("article");
+  carte.classList.add("carte", "carte-couvertures");
+  const texte = document.createElement("p");
+  if (couverturesEnCours) {
+    texte.textContent = `Je cherche les couvertures… ${couverturesEnCours.faits} / ${couverturesEnCours.total} (${couverturesEnCours.trouves} trouvées)`;
+    carte.append(texte, creerBoutonLivre("Arrêter", false, () => (couverturesEnCours.arret = true)));
+  } else {
+    texte.textContent = `${sansCouverture.length} livre${sansCouverture.length > 1 ? "s" : ""} sans couverture. Je peux les chercher pour toi (avec du réseau, ça prend une minute ou deux).`;
+    carte.append(texte, creerBoutonLivre("Chercher les couvertures ✦", true, () => chercherLesCouvertures()));
+  }
+  return carte;
+}
+
+async function chercherLesCouvertures() {
+  const aChercher = livres.liste.filter((l) => !l.couvertureId && !l.couvertureUrl && !l.couvertureCherchee);
+  couverturesEnCours = { total: aChercher.length, faits: 0, trouves: 0, arret: false };
+  afficherLivres();
+  for (const livre of aChercher) {
+    if (couverturesEnCours.arret) break;
+    try {
+      const requete = livre.isbn ? `isbn:${livre.isbn}` : `intitle:${livre.titre} ${livre.auteur ? `inauthor:${livre.auteur.split(",")[0]}` : ""}`;
+      let resultats = await chercherLivres(requete);
+      if (!resultats.some((r) => r.couvertureUrl) && livre.isbn) resultats = await chercherLivres(`${livre.titre} ${livre.auteur.split(",")[0]}`);
+      const avecImage = resultats.find((r) => r.couvertureUrl);
+      if (avecImage) {
+        livre.couvertureUrl = avecImage.couvertureUrl;
+        if (!livre.total && avecImage.pages && livre.suivi === "pages") livre.total = avecImage.pages;
+        if (!livre.resume && avecImage.resume) livre.resume = avecImage.resume;
+        couverturesEnCours.trouves++;
+        await rangerCouverture(livre, true);
+      }
+      livre.couvertureCherchee = true;
+    } catch (e) {
+      // pas de réseau : on s'arrête là, on pourra reprendre
+      couverturesEnCours.arret = true;
+    }
+    couverturesEnCours.faits++;
+    if (couverturesEnCours.faits % 5 === 0) {
+      sauvegarderLivres();
+      afficherLivres();
+    }
+    await new Promise((r) => setTimeout(r, 250));
+  }
+  const bilan = couverturesEnCours;
+  couverturesEnCours = null;
+  sauvegarderLivres();
+  afficherLivres();
+  montrerPetitMessage(`${bilan.trouves} couverture${bilan.trouves > 1 ? "s" : ""} trouvée${bilan.trouves > 1 ? "s" : ""} ✦`);
 }
 
 function creerCarteEnCours(livre) {
@@ -623,7 +713,7 @@ function creerLigneLivre(livre) {
   const detail = document.createElement("span");
   detail.classList.add("sous-titre", "petit");
   const lecture = lectureEnCours(livre);
-  const morceaux = [livre.auteur];
+  const morceaux = [livre.auteur, livre.format !== "papier" ? TL.formats[livre.format] : ""];
   if (livre.saga && livre.saga.nom) morceaux.push(`${livre.saga.nom} ${livre.saga.tome || ""}`.trim());
   if (statut === "pause" && lecture && lecture.pauses.length) {
     const p = lecture.pauses[lecture.pauses.length - 1];

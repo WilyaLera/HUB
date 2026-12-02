@@ -17,7 +17,7 @@ let livreOuvert = null;
 
 const HUMEURS_LIVRE = ["cosy", "sombre", "drôle", "émouvant", "angoissant", "romantique", "épique", "doux"];
 const RYTHMES_LIVRE = [["lent", "Lent"], ["moyen", "Moyen"], ["rapide", "Rapide"]];
-const ORIGINES_LIVRE = [["", "—"], ["moi", "À moi"], ["kindle", "Kindle / liseuse"], ["audio", "Appli audio"], ["emprunte", "Emprunté"], ["offert", "Offert"], ["biblio", "Bibliothèque"]];
+const ORIGINES_LIVRE = [["", "—"], ["moi", "À moi"], ["kindle", "Liseuse"], ["audio", "Appli audiobook"], ["emprunte", "Emprunté"], ["offert", "Offert"], ["biblio", "Bibliothèque"]];
 
 function ficheDe(livre) {
   if (!livre.fiche) livre.fiche = {};

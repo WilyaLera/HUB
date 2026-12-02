@@ -8526,3 +8526,66 @@ button.etoile-livre {
   color: var(--texte-doux);
   font-weight: 600;
 }
+
+/* v79 · Ma bibliothèque : les listes en pastilles, la recherche, les couvertures */
+.pastilles-bibliotheque {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding: 2px 2px 10px;
+  scrollbar-width: none;
+}
+.pastille-bibliotheque {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 14px;
+  border: none;
+  border-radius: 999px;
+  background: var(--carte);
+  box-shadow: 0 1px 4px var(--ombre);
+  color: var(--texte);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.pastille-bibliotheque .icone,
+.pastille-bibliotheque svg {
+  width: 16px;
+  height: 16px;
+}
+.nombre-bibliotheque {
+  min-width: 22px;
+  padding: 1px 7px;
+  border-radius: 99px;
+  background: color-mix(in srgb, var(--lavande) 40%, var(--carte));
+  font-size: 12px;
+  text-align: center;
+}
+.recherche-bibliotheque .champ-note {
+  width: 100%;
+  box-sizing: border-box;
+}
+.resultats-bibliotheque .ligne-livre:first-child {
+  margin-top: 8px;
+}
+.carte-couvertures {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 12px;
+  border: 2px dashed var(--lavande);
+  box-shadow: none;
+}
+.carte-couvertures p {
+  margin: 0;
+  font-size: 14px;
+}
+.carte-couvertures .bouton,
+.carte-couvertures .bouton-doux {
+  min-height: 44px;
+  border-radius: 999px;
+}

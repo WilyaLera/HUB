@@ -10,6 +10,15 @@
 
 const NOUVEAUTES = [
   {
+    version: 79,
+    date: "2 décembre 2026",
+    points: [
+      ["library", "Ma bibliothèque à portée de doigt", "Lus, Ma pile, En pause, Sagas, Collections, Bingo, Cimetière : toutes tes listes en pastilles tout en haut de Mes livres, et une recherche dans ta bibliothèque."],
+      ["image", "Les couvertures retrouvées", "Après un import, un bouton cherche les couvertures manquantes dans la base de livres, une par une. Tu peux en changer une depuis la fiche ⓘ."],
+      ["headphones", "Papier, Liseuse, Audiobook", "Les formats s'appellent comme tu les dis, et se voient dans les listes."],
+    ],
+  },
+  {
     version: 78,
     date: "2 décembre 2026",
     points: [

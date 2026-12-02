@@ -11,13 +11,14 @@
 if (!Array.isArray(livres.collections)) {
   livres.collections = [
     { id: "biblio", nom: "Ma bibliothèque" },
-    { id: "kindle", nom: "Kindle" },
+    { id: "kindle", nom: "Liseuse" },
     { id: "emprunte", nom: "Empruntés" },
     { id: "offert", nom: "Offerts" },
     { id: "saison", nom: "Lectures de saison" },
   ];
 }
 if (!livres.bingo) livres.bingo = {};
+livres.collections.forEach((c) => c.id === "kindle" && c.nom === "Kindle" && (c.nom = "Liseuse"));
 if (typeof livres.reglages.cimetiere !== "boolean") livres.reglages.cimetiere = true;
 if (typeof livres.reglages.bingo !== "boolean") livres.reglages.bingo = true;
 
