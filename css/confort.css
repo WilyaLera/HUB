@@ -9415,3 +9415,39 @@ button.etoile-livre {
 .colonne-atelier.vide { display: none; }
 .vide-pc { display: none; }
 .detail-bingo { display: none; }
+
+/* v90 · Mon foyer */
+.entete-foyer { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 4px 0; }
+.entete-foyer strong { font-size: 18px; }
+.pastille-code-foyer {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 14px;
+  border: none;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--lavande) 35%, var(--carte));
+  color: var(--texte);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+}
+.pastille-code-foyer svg { width: 16px; height: 16px; }
+.ligne-partage-foyer .ligne-module-texte { flex-direction: row; align-items: center; gap: 10px; font-weight: 700; }
+.ligne-partage-foyer .ligne-module-texte svg { width: 18px; height: 18px; color: var(--accent); flex: none; }
+#carte-mon-foyer .lien { display: block; margin: 8px auto 0; min-height: 44px; }
+#carte-mon-foyer .bouton-ajout { margin-top: 8px; }
+.code-foyer-feuille { display: flex; flex-direction: column; gap: 12px; align-items: stretch; }
+.code-foyer {
+  margin: 0;
+  padding: 18px;
+  border-radius: 20px;
+  background: color-mix(in srgb, var(--lavande) 30%, var(--carte));
+  font-family: var(--police-titre);
+  font-size: 40px;
+  letter-spacing: 0.18em;
+  text-align: center;
+}

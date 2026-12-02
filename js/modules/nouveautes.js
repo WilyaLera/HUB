@@ -10,6 +10,14 @@
 
 const NOUVEAUTES = [
   {
+    version: 90,
+    date: "3 décembre 2026",
+    points: [
+      ["users", "Mon foyer", "Dans Réglages, crée ton foyer et donne le code aux personnes de ta maison : courses, repas, placard, maison et budget se partagent (au choix). Ton journal, ta santé et tes livres restent à toi."],
+      ["zap", "La synchro en direct", "Un changement fait sur un autre appareil (ou par quelqu'un du foyer) arrive tout seul, sans recharger. Et deux changements faits en même temps ne s'écrasent plus : les deux sont gardés."],
+    ],
+  },
+  {
     version: 89,
     date: "3 décembre 2026",
     points: [
