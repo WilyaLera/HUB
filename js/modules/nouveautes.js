@@ -10,6 +10,29 @@
 
 const NOUVEAUTES = [
   {
+    version: 82,
+    date: "2 décembre 2026",
+    points: [
+      ["chef-hat", "Les quantités sous les yeux en cuisinant", "À chaque étape du mode cuisine, les ingrédients dont elle parle s'affichent avec leurs quantités (adaptées aux portions). Et « Tous les ingrédients » se déplie juste en dessous."],
+    ],
+  },
+  {
+    version: 81,
+    date: "2 décembre 2026",
+    points: [
+      ["library", "Mes livres en quatre onglets", "En cours pour le quotidien (tes lectures, ta pile du mois, un jeu épinglé), Bibliothèque pour retrouver tes livres en couvertures, Jeux, et Mon année avec tes chiffres."],
+      ["book-open", "Un livre, une seule fiche", "En ouvrant un livre, tu arrives sur sa couverture et ses infos. Mon avis et Mes lectures sont à un tap, dans leurs onglets."],
+      ["house", "Mes livres sur l'accueil", "Une carte pour ouvrir Mon marque-page tout de suite. Tu peux la déplacer ou la cacher comme les autres."],
+    ],
+  },
+  {
+    version: 80,
+    date: "2 décembre 2026",
+    points: [
+      ["search", "Chercher un livre, tranquillement", "Quand tu tapes un titre pour ajouter un livre, la page ne se réduit plus à chaque lettre : seuls les résultats se mettent à jour."],
+    ],
+  },
+  {
     version: 79,
     date: "2 décembre 2026",
     points: [

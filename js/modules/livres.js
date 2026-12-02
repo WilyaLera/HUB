@@ -31,6 +31,8 @@ if (!Array.isArray(livres.liste)) livres.liste = [];
 if (!livres.reglages) livres.reglages = {};
 if (!livres.reglages.style) livres.reglages.style = "carnet";
 if (typeof livres.reglages.manuscrit !== "boolean") livres.reglages.manuscrit = true;
+if (!livres.reglages.jeuEpingle) livres.reglages.jeuEpingle = "bingo"; // le jeu dans « En cours » : bingo | roulette | aucun
+if (!livres.reglages.vueBiblio) livres.reglages.vueBiblio = "grille"; // la bibliothèque en couvertures ou en liste
 
 function sauvegarderLivres() {
   sauvegarder("livres", livres);
@@ -274,10 +276,20 @@ function noterJourLu(livre, date) {
 
 let moisCalendrierLivres = moisEnCours();
 
+// Quatre onglets : En cours (le quotidien), Bibliothèque (retrouver), Jeux, Mon année (livres-espace.js)
+const ONGLETS_LIVRES = [
+  ["encours", "En cours"],
+  ["biblio", "Bibliothèque"],
+  ["jeux", "Jeux"],
+  ["annee", "Mon année"],
+];
+let ongletLivres = "encours";
+
 function afficherLivres() {
   const page = document.getElementById("livres-page");
   if (!page) return;
   afficherResumeLivres();
+  if (typeof afficherCarteLivresAccueil === "function") afficherCarteLivresAccueil();
   page.replaceChildren();
   const annee = aujourdhuiEnTexte().slice(0, 4);
   const lusAnnee = livres.liste.filter((l) => l.lectures.some((x) => x.fin && !x.abandonPage && x.fin.startsWith(annee)));
@@ -300,28 +312,39 @@ function afficherLivres() {
     return;
   }
 
-  // Ma bibliothèque : chaque liste à un tap, tout en haut, et une recherche
-  page.appendChild(creerPastillesBibliotheque());
-  page.appendChild(creerRechercheBibliotheque());
-  const sansCouverture = livres.liste.filter((l) => !l.couvertureId && !l.couvertureUrl && !l.couvertureCherchee);
-  if (sansCouverture.length >= 3 || couverturesEnCours) page.appendChild(creerCarteCouvertures(sansCouverture));
+  // Les onglets
+  const onglets = document.createElement("div");
+  onglets.classList.add("onglets-livres");
+  onglets.setAttribute("role", "tablist");
+  ONGLETS_LIVRES.forEach(([code, nom]) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.setAttribute("role", "tab");
+    b.classList.add("onglet-livres");
+    b.dataset.ongletLivres = code;
+    b.classList.toggle("choisi", code === ongletLivres);
+    b.setAttribute("aria-selected", code === ongletLivres);
+    b.textContent = nom;
+    b.addEventListener("click", () => {
+      ongletLivres = code;
+      afficherLivres();
+    });
+    onglets.appendChild(b);
+  });
+  page.appendChild(onglets);
 
-  // En ce moment
-  page.appendChild(titreSectionLivres(TL.enCeMoment, lienSection("＋ Un livre", () => ouvrirAjoutLivre())));
-  const enCours = livres.liste.filter((l) => l.statut === "encours");
-  if (!enCours.length) {
-    const vide = document.createElement("article");
-    vide.classList.add("carte");
-    vide.appendChild(creerMessageVide(TL.rienEnCours));
-    page.appendChild(vide);
-  }
-  enCours.forEach((livre) => page.appendChild(creerCarteEnCours(livre)));
+  const contenu = document.createElement("div");
+  contenu.classList.add("contenu-onglet-livres");
+  page.appendChild(contenu);
+  ({ encours: afficherOngletEnCours, biblio: afficherOngletBibliotheque, jeux: afficherOngletJeux, annee: afficherOngletAnnee })[ongletLivres](contenu);
+  if (window.lucide) lucide.createIcons();
+}
 
-  // La pile du mois
+// La rangée de la pile du mois (couvertures, ＋, et la roulette si on veut)
+function creerRangeePileMois(avecRoulette) {
   const mois = moisEnCours();
   const pile = livres.liste.filter((l) => l.statut === "pile");
   const pileMois = pile.filter((l) => l.pileMois === mois);
-  page.appendChild(titreSectionLivres(TL.pileDuMois(nomDuMois(mois)), lienSection(`toute ma pile (${pile.length}) ›`, () => ouvrirListeLivres("pile"))));
   const rangee = document.createElement("div");
   rangee.classList.add("rangee-pile");
   pileMois.forEach((livre) => {
@@ -340,7 +363,7 @@ function afficherLivres() {
   ajouter.appendChild(creerIcone("plus"));
   ajouter.addEventListener("click", () => choisirPourLaPileDuMois());
   rangee.appendChild(ajouter);
-  if (pile.length) {
+  if (avecRoulette && pile.length) {
     const roulette = document.createElement("button");
     roulette.type = "button";
     roulette.classList.add("bouton", "bouton-roulette");
@@ -348,78 +371,10 @@ function afficherLivres() {
     roulette.addEventListener("click", () => ouvrirRoulette());
     rangee.appendChild(roulette);
   }
-  page.appendChild(rangee);
-
-  // Mes jours de lecture
-  page.appendChild(titreSectionLivres(TL.joursLecture));
-  page.appendChild(creerCalendrierLecture());
-
-}
-
-// ---------- Ma bibliothèque : les listes en pastilles, la recherche, les couvertures ----------
-
-function creerPastillesBibliotheque() {
-  const compte = (s) => livres.liste.filter((l) => l.statut === s).length;
-  const sagas = typeof sagasEnCours === "function" ? sagasEnCours().length : 0;
-  const g = typeof grilleBingo === "function" && livres.reglages.bingo ? grilleBingo() : null;
-  const listes = [
-    ["lus", "book-check", "Lus", compte("lu")],
-    ["pile", "layers", "Ma pile", compte("pile")],
-    ["pause", "pause", "En pause", compte("pause")],
-    ["sagas", "library", "Sagas", sagas],
-    ["collections", "heart", "Collections", null],
-    ...(g ? [["bingo", "grid-3x3", "Bingo", `${Object.keys(g.coches).length}/24`]] : []),
-    ["abandon", livres.reglages.cimetiere ? "ghost" : "book-x", livres.reglages.cimetiere ? "Cimetière" : "Laissés de côté", compte("abandon")],
-    ...(compte("preco") ? [["preco", "calendar-heart", "Précommandés", compte("preco")]] : []),
-  ];
-  const zone = document.createElement("div");
-  zone.classList.add("pastilles-bibliotheque");
-  listes.forEach(([code, icone, nom, n]) => {
-    const b = document.createElement("button");
-    b.type = "button";
-    b.classList.add("pastille-bibliotheque");
-    b.append(creerIcone(icone), nom);
-    if (n !== null && n !== 0) {
-      const nombre = document.createElement("span");
-      nombre.classList.add("nombre-bibliotheque");
-      nombre.textContent = n;
-      b.appendChild(nombre);
-    }
-    b.addEventListener("click", () => ouvrirListeLivres(code));
-    zone.appendChild(b);
-  });
-  return zone;
+  return rangee;
 }
 
 let rechercheBibliotheque = "";
-function creerRechercheBibliotheque() {
-  const zone = document.createElement("div");
-  zone.classList.add("recherche-bibliotheque");
-  const champ = document.createElement("input");
-  champ.type = "search";
-  champ.classList.add("champ-note");
-  champ.placeholder = "Chercher dans ma bibliothèque…";
-  champ.setAttribute("aria-label", "Chercher dans ma bibliothèque");
-  champ.value = rechercheBibliotheque;
-  const resultats = document.createElement("div");
-  resultats.classList.add("resultats-bibliotheque");
-  const dessiner = () => {
-    resultats.replaceChildren();
-    const texte = simplifierTexteLivre(rechercheBibliotheque);
-    if (texte.length < 2) return;
-    const trouves = livres.liste.filter((l) => simplifierTexteLivre(`${l.titre} ${l.auteur} ${l.saga ? l.saga.nom : ""}`).includes(texte)).slice(0, 12);
-    if (!trouves.length) resultats.appendChild(creerMessageVide("Pas dans ta bibliothèque. L'ajouter ?"));
-    trouves.forEach((l) => resultats.appendChild(creerLigneLivre(l)));
-    if (window.lucide) lucide.createIcons();
-  };
-  champ.addEventListener("input", () => {
-    rechercheBibliotheque = champ.value;
-    dessiner();
-  });
-  dessiner();
-  zone.append(champ, resultats);
-  return zone;
-}
 
 function simplifierTexteLivre(texte) {
   return (texte || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
@@ -1164,7 +1119,7 @@ function terminerLivre(id, etat) {
     creerBoutonLivre("Plus tard", false, fermerFeuilleLivre),
     creerBoutonLivre("Remplir ma fiche", true, () => {
       fermerFeuilleLivre();
-      ouvrirFicheLecture(livre.id);
+      ouvrirFicheLecture(livre.id, "avis");
     }),
   );
   const annuler = document.createElement("button");
@@ -1256,6 +1211,14 @@ document.querySelectorAll('input[name="style-fiches"]').forEach((radio) => {
   champ.checked = livres.reglages[cle] !== false;
   champ.addEventListener("change", () => {
     livres.reglages[cle] = champ.checked;
+    sauvegarderLivres();
+    afficherLivres();
+  });
+});
+document.querySelectorAll('input[name="jeu-epingle"]').forEach((radio) => {
+  radio.checked = radio.value === livres.reglages.jeuEpingle;
+  radio.addEventListener("change", () => {
+    livres.reglages.jeuEpingle = radio.value;
     sauvegarderLivres();
     afficherLivres();
   });

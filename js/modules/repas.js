@@ -1960,6 +1960,41 @@ function ligneAdaptee(ligne, facteur) {
   });
 }
 
+// Les ingrédients dont parle une étape (« Faire revenir l'oignon… » → « 1 oignon »)
+function motsSinguliers(texte) {
+  return ` ${texte
+    .toLowerCase()
+    .replace(/œ/g, "oe")
+    .replace(/æ/g, "ae")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9]+/g, " ")
+    .split(" ")
+    .filter(Boolean)
+    .map((mot) => (mot.endsWith("eaux") ? mot.slice(0, -1) : mot.length > 3 && /[sx]$/.test(mot) ? mot.slice(0, -1) : mot))
+    .join(" ")} `;
+}
+
+const VAGUES = ["filet", "nature", "frai", "fraiche", "entier", "entiere", "demi", "ecreme", "doux", "grande", "petite", "moyen", "moyenne", "boite", "pot", "sachet", "tranche", "morceau", "feuille", "gousse", "branche", "brin", "botte", "pince", "cuillere", "ambiante", "temperature"];
+
+function ingredientsDeLEtape(etape, toutes) {
+  const texte = motsSinguliers(etape);
+  const vides = ["huile", "eau", "sauce", "creme", "pate", "farine", "sucre", "beurre", "lait"];
+  return toutes
+    .map((ligne, i) => {
+      const noms = lireLigne(ligne).map((x) => motsSinguliers(x.nom).trim()).filter(Boolean);
+      const trouve = noms.some((nom) => {
+        if (texte.includes(` ${nom} `)) return true;
+        // Le premier ou le dernier mot suffit (« crème fraîche » → « la crème », « filets de poulet » → « le poulet »)
+        const mots = nom.split(" ").filter((m) => m.length >= 4 && !VAGUES.includes(m));
+        if (nom.split(" ").length === 1) return vides.includes(nom) && texte.includes(` ${nom} `);
+        return [mots[0], mots[mots.length - 1]].some((m) => m && texte.includes(` ${m} `));
+      });
+      return trouve ? i : -1;
+    })
+    .filter((i) => i >= 0);
+}
+
 // Les durées d'une étape, en minutes
 function dureesDe(texte) {
   const durees = [];
@@ -2119,6 +2154,39 @@ function afficherModeCuisine() {
     texte.classList.add("cuisine-etape");
     texte.textContent = etapes[cuisine.etape];
     zone.append(numero, texte);
+    // Le rappel des quantités : les ingrédients dont parle l'étape, et tous les autres à un tap
+    const toutes = lignes(r.ingredients);
+    const utiles = ingredientsDeLEtape(etapes[cuisine.etape], toutes);
+    if (utiles.length) {
+      const rappel = document.createElement("div");
+      rappel.classList.add("cuisine-rappel");
+      const e = document.createElement("p");
+      e.classList.add("etiquette");
+      e.textContent = "Pour cette étape";
+      rappel.appendChild(e);
+      utiles.forEach((i) => {
+        const p = document.createElement("p");
+        p.classList.add("cuisine-rappel-ligne");
+        p.textContent = ligneAdaptee(toutes[i], facteur);
+        rappel.appendChild(p);
+      });
+      zone.appendChild(rappel);
+    }
+    if (toutes.length) {
+      const tout = document.createElement("details");
+      tout.classList.add("cuisine-tous-ingredients");
+      const resume = document.createElement("summary");
+      resume.textContent = "Tous les ingrédients";
+      tout.appendChild(resume);
+      toutes.forEach((ligne, i) => {
+        const p = document.createElement("p");
+        p.classList.add("cuisine-rappel-ligne");
+        p.classList.toggle("utile", utiles.includes(i));
+        p.textContent = ligneAdaptee(ligne, facteur);
+        tout.appendChild(p);
+      });
+      zone.appendChild(tout);
+    }
     const durees = dureesDe(etapes[cuisine.etape]);
     if (durees.length) {
       const boutons = document.createElement("div");

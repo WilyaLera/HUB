@@ -204,7 +204,18 @@ function dessinerAjoutLivre() {
 
   const zone = document.createElement("div");
   zone.classList.add("resultats-livres");
-  if (ajoutLivre.etat === "cherche") zone.appendChild(creerMessageVide("Je cherche…"));
+  ajoutLivre.zoneResultats = zone;
+  dessinerResultatsAjout();
+  contenu.appendChild(zone);
+  ouvrirFeuilleLivre("Un nouveau livre", contenu);
+}
+
+// Seuls les résultats se redessinent : le champ garde le clavier et la page ne bouge plus
+function dessinerResultatsAjout() {
+  const zone = ajoutLivre && ajoutLivre.zoneResultats;
+  if (!zone) return;
+  zone.replaceChildren();
+  if (ajoutLivre.etat === "cherche" && !(ajoutLivre.resultats && ajoutLivre.resultats.length)) zone.appendChild(creerMessageVide("Je cherche…"));
   else if (ajoutLivre.etat === "erreur") zone.appendChild(creerMessageVide("Je n'arrive pas à joindre les bases de livres (pas de réseau ?). Tu peux l'ajouter à la main."));
   else if (ajoutLivre.resultats && !ajoutLivre.resultats.length) zone.appendChild(creerMessageVide("Rien trouvé. Essaie avec l'auteur·ice, ou ajoute-le à la main."));
   (ajoutLivre.resultats || []).slice(0, 10).forEach((r) => {
@@ -248,17 +259,18 @@ function dessinerAjoutLivre() {
     note.textContent = "Couverture, pages, langue et saga se remplissent toutes seules. Tout reste modifiable ensuite.";
     zone.appendChild(note);
   }
-  contenu.appendChild(zone);
-  ouvrirFeuilleLivre("Un nouveau livre", contenu);
 }
 
 let rechercheNumero = 0;
 async function lancerRecherche(requete) {
   const numero = ++rechercheNumero;
+  const depuisScan = ajoutLivre.mode !== "chercher" || !ajoutLivre.zoneResultats || !ajoutLivre.zoneResultats.isConnected;
+  ajoutLivre.mode = "chercher";
   ajoutLivre.requete = requete;
   ajoutLivre.etat = "cherche";
-  ajoutLivre.resultats = null;
-  dessinerAjoutLivre();
+  if (depuisScan) ajoutLivre.resultats = null;
+  if (depuisScan) dessinerAjoutLivre();
+  else dessinerResultatsAjout();
   let resultats;
   try {
     resultats = await chercherLivres(requete);
@@ -266,9 +278,9 @@ async function lancerRecherche(requete) {
     resultats = null;
   }
   if (numero !== rechercheNumero || !ajoutLivre || ajoutLivre.brouillon) return;
-  ajoutLivre.etat = resultats === null || (!resultats.length && !navigator.onLine) ? "erreur" : "";
+  ajoutLivre.etat = resultats === null ? "erreur" : "";
   ajoutLivre.resultats = resultats || [];
-  dessinerAjoutLivre();
+  dessinerResultatsAjout();
 }
 
 // ---------- 2. Scanner le code-barres ----------
@@ -314,7 +326,7 @@ async function demarrerScan(video, aide) {
         if (isbn) {
           arreterScan();
           if (navigator.vibrate) navigator.vibrate(40);
-          ajoutLivre.mode = "chercher";
+          ajoutLivre.mode = "scanner";
           lancerRecherche(`isbn:${isbn}`);
           return;
         }

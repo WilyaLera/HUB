@@ -8589,3 +8589,396 @@ button.etoile-livre {
   min-height: 44px;
   border-radius: 999px;
 }
+
+/* =====================================================
+   v81 · Livres en quatre onglets, la fiche à onglets, la carte de l'accueil
+   ===================================================== */
+.contenu-onglet-livres {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 14px;
+}
+.contenu-onglet-livres > .carte { margin: 0; }
+.onglets-livres {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--carte);
+  box-shadow: 0 2px 8px var(--ombre);
+}
+.onglet-livres {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 40px;
+  padding: 0 8px;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--texte-doux);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 800;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.onglet-livres.choisi {
+  background: var(--accent);
+  color: var(--sur-accent);
+}
+
+/* Les cartes de jeu */
+.carte-jeu-livres {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  min-height: 84px;
+  padding: 14px;
+  border: none;
+  border-radius: 22px;
+  background: color-mix(in srgb, var(--lavande) 30%, var(--carte));
+  color: var(--texte);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.carte-jeu-livres > svg:last-child { flex: none; width: 20px; height: 20px; color: var(--texte-doux); }
+.jeu-bingo { background: color-mix(in srgb, var(--miel) 30%, var(--carte)); }
+.jeu-cimetiere { background: color-mix(in srgb, var(--texte-doux) 16%, var(--carte)); }
+.icone-jeu-livres {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--carte) 65%, transparent);
+}
+.icone-jeu-livres svg { width: 28px; height: 28px; }
+.texte-jeu-livres {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  line-height: 1.3;
+}
+.texte-jeu-livres strong { font-size: 16px; }
+.etiquette-jeu-livres {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--texte-doux);
+}
+.mini-bingo {
+  flex: none;
+  display: grid;
+  grid-template-columns: repeat(5, 14px);
+  gap: 3px;
+}
+.mini-bingo span {
+  width: 14px;
+  height: 14px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--carte) 70%, transparent);
+  box-sizing: border-box;
+}
+.mini-bingo .cochee { background: var(--pervenche); }
+.mini-bingo .libre { background: var(--or); }
+.mini-bingo .prochaine { background: var(--carte); border: 2px dashed var(--texte); }
+
+/* Bibliothèque : recherche, pastilles et filtres qui défilent sur une ligne */
+.recherche-biblio { width: 100%; box-sizing: border-box; }
+.haut-biblio { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.defile-biblio {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 6px;
+  overflow-x: auto;
+  margin: 0 -20px;
+  padding: 2px 20px 4px;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.defile-biblio::-webkit-scrollbar { display: none; }
+.pastille-bibliotheque.choisie {
+  background: var(--accent);
+  color: var(--sur-accent);
+}
+.pastille-bibliotheque.choisie .nombre-bibliotheque {
+  background: color-mix(in srgb, var(--sur-accent) 25%, transparent);
+  color: var(--sur-accent);
+}
+.filtre-biblio {
+  flex: none;
+  min-height: 40px;
+  padding: 0 30px 0 14px;
+  border: 1.5px solid var(--trait);
+  border-radius: 999px;
+  background: var(--carte) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236b66a6' stroke-width='2.5' stroke-linecap='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 10px center / 14px;
+  color: var(--texte);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 800;
+  appearance: none;
+  -webkit-appearance: none;
+}
+.filtre-biblio.actif {
+  border-color: var(--accent);
+  background-color: color-mix(in srgb, var(--lavande) 35%, var(--carte));
+}
+.choix-vue-biblio {
+  flex: none;
+  display: flex;
+  gap: 4px;
+  margin-left: auto;
+}
+.bouton-vue-biblio {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 40px;
+  border: none;
+  border-radius: 12px;
+  background: var(--carte);
+  color: var(--texte-doux);
+  cursor: pointer;
+}
+.bouton-vue-biblio svg { width: 18px; height: 18px; }
+.bouton-vue-biblio.choisi { background: var(--accent); color: var(--sur-accent); }
+.vue-biblio { display: flex; flex-direction: column; gap: 12px; }
+.vue-biblio > .carte { margin: 0; }
+.resume-biblio { margin: 0; }
+.titre-groupe-biblio {
+  margin: 6px 2px 0;
+  font-weight: 800;
+  font-size: 14px;
+}
+.grille-livres {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+  gap: 14px 12px;
+}
+.livre-grille {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--texte);
+  font: inherit;
+  cursor: pointer;
+}
+.couverture-grille {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 2 / 3;
+  border-radius: 5px 10px 10px 5px;
+  box-shadow: inset 5px 0 0 rgba(0, 0, 0, 0.14), 0 6px 14px rgba(46, 42, 92, 0.16);
+}
+.couverture-grille .couverture-titre { font-size: 12px; }
+.detail-livre-grille {
+  max-width: 100%;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--texte-doux);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.liste-biblio { display: flex; flex-direction: column; }
+
+/* Mon année */
+.entete-annee-livres {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.entete-annee-livres h2 { margin: 0; font-size: 26px; }
+.chiffres-annee {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.chiffre-annee {
+  display: flex;
+  flex-direction: column;
+  padding: 12px 14px;
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--lavande) 30%, var(--carte));
+}
+.chiffre-annee strong { font-family: var(--police-titre); font-weight: 400; font-size: 28px; line-height: 1.1; }
+.chiffre-annee span { font-size: 13px; font-weight: 800; color: var(--texte-doux); }
+.chiffre-sauge { background: color-mix(in srgb, var(--sauge) 30%, var(--carte)); }
+.chiffre-miel { background: color-mix(in srgb, var(--miel) 30%, var(--carte)); }
+.chiffre-pervenche { background: color-mix(in srgb, var(--pervenche) 30%, var(--carte)); }
+.barres-mois-livres {
+  display: flex;
+  align-items: flex-end;
+  gap: 5px;
+  height: 120px;
+}
+.colonne-mois-livres {
+  flex: 1;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 3px;
+}
+.barre-mois-livres {
+  width: 100%;
+  max-height: calc(100% - 34px);
+  min-height: 3px;
+  border-radius: 6px 6px 3px 3px;
+  background: var(--pervenche);
+}
+.barre-mois-livres.actuel { background: var(--accent); }
+.nombre-mois-livres { font-size: 11px; font-weight: 800; min-height: 14px; }
+.lettre-mois-livres { font-size: 11px; font-weight: 800; color: var(--texte-doux); }
+.carte-genres-livres { display: flex; flex-direction: column; gap: 8px; }
+.ligne-genre-livres {
+  display: grid;
+  grid-template-columns: minmax(70px, 34%) 1fr 26px;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+}
+.ligne-genre-livres span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ligne-genre-livres strong { text-align: right; }
+.jauge-genre-livres { height: 10px; border-radius: 99px; background: var(--trait); overflow: hidden; }
+.jauge-genre-livres span { display: block; height: 100%; border-radius: 99px; background: var(--rose); }
+
+/* La fiche du livre */
+.hero-fiche-livre {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 14px;
+}
+.hero-fiche-livre .choix-couverture { cursor: pointer; }
+.couverture-fiche {
+  width: 132px;
+  height: 194px;
+  border-radius: 6px 12px 12px 6px;
+  box-shadow: inset 6px 0 0 rgba(0, 0, 0, 0.15), 0 10px 24px rgba(46, 42, 92, 0.25);
+}
+.couverture-fiche .couverture-titre { font-size: 15px; }
+.ligne-hero-fiche {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+}
+.onglets-fiche { margin: 12px 0 14px; }
+#livre-fiche > .etat-lecture-fiche { margin-bottom: 0; }
+.etiquette-a-moi { margin: 16px 2px 6px; }
+.plus-infos-livre { margin-top: 12px; }
+.plus-infos-livre summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  font-weight: 800;
+  color: var(--texte-doux);
+  cursor: pointer;
+}
+.resume-lectures { margin: 0 2px 10px; font-weight: 700; }
+.carte-lecture {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.numero-lecture {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--sauge) 35%, var(--carte));
+  font-family: var(--police-titre);
+  font-size: 17px;
+}
+.numero-lecture.en-cours { background: color-mix(in srgb, var(--miel) 40%, var(--carte)); }
+.numero-lecture.laissee { background: color-mix(in srgb, var(--lavande) 40%, var(--carte)); }
+.texte-lecture {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-height: 44px;
+  justify-content: center;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--texte);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.jours-du-livre button.jour-lecture {
+  border: none;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+.jours-du-livre button.jour-lecture:not(.lu) { background: none; }
+.jours-du-livre button.jour-lecture:disabled { opacity: 0.35; cursor: default; }
+.jours-du-livre .entete-calendrier-lecture strong { font-size: 14px; text-align: center; }
+.bouton-ajout-lecture { align-self: center; margin: 12px auto 0; display: block; }
+
+/* La carte « Mes livres » de l'accueil */
+#accueil-livres { display: flex; flex-direction: column; gap: 10px; margin-top: 6px; }
+.ligne-livre-accueil {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.ouvrir-livre-accueil {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--texte);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.ouvrir-livre-accueil .carte-livre-texte { flex: 1; min-width: 0; }
+.ouvrir-livre-accueil strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ligne-livre-accueil .bouton-petit { flex: none; }
+
+/* v81 · Mode cuisine : le rappel des quantités à chaque étape */
+.cuisine-rappel {
+  margin-top: 18px;
+  padding: 14px 16px;
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--miel) 22%, var(--carte));
+}
+.cuisine-rappel .etiquette { margin: 0 0 6px; }
+.cuisine-rappel-ligne { margin: 4px 0; font-size: 18px; font-weight: 700; }
+.cuisine-tous-ingredients { margin-top: 14px; }
+.cuisine-tous-ingredients summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  font-weight: 800;
+  color: var(--texte-doux);
+  cursor: pointer;
+}
+.cuisine-tous-ingredients .cuisine-rappel-ligne { font-size: 16px; font-weight: 600; }
+.cuisine-tous-ingredients .cuisine-rappel-ligne.utile { font-weight: 800; }

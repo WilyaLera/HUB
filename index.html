@@ -7,7 +7,7 @@
       content="width=device-width, initial-scale=1.0, viewport-fit=cover"
     />
     <!-- L'appli installable (PWA) -->
-    <link rel="manifest" href="manifest.webmanifest?v=79" />
+    <link rel="manifest" href="manifest.webmanifest?v=82" />
     <meta name="theme-color" content="#A3A3EA" />
     <link rel="icon" href="image/astaree-favicon-48.png" />
     <link rel="apple-touch-icon" href="image/astaree-apple-180.png" />
@@ -20,12 +20,12 @@
       href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Nunito+Sans:ital,opsz,wght@0,6..12,200..1000;1,6..12,200..1000&family=Kalam:wght@400;700&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="css/base.css?v=79" />
-    <link rel="stylesheet" href="css/navigation.css?v=79" />
-    <link rel="stylesheet" href="css/budget.css?v=79" />
-    <link rel="stylesheet" href="css/agenda.css?v=79" />
-    <link rel="stylesheet" href="css/confort.css?v=79" />
-    <link rel="stylesheet" href="css/ordinateur.css?v=79" />
+    <link rel="stylesheet" href="css/base.css?v=82" />
+    <link rel="stylesheet" href="css/navigation.css?v=82" />
+    <link rel="stylesheet" href="css/budget.css?v=82" />
+    <link rel="stylesheet" href="css/agenda.css?v=82" />
+    <link rel="stylesheet" href="css/confort.css?v=82" />
+    <link rel="stylesheet" href="css/ordinateur.css?v=82" />
   </head>
 
   <body>
@@ -119,6 +119,11 @@
         <article class="carte carte-accueil carte-touchable" data-carte="repas" data-module="repas" data-ecran="repas">
           <h2 id="titre-carte-repas">Ce soir</h2>
           <div id="accueil-repas"></div>
+        </article>
+
+        <article class="carte carte-accueil" data-carte="livres" data-module="livres">
+          <button type="button" class="titre-lien" data-ecran="livres">Mes livres ›</button>
+          <div id="accueil-livres"></div>
         </article>
 
         <article class="carte carte-accueil carte-touchable" data-carte="journal" data-module="journal" data-ecran="journal">
@@ -1553,7 +1558,7 @@
         <p id="livres-resume" class="sous-titre">Ta pile, tes lectures, tes jours lus</p>
         <div id="livres-page"></div>
         <button type="button" class="lien-reglages" data-reglages="carte-reglages-livres">
-          <i data-lucide="settings-2"></i> Style des fiches et écriture manuscrite : dans les réglages, rubrique Journal, loisirs & livres
+          <i data-lucide="settings-2"></i> Jeux, style des fiches et écriture manuscrite : dans les réglages, rubrique Journal, loisirs & livres
         </button>
       </section>
 
@@ -2017,6 +2022,13 @@
             <span class="ligne-module-texte"><strong>Mes mots en écriture manuscrite</strong><span class="sous-titre petit">Avis, citations, notes. Le reste garde la police de l'appli.</span></span>
             <input id="reglage-livres-manuscrit" type="checkbox" class="interrupteur" />
           </label>
+          <p class="etiquette">Le jeu dans « En cours »</p>
+          <div class="choix">
+            <label class="pastille"><input type="radio" name="jeu-epingle" value="bingo" /> Bingo</label>
+            <label class="pastille"><input type="radio" name="jeu-epingle" value="roulette" /> Roulette</label>
+            <label class="pastille"><input type="radio" name="jeu-epingle" value="aucun" /> Aucun</label>
+          </div>
+          <p class="sous-titre petit">Il reste aussi dans l'onglet Jeux. Le bingo s'affiche s'il est activé juste en dessous.</p>
           <label class="ligne-interrupteur">
             <span class="ligne-module-texte"><strong>Le cimetière des abandons</strong><span class="sous-titre petit">Sinon, une simple liste « Laissés de côté »</span></span>
             <input id="reglage-livres-cimetiere" type="checkbox" class="interrupteur" />
@@ -2929,61 +2941,62 @@
     </nav>
 
     <script src="https://unpkg.com/lucide@latest"></script>
-    <script src="js/donnees/stockage.js?v=79"></script>
-    <script src="js/outils/dates.js?v=79"></script>
-    <script src="js/outils/annuler.js?v=79"></script>
-    <script src="js/outils/icones.js?v=79"></script>
-    <script src="js/donnees/astres.js?v=79"></script>
-    <script src="js/donnees/icones-pages.js?v=79"></script>
-    <script src="js/outils/vide.js?v=79"></script>
-    <script src="js/outils/saisie-rapide.js?v=79"></script>
-    <script src="js/modules/modules.js?v=79"></script>
-    <script src="js/modules/navigation.js?v=79"></script>
-    <script src="js/outils/modifier.js?v=79"></script>
-    <script src="js/modules/infos.js?v=79"></script>
-    <script src="js/modules/accueil.js?v=79"></script>
-    <script src="js/modules/budget.js?v=79"></script>
-    <script src="js/modules/budget-repartition.js?v=79"></script>
-    <script src="js/modules/budget-mois.js?v=79"></script>
-    <script src="js/modules/budget-raccourcis.js?v=79"></script>
-    <script src="js/modules/budget-epargne.js?v=79"></script>
-    <script src="js/modules/budget-point.js?v=79"></script>
-    <script src="js/donnees/sauvegarde.js?v=79"></script>
-    <script src="js/modules/agenda.js?v=79"></script>
-    <script src="js/modules/agenda-vues.js?v=79"></script>
-    <script src="js/modules/agenda-feuille.js?v=79"></script>
-    <script src="js/modules/agenda-reglages.js?v=79"></script>
-    <script src="js/modules/agenda-notifs.js?v=79"></script>
-    <script src="js/modules/accueil-cartes.js?v=79"></script>
-    <script src="js/modules/courses.js?v=79"></script>
-    <script src="js/modules/envies.js?v=79"></script>
-    <script src="js/modules/atelier.js?v=79"></script>
-    <script src="js/modules/sante.js?v=79"></script>
-    <script src="js/modules/livres.js?v=79"></script>
-    <script src="js/modules/livres-ajout.js?v=79"></script>
-    <script src="js/modules/livres-fiche.js?v=79"></script>
-    <script src="js/modules/livres-import.js?v=79"></script>
-    <script src="js/modules/livres-jeux.js?v=79"></script>
-    <script src="js/modules/bouger.js?v=79"></script>
-    <script src="js/modules/soin.js?v=79"></script>
-    <script src="js/donnees/recettes-import.js?v=79"></script>
-    <script src="js/modules/repas.js?v=79"></script>
-    <script src="js/modules/batch.js?v=79"></script>
-    <script src="js/modules/famille.js?v=79"></script>
-    <script src="js/modules/placard.js?v=79"></script>
-    <script src="js/modules/notes.js?v=79"></script>
-    <script src="js/modules/maison.js?v=79"></script>
-    <script src="js/outils/photos.js?v=79"></script>
-    <script src="js/modules/journal.js?v=79"></script>
-    <script src="js/modules/impression.js?v=79"></script>
-    <script src="js/modules/jardin.js?v=79"></script>
-    <script src="js/modules/bienvenue.js?v=79"></script>
-    <script src="js/modules/nouveautes.js?v=79"></script>
-    <script src="js/modules/raccourcis.js?v=79"></script>
-    <script src="js/modules/orbite.js?v=79"></script>
-    <script src="js/modules/moi.js?v=79"></script>
-    <script src="js/modules/reglages.js?v=79"></script>
-    <script src="js/modules/ciel.js?v=79"></script>
-    <script src="js/app.js?v=79"></script>
+    <script src="js/donnees/stockage.js?v=82"></script>
+    <script src="js/outils/dates.js?v=82"></script>
+    <script src="js/outils/annuler.js?v=82"></script>
+    <script src="js/outils/icones.js?v=82"></script>
+    <script src="js/donnees/astres.js?v=82"></script>
+    <script src="js/donnees/icones-pages.js?v=82"></script>
+    <script src="js/outils/vide.js?v=82"></script>
+    <script src="js/outils/saisie-rapide.js?v=82"></script>
+    <script src="js/modules/modules.js?v=82"></script>
+    <script src="js/modules/navigation.js?v=82"></script>
+    <script src="js/outils/modifier.js?v=82"></script>
+    <script src="js/modules/infos.js?v=82"></script>
+    <script src="js/modules/accueil.js?v=82"></script>
+    <script src="js/modules/budget.js?v=82"></script>
+    <script src="js/modules/budget-repartition.js?v=82"></script>
+    <script src="js/modules/budget-mois.js?v=82"></script>
+    <script src="js/modules/budget-raccourcis.js?v=82"></script>
+    <script src="js/modules/budget-epargne.js?v=82"></script>
+    <script src="js/modules/budget-point.js?v=82"></script>
+    <script src="js/donnees/sauvegarde.js?v=82"></script>
+    <script src="js/modules/agenda.js?v=82"></script>
+    <script src="js/modules/agenda-vues.js?v=82"></script>
+    <script src="js/modules/agenda-feuille.js?v=82"></script>
+    <script src="js/modules/agenda-reglages.js?v=82"></script>
+    <script src="js/modules/agenda-notifs.js?v=82"></script>
+    <script src="js/modules/accueil-cartes.js?v=82"></script>
+    <script src="js/modules/courses.js?v=82"></script>
+    <script src="js/modules/envies.js?v=82"></script>
+    <script src="js/modules/atelier.js?v=82"></script>
+    <script src="js/modules/sante.js?v=82"></script>
+    <script src="js/modules/livres.js?v=82"></script>
+    <script src="js/modules/livres-ajout.js?v=82"></script>
+    <script src="js/modules/livres-fiche.js?v=82"></script>
+    <script src="js/modules/livres-import.js?v=82"></script>
+    <script src="js/modules/livres-jeux.js?v=82"></script>
+    <script src="js/modules/livres-espace.js?v=82"></script>
+    <script src="js/modules/bouger.js?v=82"></script>
+    <script src="js/modules/soin.js?v=82"></script>
+    <script src="js/donnees/recettes-import.js?v=82"></script>
+    <script src="js/modules/repas.js?v=82"></script>
+    <script src="js/modules/batch.js?v=82"></script>
+    <script src="js/modules/famille.js?v=82"></script>
+    <script src="js/modules/placard.js?v=82"></script>
+    <script src="js/modules/notes.js?v=82"></script>
+    <script src="js/modules/maison.js?v=82"></script>
+    <script src="js/outils/photos.js?v=82"></script>
+    <script src="js/modules/journal.js?v=82"></script>
+    <script src="js/modules/impression.js?v=82"></script>
+    <script src="js/modules/jardin.js?v=82"></script>
+    <script src="js/modules/bienvenue.js?v=82"></script>
+    <script src="js/modules/nouveautes.js?v=82"></script>
+    <script src="js/modules/raccourcis.js?v=82"></script>
+    <script src="js/modules/orbite.js?v=82"></script>
+    <script src="js/modules/moi.js?v=82"></script>
+    <script src="js/modules/reglages.js?v=82"></script>
+    <script src="js/modules/ciel.js?v=82"></script>
+    <script src="js/app.js?v=82"></script>
   </body>
 </html>

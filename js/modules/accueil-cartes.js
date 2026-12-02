@@ -10,6 +10,7 @@ const CARTES_ACCUEIL = [
   { code: "demain", nom: "Demain", detail: "L'aperçu du lendemain, le soir à partir de 17 h" },
   { code: "idee", nom: "Une idée du pense-bête", detail: "Une tâche sans date, piochée au hasard" },
   { code: "budget", nom: "Mon mois", detail: "Ce qu'il te reste pour vivre" },
+  { code: "livres", nom: "Mes livres", detail: "Ton livre du moment et Mon marque-page, en un tap" },
   { code: "journal", nom: "Mon journal", detail: "Prendre une photo en un tap, le rappel d'une sortie, un souvenir qui remonte" },
   { code: "jardin", nom: "Ton prochain petit pas", detail: "Un petit pas d'un objectif de ton ciel" },
   { code: "maison", nom: "La maison", detail: "Les pièces qui attendent, et « J'ai 15 minutes »" },
@@ -26,7 +27,7 @@ let reglagesAccueil = charger("accueil", {
 CARTES_ACCUEIL.forEach((c) => {
   if (reglagesAccueil.ordre.includes(c.code)) return;
   // « Ce soir » se range juste après « Aujourd'hui », les autres à la fin
-  const apres = c.code === "repas" ? reglagesAccueil.ordre.indexOf("aujourdhui") : -1;
+  const apres = c.code === "repas" ? reglagesAccueil.ordre.indexOf("aujourdhui") : c.code === "livres" ? reglagesAccueil.ordre.indexOf("repas") : -1;
   if (apres >= 0) reglagesAccueil.ordre.splice(apres + 1, 0, c.code);
   else reglagesAccueil.ordre.push(c.code);
 });

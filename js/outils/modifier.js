@@ -26,6 +26,9 @@ function ouvrirEdition(modification) {
         option.textContent = texte;
         element.appendChild(option);
       });
+    } else if (champ.type === "textarea") {
+      element = document.createElement("textarea");
+      element.rows = 6;
     } else {
       element = document.createElement("input");
       element.type = champ.type || "text";
