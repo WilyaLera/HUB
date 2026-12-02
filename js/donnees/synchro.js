@@ -136,7 +136,8 @@ async function recevoirChangements() {
         const quand = Date.parse(ligne.maj);
         const ici = etatSynchro.sale[ligne.cle];
         if (ici && ici > quand) return; // changé ici plus récemment : c'est ici qui gagne (l'envoi suit)
-        if (ici) garderCopie(ligne.cle); // changé des deux côtés : la version d'ici est gardée en copie
+        const avant = localStorage.getItem(ligne.cle) || "";
+        if (ici || JSON.stringify(ligne.donnees).length < avant.length / 2) garderCopie(ligne.cle); // une copie de la version d'ici, au cas où
         poserTiroir(ligne.cle, ligne.donnees);
         delete etatSynchro.sale[ligne.cle];
         etatSynchro.serveur[ligne.cle] = quand;
@@ -182,6 +183,22 @@ function proposerActualiser() {
 
 // ---------- 4. Le premier lien d'un appareil ----------
 
+// Cet appareil a-t-il de vraies données (pas seulement les réglages de départ) ?
+function appareilADesDonnees() {
+  const n = (x) => (Array.isArray(x) ? x.length : 0);
+  return (
+    (typeof agenda !== "undefined" && agenda && n(agenda.elements) > 0) ||
+    (typeof journal !== "undefined" && journal && n(journal.entrees) > 0) ||
+    (typeof budget !== "undefined" && budget && n(budget.depenses) > 0) ||
+    (typeof carnetNotes !== "undefined" && n(carnetNotes.notes) > 0) ||
+    (typeof livres !== "undefined" && livres && n(livres.liste) > 0) ||
+    (typeof repas !== "undefined" && repas && repas.jours && Object.keys(repas.jours).length > 0) ||
+    (typeof courses !== "undefined" && courses && n(courses.articles) > 0) ||
+    (typeof maison !== "undefined" && maison && maison.installee === true) ||
+    (typeof sante !== "undefined" && sante && n(sante.suivis) > 0)
+  );
+}
+
 async function lierCetAppareil() {
   const { data: liste, error } = await clientSupabase.from("tiroirs").select("cle,maj");
   if (error) {
@@ -190,7 +207,14 @@ async function lierCetAppareil() {
     return;
   }
   const compteVide = !(liste || []).length;
-  const appareilVide = PREMIERE_VISITE;
+  const appareilVide = !appareilADesDonnees();
+  // Ni l'un ni l'autre n'a de données : on attend l'appareil qui en a (rien n'est envoyé d'ici)
+  if (compteVide && appareilVide) {
+    erreurSynchro = "";
+    afficherEtatCompte();
+    montrerPetitMessage("Ton compte est encore vide : connecte-toi d'abord sur l'appareil qui a tes données 🌱");
+    return;
+  }
   if (compteVide) return envoyerToutCetAppareil();
   if (appareilVide) return prendreToutLeCompte();
   // Des données des deux côtés : c'est toi qui choisis
@@ -210,6 +234,10 @@ async function lierCetAppareil() {
   note.classList.add("sous-titre", "petit");
   note.textContent = "Ce qui est remplacé est gardé en copie sur cet appareil. Une sauvegarde avant, c'est encore plus tranquille.";
   contenu.append(p, compte, ici, note);
+  if (typeof ecranBienvenue !== "undefined" && !ecranBienvenue.hidden) {
+    ecranBienvenue.hidden = true;
+    document.body.classList.remove("en-bienvenue");
+  }
   ouvrirFeuilleLivre("Quelles données garder ?", contenu);
 }
 
@@ -228,7 +256,7 @@ async function prendreToutLeCompte() {
     return afficherEtatCompte();
   }
   // Une sauvegarde complète d'avant, gardée sur l'appareil
-  if (!PREMIERE_VISITE && typeof preparerSauvegarde === "function") localStorage.setItem("synchro-avant", JSON.stringify(preparerSauvegarde()));
+  if (appareilADesDonnees() && typeof preparerSauvegarde === "function") localStorage.setItem("synchro-avant", JSON.stringify(preparerSauvegarde()));
   etatSynchro.lie = utilisateur.id;
   etatSynchro.sale = {};
   etatSynchro.serveur = {};

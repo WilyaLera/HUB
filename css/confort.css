@@ -9409,3 +9409,4 @@ button.etoile-livre {
 .bienvenue-ciel .compte-bienvenue .bouton { background: var(--texte); color: var(--carte); }
 .bienvenue-ciel .compte-bienvenue .lien,
 .bienvenue-ciel .compte-bienvenue .bouton-ajout { color: var(--texte-doux); }
+.bienvenue-ciel .compte-bienvenue .compte-qui { color: var(--texte); }
