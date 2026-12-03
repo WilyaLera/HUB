@@ -9532,3 +9532,24 @@ button.etoile-livre {
   width: 14px;
   height: 14px;
 }
+
+/* ---------- v93 : les photos voyagent ---------- */
+.ligne-reglage-photos {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 52px;
+  margin: 10px 0 4px;
+  padding: 10px 0;
+  border-top: 1px solid var(--trait);
+  cursor: pointer;
+}
+.ligne-reglage-photos > span {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.ligne-reglage-photos strong {
+  font-size: 14px;
+}

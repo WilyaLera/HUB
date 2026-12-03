@@ -10,6 +10,15 @@
 
 const NOUVEAUTES = [
   {
+    version: 93,
+    date: "3 décembre 2026",
+    points: [
+      ["images", "Tes photos voyagent", "Souvenirs du journal, photos de l'atelier, de tes livres et de tes envies : elles partent dans ton compte et arrivent sur ton autre appareil dès qu'il en a besoin."],
+      ["lock", "Rien qu'à toi", "Elles sont rangées dans un coin privé de ton compte : personne d'autre ne les voit, même dans le foyer."],
+      ["toggle-right", "Au choix", "Dans Réglages › Mon compte, « Mes photos dans mon compte » se coupe si tu préfères les garder sur l'appareil."],
+    ],
+  },
+  {
     version: 92,
     date: "3 décembre 2026",
     points: [

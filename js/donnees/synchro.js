@@ -8,7 +8,7 @@
 //   6. le premier lien d'un appareil : on choisit quelles données garder
 //   7. la carte « Mon compte » des réglages
 // Le foyer lui-même (créer, rejoindre, choisir ce qu'on partage) : foyer.js
-// Les photos restent sur chaque appareil pour l'instant.
+// Les photos voyagent à part : photos-synchro.js (Supabase Storage).
 // =====================================================
 
 // Les tiroirs propres à un appareil (pas synchronisés)
@@ -471,6 +471,7 @@ function envoyerToutCetAppareil() {
   montrerPetitMessage("J'envoie tes données dans ton compte ✦");
   envoyerChangements().then(recevoirChangements);
   brancherDirect();
+  if (typeof programmerEnvoiPhotos === "function") programmerEnvoiPhotos(4000);
 }
 
 async function prendreToutLeCompte() {
@@ -517,6 +518,7 @@ async function demarrerSynchro() {
   if (estLie()) {
     await recevoirChangements();
     brancherDirect();
+    if (typeof programmerEnvoiPhotos === "function") programmerEnvoiPhotos(1500);
   } else lierCetAppareil();
 }
 
@@ -691,7 +693,7 @@ function dessinerCompte(zone) {
     envoyerChangements().then(recevoirChangements);
   });
   zone.appendChild(synchro);
-  p("Les photos restent sur chaque appareil pour l'instant.", "sous-titre", "petit");
+  if (estLie() && typeof creerReglagePhotos === "function") zone.appendChild(creerReglagePhotos());
   const sortir = document.createElement("button");
   sortir.type = "button";
   sortir.classList.add("lien", "petit");
