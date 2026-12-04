@@ -10,6 +10,17 @@
 
 const NOUVEAUTES = [
   {
+    version: 94,
+    date: "4 décembre 2026",
+    points: [
+      ["scissors", "La page Crochet", "Dans l'atelier, ton crochet a sa page « Mon crochet » : ton projet en cours et son compteur, ta veste en carrés, tes points et tes projets."],
+      ["youtube", "Ton patron en vidéo", "Colle le lien YouTube d'un projet et découpe-le en étapes : « Nouvelle étape ici » note le moment, et ▶ rouvre la vidéo pile au bon endroit."],
+      ["smartphone", "Je crochète", "Un grand compteur plein écran : touche n'importe où pour +1 rang, compte les mailles si tu veux, et l'écran ne s'éteint pas."],
+      ["layout-grid", "Mes carrés", "Pour la veste patchwork : tes carrés par couleur et ton plan d'assemblage (dos, devants, manches) qui se remplit tout seul."],
+      ["book-open-check", "Bingo : n'importe quel livre", "Dans une case du bingo, cherche parmi tous tes livres lus, ou écris simplement un titre."],
+    ],
+  },
+  {
     version: 93,
     date: "3 décembre 2026",
     points: [

@@ -342,6 +342,13 @@ const BANQUE_BINGO = [
   ["Un livre d'un genre jamais lu", null],
 ];
 
+// Une case cochée : avec un livre de la bibliothèque (son id), ou juste un titre écrit (« titre:… »)
+function titreCocheBingo(valeur) {
+  if (typeof valeur === "string" && valeur.startsWith("titre:")) return valeur.slice(6);
+  const livre = trouverLivre(valeur);
+  return livre ? livre.titre : "";
+}
+
 function testBingo(texte) {
   const trouve = BANQUE_BINGO.find(([t]) => t === texte);
   return trouve ? trouve[1] : null;
@@ -403,7 +410,8 @@ function afficherBingo(zone) {
       const livre = g.coches[i] !== undefined ? trouverLivre(g.coches[i]) : null;
       if (g.coches[i] !== undefined) {
         b.classList.add("cochee");
-        b.setAttribute("aria-label", `${texte} : coché${livre ? ` avec ${livre.titre}` : ""}`);
+        const avec = titreCocheBingo(g.coches[i]);
+        b.setAttribute("aria-label", `${texte} : coché${avec ? ` avec ${avec}` : ""}`);
       }
       if (enLigne.has(i)) b.classList.add("en-ligne");
       b.addEventListener("click", () => ouvrirCaseBingo(i));
@@ -452,7 +460,7 @@ function afficherBingo(zone) {
       fort.textContent = g.cases[i];
       const sous = document.createElement("span");
       sous.classList.add("sous-titre", "petit");
-      sous.textContent = livre ? livre.titre : "";
+      sous.textContent = titreCocheBingo(id);
       texte.append(fort, sous);
       b.appendChild(texte);
       b.addEventListener("click", () => ouvrirCaseBingo(Number(i)));
@@ -498,13 +506,14 @@ function ouvrirCaseBingo(i) {
   boutons.classList.add("boutons-feuille-livre");
   if (g.coches[i] !== undefined) {
     const livre = trouverLivre(g.coches[i]);
-    if (livre) {
+    const avec = titreCocheBingo(g.coches[i]);
+    if (avec) {
       const p = document.createElement("p");
       p.classList.add("sous-titre", "centre");
-      p.textContent = `Cochée avec ${livre.titre}`;
+      p.textContent = `Cochée avec ${avec}`;
       contenu.appendChild(p);
-      boutons.appendChild(creerBoutonLivre("Voir le livre", false, () => (fermerFeuilleLivre(), ouvrirFicheLecture(livre.id))));
     }
+    if (livre) boutons.appendChild(creerBoutonLivre("Voir le livre", false, () => (fermerFeuilleLivre(), ouvrirFicheLecture(livre.id))));
     boutons.appendChild(
       creerBoutonLivre("Décocher", false, () => {
         delete g.coches[i];
@@ -513,29 +522,60 @@ function ouvrirCaseBingo(i) {
       }),
     );
   } else {
-    // Cocher avec un livre lu cette année
+    // Cocher avec un livre lu : ceux de l'année d'abord, une recherche pour tous les autres
     const annee = anneeBingo();
     const utilises = new Set(Object.values(g.coches));
-    const lus = livres.liste.filter((l) => l.statut === "lu" && !utilises.has(l.id) && l.lectures.some((x) => x.fin && x.fin.startsWith(annee)));
-    if (lus.length) {
-      const e = document.createElement("p");
-      e.classList.add("etiquette");
-      e.textContent = `La cocher avec un livre lu en ${annee}`;
-      const choix = document.createElement("div");
-      choix.classList.add("choix");
-      const test = testBingo(texte);
-      lus.sort((a, b) => (test && test(b) ? 1 : 0) - (test && test(a) ? 1 : 0)).slice(0, 12).forEach((l) =>
-        choix.appendChild(
-          creerPastilleChoix(l.titre, test && test(l), () => {
-            g.coches[i] = l.id;
-            fermerFeuilleLivre();
-            rafraichirLivres();
-            montrerPetitMessage(lignesBingo(g).length ? "Bingo ! Une ligne ✦" : "Cochée ✦");
-          }),
-        ),
-      );
-      contenu.append(e, choix);
-    }
+    const test = testBingo(texte);
+    const luEn = (l) => l.lectures.some((x) => x.fin && x.fin.startsWith(annee));
+    const tousLesLus = livres.liste.filter((l) => l.statut === "lu" && !utilises.has(l.id));
+    const cocherAvec = (valeur) => {
+      g.coches[i] = valeur;
+      fermerFeuilleLivre();
+      rafraichirLivres();
+      montrerPetitMessage(lignesBingo(g).length ? "Bingo ! Une ligne ✦" : "Cochée ✦");
+    };
+    const e = document.createElement("p");
+    e.classList.add("etiquette");
+    e.textContent = `La cocher avec un livre lu en ${annee}`;
+    const recherche = document.createElement("input");
+    recherche.type = "search";
+    recherche.classList.add("champ-note", "recherche-bingo");
+    recherche.placeholder = "Chercher un titre, un·e auteur·ice…";
+    recherche.setAttribute("aria-label", "Chercher un livre lu");
+    const choix = document.createElement("div");
+    choix.classList.add("choix", "choix-bingo");
+    const sansAccent = (t) => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+    const dessinerChoix = () => {
+      choix.replaceChildren();
+      const q = sansAccent(recherche.value.trim());
+      const liste = tousLesLus
+        .filter((l) => (q ? sansAccent(`${l.titre} ${l.auteur || ""} ${l.saga ? l.saga.nom : ""}`).includes(q) : luEn(l)))
+        // ceux de l'année, puis ceux qui collent au défi, puis l'ordre alphabétique
+        .sort((a, b) => Number(luEn(b)) - Number(luEn(a)) || (test && test(b) ? 1 : 0) - (test && test(a) ? 1 : 0) || a.titre.localeCompare(b.titre))
+        .slice(0, q ? 30 : 60);
+      liste.forEach((l) => {
+        const annees = l.lectures.filter((x) => x.fin).map((x) => x.fin.slice(0, 4));
+        const nom = luEn(l) ? l.titre : `${l.titre}${annees.length ? ` (${annees[annees.length - 1]})` : ""}`;
+        choix.appendChild(creerPastilleChoix(nom, test && test(l), () => cocherAvec(l.id)));
+      });
+      if (!liste.length) {
+        const vide = document.createElement("p");
+        vide.classList.add("sous-titre", "petit");
+        vide.textContent = q ? "Aucun livre lu ne correspond. Tu peux écrire son titre ci-dessous ✦" : `Aucun livre lu en ${annee} pour l'instant : cherche-le, ou écris son titre.`;
+        choix.appendChild(vide);
+      }
+    };
+    recherche.addEventListener("input", dessinerChoix);
+    dessinerChoix();
+    const libre = creerBoutonLivre("＋ Écrire un titre", false, () =>
+      ouvrirEdition({
+        titre: "Cocher avec un livre",
+        champs: [{ cle: "titre", nom: "Le titre du livre", valeur: recherche.value.trim() }],
+        enregistrer: (v) => v.titre && cocherAvec(`titre:${v.titre}`),
+      }),
+    );
+    libre.classList.add("bouton-titre-bingo");
+    contenu.append(e, recherche, choix, libre);
     boutons.append(
       creerBoutonLivre("↻ Relancer cette case", false, () => {
         const libres = BANQUE_BINGO.map(([t]) => t).filter((t) => !g.cases.includes(t));

@@ -9553,3 +9553,1311 @@ button.etoile-livre {
 .ligne-reglage-photos strong {
   font-size: 14px;
 }
+
+/* =====================================================
+   v94 · La page Crochet (maquette Crochet.dc.html)
+   Identité : menthe, lavande, crème, rose, le fil qui ondule
+   ===================================================== */
+:root {
+  --crochet-menthe: #7fbfa0;
+  --crochet-lavande: #b9a6ee;
+  --crochet-creme: #f6eedc;
+  --crochet-rose: #f4b9c8;
+  --ciel-crochet: linear-gradient(160deg, #7fbfa0, #b9a6ee);
+  --fil-crochet: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='390' height='150' viewBox='0 0 390 150'%3E%3Cpath d='M0 122c30-24 52 14 82-6s46-30 76-8 52 22 82 0 46-20 76 2 46 14 74 4' fill='none' stroke='rgba(255,251,242,0.5)' stroke-width='3' stroke-linecap='round'/%3E%3Ccircle cx='318' cy='112' r='22' fill='rgba(255,251,242,0.28)'/%3E%3Cpath d='M299 104c12 0 25 5 34 22M307 94c9 5 19 15 20 34M297 116c12-2 25 2 34 12' fill='none' stroke='rgba(255,251,242,0.55)' stroke-width='2'/%3E%3C/svg%3E");
+}
+body.sans-defilement {
+  overflow: hidden;
+}
+#loisir .ciel-ecran.ciel-crochet,
+.ecran-crochet .ciel-ecran {
+  background: var(--fil-crochet) right bottom / 390px 150px no-repeat, var(--ciel-crochet) !important;
+}
+
+/* Les onglets : un de plus, ils défilent si besoin */
+.fiche-crochet .onglets-loisir {
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.fiche-crochet .onglets-loisir button {
+  flex: 1 0 auto;
+  padding: 0 10px;
+  white-space: nowrap;
+}
+#accueil-crochet[hidden] {
+  display: none;
+}
+#accueil-crochet {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+#accueil-crochet .carte,
+#crochet-projet-page .carte,
+#crochet-points-page .carte {
+  margin-top: 0;
+}
+.titre-crochet {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 6px 2px 0;
+}
+.titre-crochet h2 {
+  margin: 0;
+  font-family: var(--police-titre);
+  font-weight: 400;
+  font-size: 18px;
+}
+.lien-titre-crochet {
+  border: none;
+  background: none;
+  min-height: 44px;
+  padding: 0;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--texte-doux);
+  cursor: pointer;
+}
+span.lien-titre-crochet {
+  min-height: 0;
+}
+
+/* K1 · le projet en cours */
+.carte-encours-crochet {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px 16px;
+}
+.carte-encours-crochet.vide p {
+  margin: 0;
+  color: var(--texte-doux);
+}
+.ligne-encours-crochet {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.haut-encours-crochet {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border: none;
+  background: none;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.vignette-crochet:not([src]) {
+  content: normal;
+}
+.vignette-crochet {
+  width: 58px;
+  height: 58px;
+  flex: none;
+  border-radius: 14px;
+  object-fit: cover;
+  overflow: hidden;
+  background: linear-gradient(135deg, var(--crochet-creme), var(--crochet-rose));
+}
+.vignette-crochet img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.texte-encours-crochet {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.3;
+}
+.texte-encours-crochet small {
+  font-size: 11px;
+  font-weight: 800;
+  color: #3f7a5c;
+}
+.texte-encours-crochet strong {
+  font-size: 16px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.texte-encours-crochet span {
+  font-size: 12px;
+  color: var(--texte-doux);
+}
+.compteur-mini-crochet {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 6px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--crochet-menthe) 22%, var(--carte));
+  flex: none;
+}
+.compteur-mini-crochet button {
+  width: 40px;
+  height: 40px;
+  border: none;
+  border-radius: 50%;
+  background: var(--carte);
+  color: var(--texte);
+  font: inherit;
+  font-size: 20px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.compteur-mini-crochet button.plein {
+  background: var(--texte);
+  color: var(--fond);
+}
+.compteur-mini-crochet span {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1;
+  min-width: 34px;
+}
+.compteur-mini-crochet small {
+  font-size: 10px;
+  font-weight: 800;
+  color: var(--texte-doux);
+}
+.compteur-mini-crochet b {
+  font-family: var(--police-titre);
+  font-weight: 400;
+  font-size: 20px;
+}
+.boutons-crochet {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.boutons-crochet .bouton,
+.boutons-crochet .bouton-doux {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  border-radius: 999px;
+  padding: 0 16px;
+  font-size: 14px;
+  font-weight: 800;
+}
+.boutons-crochet svg,
+.outils-video-crochet svg,
+.outils-lecteur svg {
+  width: 16px;
+  height: 16px;
+}
+
+/* K1 · les carrés, les points, les projets */
+.carte-carres-crochet {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  border: none;
+  padding: 12px 14px;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.mini-carres {
+  display: grid;
+  grid-template-columns: repeat(8, 14px);
+  gap: 3px;
+  flex: none;
+}
+.mini-carres span {
+  width: 14px;
+  height: 14px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--lavande) 22%, var(--carte));
+}
+.texte-carres {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  font-size: 13px;
+  line-height: 1.35;
+}
+.texte-carres span {
+  color: var(--texte-doux);
+}
+.pastilles-points {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.pastille-point {
+  min-height: 36px;
+  padding: 0 12px;
+  border: none;
+  border-radius: 999px;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  background: var(--carte);
+  color: var(--texte-doux);
+}
+.pastille-point.ok,
+.etat-point.ok {
+  background: color-mix(in srgb, var(--crochet-menthe) 25%, var(--carte));
+  color: #3f7a5c;
+}
+.pastille-point.cours,
+.etat-point.cours {
+  background: color-mix(in srgb, var(--or) 30%, var(--carte));
+  color: #7d5a0c;
+}
+.rangee-projets-crochet {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  scrollbar-width: none;
+}
+.mini-projet-crochet {
+  flex: 0 0 108px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  border: none;
+  background: none;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.image-mini-projet {
+  width: 108px;
+  height: 82px;
+  border-radius: 14px;
+  overflow: hidden;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--crochet-menthe) 40%, var(--carte)), var(--crochet-lavande));
+}
+.image-mini-projet img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.mini-projet-crochet strong {
+  font-size: 12px;
+}
+.mini-projet-crochet small {
+  font-size: 11px;
+  color: var(--texte-doux);
+  margin-top: -3px;
+}
+
+/* K2 · le patron vidéo */
+#crochet-projet-page,
+#crochet-points-page {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-bottom: 190px;
+}
+#crochet-points-page {
+  padding-bottom: 20px;
+}
+.onglets-crochet {
+  margin: 0;
+}
+.vignette-video {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  max-height: 230px;
+  border: none;
+  border-radius: 18px;
+  overflow: hidden;
+  padding: 0;
+  cursor: pointer;
+  background: linear-gradient(135deg, #cfe9dc, #e6dcf9 60%, #f6dbe3);
+}
+.vignette-video img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.play-video {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 56px;
+  height: 40px;
+  border-radius: 12px;
+  background: rgba(46, 42, 92, 0.85);
+  color: #fffbf2;
+  display: grid;
+  place-items: center;
+}
+.play-video svg {
+  width: 20px;
+  height: 20px;
+  fill: currentColor;
+}
+.etiquette-video {
+  position: absolute;
+  bottom: 10px;
+  padding: 3px 8px;
+  border-radius: 8px;
+  background: rgba(46, 42, 92, 0.85);
+  color: #fffbf2;
+  font-size: 11px;
+  font-weight: 800;
+}
+.etiquette-video.gauche {
+  left: 10px;
+}
+.etiquette-video.droite {
+  right: 10px;
+}
+.outils-video-crochet {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.outils-video-crochet .bouton-doux {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.ajout-video-crochet {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+  border: 2px dashed color-mix(in srgb, var(--crochet-menthe) 60%, var(--carte));
+  font: inherit;
+  font-weight: 800;
+  color: var(--texte);
+  cursor: pointer;
+}
+.ajout-video-crochet small {
+  font-weight: 600;
+  color: var(--texte-doux);
+}
+.etapes-crochet {
+  display: flex;
+  flex-direction: column;
+}
+.etape-crochet {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+}
+.etape-crochet.en-cours {
+  margin: 2px -10px;
+  padding: 4px 10px;
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--or) 22%, var(--carte));
+  box-shadow: inset 0 0 0 1.5px var(--or);
+}
+.case-etape-crochet {
+  width: 30px;
+  height: 30px;
+  flex: none;
+  border-radius: 8px;
+  border: 2px solid var(--texte);
+  background: var(--carte);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  position: relative;
+}
+.case-etape-crochet::after {
+  content: "";
+  position: absolute;
+  inset: -8px;
+}
+.etape-crochet.faite .case-etape-crochet {
+  background: var(--crochet-menthe);
+  border-color: var(--crochet-menthe);
+}
+.case-etape-crochet svg {
+  width: 16px;
+  height: 16px;
+}
+.texte-etape-crochet {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0 8px;
+  border: none;
+  background: none;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.etape-crochet.en-cours .texte-etape-crochet {
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+}
+.nom-etape-crochet {
+  font-size: 14px;
+}
+.etape-crochet.en-cours .nom-etape-crochet {
+  font-size: 15px;
+  font-weight: 800;
+}
+.etape-crochet.en-cours small {
+  font-size: 12px;
+  color: #7d5a0c;
+}
+.etape-crochet.faite .nom-etape-crochet {
+  color: var(--texte-doux);
+  text-decoration: line-through;
+  text-decoration-color: var(--lavande);
+}
+.rangs-etape {
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--texte-doux);
+}
+.moment-etape {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 34px;
+  padding: 0 10px;
+  border: none;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--lavande) 22%, var(--carte));
+  color: var(--texte-doux);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  flex: none;
+}
+.etape-crochet.en-cours .moment-etape {
+  background: var(--texte);
+  color: var(--fond);
+}
+.moment-etape svg {
+  width: 12px;
+  height: 12px;
+  fill: currentColor;
+}
+.ajout-etape-crochet {
+  align-self: center;
+}
+.barre-rang-crochet {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: calc(104px + env(safe-area-inset-bottom));
+  width: min(560px, calc(100% - 32px));
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 24px;
+  background: #2e2a5c;
+  color: #fffbf2;
+  box-shadow: 0 8px 20px rgba(46, 42, 92, 0.25);
+  box-sizing: border-box;
+}
+.moins-rang {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  border: none;
+  border-radius: 50%;
+  background: rgba(255, 251, 242, 0.15);
+  color: inherit;
+  font: inherit;
+  font-size: 24px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.centre-rang {
+  flex: 1;
+  border: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+  line-height: 1.1;
+  cursor: pointer;
+  min-height: 44px;
+}
+.centre-rang small {
+  display: block;
+  font-size: 11px;
+  font-weight: 800;
+  opacity: 0.75;
+}
+.centre-rang strong {
+  font-family: var(--police-titre);
+  font-weight: 400;
+  font-size: 26px;
+}
+.centre-rang span span {
+  font-size: 13px;
+  opacity: 0.75;
+}
+.rang-fini {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 44px;
+  padding: 0 14px;
+  border: none;
+  border-radius: 999px;
+  background: #f4c95d;
+  color: #2e2a5c;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.rang-fini svg {
+  width: 16px;
+  height: 16px;
+}
+.carte-projet-crochet {
+  margin-top: 0;
+}
+
+/* K4 · les carrés */
+.carte-sans-carres {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  align-items: flex-start;
+}
+.carte-sans-carres p {
+  margin: 0;
+}
+.resume-carres {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.anneau-carres {
+  width: 64px;
+  height: 64px;
+  flex: none;
+  color: var(--texte);
+}
+.resume-carres div {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.3;
+}
+.resume-carres b {
+  font-size: 17px;
+}
+.resume-carres span {
+  font-size: 13px;
+  color: var(--texte-doux);
+}
+.couleurs-carres {
+  display: flex;
+  flex-direction: column;
+  padding: 12px 14px;
+}
+.couleurs-carres .etiquette {
+  margin: 0 0 6px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--texte-doux);
+}
+.ligne-couleur-carres {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 46px;
+}
+.pastille-couleur-carres {
+  width: 30px;
+  height: 30px;
+  flex: none;
+  border: none;
+  border-radius: 8px;
+  box-shadow: inset 0 0 0 1px rgba(46, 42, 92, 0.12);
+  cursor: pointer;
+}
+.nom-couleur-carres {
+  width: 76px;
+  flex: none;
+  border: none;
+  background: none;
+  padding: 0;
+  min-height: 44px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 800;
+  color: inherit;
+  text-align: left;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.jauge-carres {
+  flex: 1;
+  height: 10px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--crochet-menthe) 15%, var(--carte));
+  overflow: hidden;
+}
+.jauge-carres span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+}
+.ligne-couleur-carres b {
+  width: 42px;
+  text-align: right;
+  font-size: 13px;
+}
+.moins-carre,
+.plus-carre {
+  width: 36px;
+  height: 36px;
+  flex: none;
+  border: none;
+  border-radius: 50%;
+  font: inherit;
+  font-size: 18px;
+  font-weight: 800;
+  cursor: pointer;
+  position: relative;
+}
+.moins-carre::after,
+.plus-carre::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+}
+.moins-carre {
+  background: var(--fond);
+  color: var(--texte-doux);
+}
+.plus-carre {
+  background: var(--texte);
+  color: var(--fond);
+}
+.choix-partie-carres {
+  min-height: 44px;
+  border: none;
+  border-radius: 999px;
+  padding: 0 12px;
+  background: var(--carte);
+  color: var(--texte);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 800;
+}
+.plan-carres {
+  display: grid;
+  grid-template-columns: repeat(var(--cols, 8), 1fr);
+  gap: 5px;
+}
+.case-plan {
+  aspect-ratio: 1;
+  min-width: 0;
+  border: none;
+  border-radius: 7px;
+  background: var(--carte);
+  box-shadow: inset 0 0 0 2px var(--couleur, color-mix(in srgb, var(--lavande) 40%, var(--carte)));
+  cursor: pointer;
+  position: relative;
+}
+.case-plan:not(.remplie)::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  background: var(--couleur, transparent);
+}
+.case-plan.remplie {
+  background: var(--couleur);
+  box-shadow: inset 0 0 0 1px rgba(46, 42, 92, 0.1);
+}
+.ajout-partie-carres {
+  align-self: flex-start;
+}
+
+/* K3 · Je crochète */
+/* Sous la feuille « Modifier » (20) et son voile (15), au-dessus de tout le reste */
+#je-crochete,
+#lecteur-crochet {
+  position: fixed;
+  inset: 0;
+  z-index: 13;
+  overflow-y: auto;
+  box-sizing: border-box;
+}
+#je-crochete {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: calc(18px + env(safe-area-inset-top)) 20px calc(22px + env(safe-area-inset-bottom));
+  background: linear-gradient(180deg, #2f5a4a, #3b3378 70%, #4a3f8a);
+  color: #fffbf2;
+}
+.haut-je-crochete,
+.haut-lecteur {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.haut-je-crochete > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 800;
+  opacity: 0.8;
+}
+.haut-je-crochete svg {
+  width: 14px;
+  height: 14px;
+}
+.retour-je-crochete,
+.retour-lecteur {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 44px;
+  border: none;
+  background: none;
+  padding: 0;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 800;
+  color: inherit;
+  cursor: pointer;
+}
+.consigne-je-crochete {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  border-radius: 22px;
+  background: rgba(255, 251, 242, 0.1);
+  padding: 14px 16px;
+}
+.consigne-je-crochete small {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  opacity: 0.75;
+}
+.note-je-crochete {
+  border: none;
+  background: none;
+  padding: 0;
+  min-height: 40px;
+  color: inherit;
+  font-family: "Caveat", cursive;
+  font-size: 28px;
+  line-height: 1.15;
+  text-align: left;
+  cursor: pointer;
+}
+.note-je-crochete.vide {
+  font-family: var(--police-texte);
+  font-size: 14px;
+  opacity: 0.7;
+}
+.revoir-je-crochete {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 36px;
+  border: none;
+  background: none;
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  font-size: 13px;
+  opacity: 0.85;
+  cursor: pointer;
+}
+.revoir-je-crochete svg {
+  width: 12px;
+  height: 12px;
+  fill: currentColor;
+}
+.grand-compteur {
+  flex: 1;
+  min-height: 260px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  border: none;
+  border-radius: 36px;
+  background: rgba(255, 251, 242, 0.1);
+  box-shadow: inset 0 0 0 2px rgba(255, 251, 242, 0.25);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  user-select: none;
+}
+.grand-compteur:active {
+  background: rgba(255, 251, 242, 0.18);
+}
+.grand-compteur small {
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  opacity: 0.8;
+}
+.grand-compteur strong {
+  font-family: var(--police-titre);
+  font-weight: 400;
+  font-size: clamp(110px, 32vw, 180px);
+  line-height: 0.9;
+}
+.grand-compteur span {
+  font-size: 15px;
+  opacity: 0.85;
+}
+.mailles-je-crochete {
+  border-radius: 22px;
+  background: rgba(255, 251, 242, 0.1);
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.tete-mailles {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12px;
+  font-weight: 800;
+}
+.tete-mailles button,
+.activer-mailles {
+  border: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 800;
+  min-height: 36px;
+  cursor: pointer;
+}
+.activer-mailles {
+  font-size: 14px;
+  opacity: 0.85;
+}
+.points-mailles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(20px, 1fr));
+  gap: 6px;
+}
+.points-mailles span {
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: rgba(255, 251, 242, 0.18);
+}
+.points-mailles span.faite {
+  background: var(--crochet-menthe);
+}
+.points-mailles span.prochaine {
+  box-shadow: 0 0 0 3px #f4c95d;
+}
+.bas-je-crochete {
+  display: flex;
+  gap: 10px;
+}
+.bas-je-crochete button {
+  min-height: 56px;
+  border: none;
+  border-radius: 999px;
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
+.moins-je-crochete {
+  width: 56px;
+  flex: none;
+  border-radius: 50% !important;
+  background: rgba(255, 251, 242, 0.15);
+  color: inherit;
+  font-size: 26px !important;
+}
+.maille-je-crochete {
+  flex: 1;
+  background: rgba(255, 251, 242, 0.15);
+  color: inherit;
+}
+.fini-je-crochete {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  background: #f4c95d;
+  color: #2e2a5c;
+}
+.fini-je-crochete svg {
+  width: 16px;
+  height: 16px;
+}
+
+/* K6 · le lecteur */
+#lecteur-crochet {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: calc(14px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom));
+  background: var(--fond);
+  color: var(--texte);
+}
+#lecteur-crochet.au-dessus {
+  z-index: 14;
+}
+body.sans-defilement .barre-nav,
+body.sans-defilement .barre-rang-crochet {
+  display: none;
+}
+.haut-lecteur h2 {
+  margin: 0;
+  font-family: var(--police-titre);
+  font-weight: 400;
+  font-size: 20px;
+  text-align: right;
+}
+.cadre-lecteur {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 18px;
+  overflow: hidden;
+  background: #1d1a40;
+  flex: none;
+}
+.cadre-lecteur iframe,
+.cadre-lecteur #place-lecteur {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+.cadre-lecteur.sans-lecteur {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: #fffbf2;
+  text-align: center;
+  padding: 16px;
+}
+.secours-lecteur {
+  color: inherit;
+  font-weight: 800;
+  align-self: center;
+}
+.frise-lecteur {
+  position: relative;
+  height: 8px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--lavande) 35%, var(--carte));
+  flex: none;
+}
+.marque-lecteur {
+  position: absolute;
+  top: -10px;
+  width: 24px;
+  height: 28px;
+  margin-left: -12px;
+  border: none;
+  background: none;
+  cursor: pointer;
+}
+.marque-lecteur::before {
+  content: "";
+  position: absolute;
+  left: 10px;
+  top: 6px;
+  width: 4px;
+  height: 16px;
+  border-radius: 2px;
+  background: var(--or);
+}
+.outils-lecteur {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.outils-lecteur button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 48px;
+  border-radius: 999px;
+  padding: 0 16px;
+  font-size: 14px;
+  font-weight: 800;
+}
+.outils-lecteur .bouton {
+  flex: 1 1 auto;
+  justify-content: center;
+}
+.aide-lecteur {
+  margin: 0;
+  font-size: 12px;
+  color: var(--texte-doux);
+}
+.liste-lecteur {
+  margin-top: 0;
+  padding: 4px 12px;
+}
+.ligne-lecteur {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 52px;
+}
+.ligne-lecteur + .ligne-lecteur {
+  border-top: 1px solid color-mix(in srgb, var(--lavande) 25%, var(--carte));
+}
+.quand-lecteur {
+  width: 58px;
+  min-height: 44px;
+  flex: none;
+  border: none;
+  background: none;
+  padding: 0;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--texte-doux);
+  text-align: left;
+  cursor: pointer;
+}
+.ligne-lecteur .champ-note {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+}
+.ligne-lecteur .rangs-lecteur {
+  flex: 0 0 76px;
+}
+.bon-lecteur {
+  align-self: center;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 46px;
+  padding: 0 22px;
+  border-radius: 999px;
+}
+.bon-lecteur svg {
+  width: 16px;
+  height: 16px;
+}
+
+/* K5 · mes points */
+.point-du-moment {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 12px;
+  background: color-mix(in srgb, var(--or) 14%, var(--carte));
+}
+.point-du-moment .vignette-video {
+  width: 120px;
+  flex: none;
+  border-radius: 14px;
+}
+.point-du-moment .play-video {
+  width: 40px;
+  height: 30px;
+}
+.texte-point-moment {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  line-height: 1.3;
+}
+.texte-point-moment small {
+  font-size: 11px;
+  font-weight: 800;
+  color: #7d5a0c;
+}
+.texte-point-moment strong {
+  font-size: 16px;
+}
+.texte-point-moment span {
+  font-size: 12px;
+  font-weight: 800;
+  margin-bottom: 4px;
+}
+.filtres-points {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.filtres-points .pastille-temps {
+  flex: none;
+}
+.carte-point {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+}
+.symbole-point {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  font-size: 20px;
+  font-weight: 800;
+  background: color-mix(in srgb, var(--lavande) 22%, var(--carte));
+  color: var(--texte-doux);
+}
+.carte-point.ok .symbole-point {
+  background: color-mix(in srgb, var(--crochet-menthe) 25%, var(--carte));
+  color: #3f7a5c;
+}
+.carte-point.cours .symbole-point {
+  background: color-mix(in srgb, var(--or) 30%, var(--carte));
+  color: #7d5a0c;
+}
+.texte-point {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  border: none;
+  background: none;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  line-height: 1.3;
+  cursor: pointer;
+}
+.texte-point strong {
+  font-size: 15px;
+}
+.abr-point {
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--texte-doux);
+}
+.texte-point small {
+  font-size: 12px;
+  color: var(--texte-doux);
+}
+.voir-point {
+  width: 40px;
+  height: 40px;
+  flex: none;
+  border: none;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--lavande) 22%, var(--carte));
+  color: var(--texte);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+.voir-point svg {
+  width: 14px;
+  height: 14px;
+  fill: currentColor;
+}
+.etat-point {
+  min-height: 36px;
+  padding: 0 12px;
+  border: none;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--lavande) 22%, var(--carte));
+  color: var(--texte-doux);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 800;
+  white-space: nowrap;
+  cursor: pointer;
+  flex: none;
+  position: relative;
+}
+.etat-point::after {
+  content: "";
+  position: absolute;
+  inset: -4px 0;
+}
+.ajout-point {
+  align-self: center;
+}
+
+/* Bingo : chercher un livre lu, ou écrire son titre */
+.recherche-bingo {
+  width: 100%;
+  margin: 4px 0 8px;
+  box-sizing: border-box;
+}
+.choix-bingo {
+  max-height: 260px;
+  overflow-y: auto;
+}
+.bouton-titre-bingo {
+  margin-top: 10px;
+}
+
+/* Sur ordinateur : la barre du rang reste dans la colonne */
+@media (min-width: 1100px) {
+  .barre-rang-crochet {
+    bottom: 24px;
+  }
+  #je-crochete,
+  #lecteur-crochet {
+    padding-left: max(20px, calc(50% - 360px));
+    padding-right: max(20px, calc(50% - 360px));
+  }
+}
