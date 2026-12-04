@@ -166,7 +166,16 @@ afficherFicheLoisir = function () {
     if (ongletLoisir === "crochet") choisirOngletLoisir("projets");
     return;
   }
-  afficherAccueilCrochet(loisir);
+  try {
+    afficherAccueilCrochet(loisir);
+  } catch (erreur) {
+    console.error("Crochet :", erreur);
+    zoneAccueilCrochet.replaceChildren();
+    const p = document.createElement("p");
+    p.classList.add("sous-titre", "petit");
+    p.textContent = `Petit souci d'affichage (${erreur.message}). Les autres onglets marchent.`;
+    zoneAccueilCrochet.appendChild(p);
+  }
 };
 
 function creerTitreCrochet(texte, droite, action) {

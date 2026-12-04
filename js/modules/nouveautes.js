@@ -10,6 +10,13 @@
 
 const NOUVEAUTES = [
   {
+    version: 95,
+    date: "4 décembre 2026",
+    points: [
+      ["wrench", "Mon atelier répare", "Si un loisir arrive abîmé (d'un autre appareil, d'une vieille version), l'atelier le remet d'aplomb au lieu d'afficher une page vide."],
+    ],
+  },
+  {
     version: 94,
     date: "4 décembre 2026",
     points: [

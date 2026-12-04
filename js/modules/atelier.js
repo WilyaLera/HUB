@@ -66,6 +66,37 @@ if (atelier.idees) {
   delete atelier.idees;
 }
 
+// Remettre d'aplomb ce qui pourrait manquer (données d'un autre appareil, d'une vieille version…)
+// pour qu'un seul loisir abîmé ne vide jamais toute la page
+function remettreAtelierDAplomb() {
+  if (!Array.isArray(atelier.loisirs)) atelier.loisirs = [];
+  atelier.loisirs = atelier.loisirs.filter((l) => l && typeof l === "object");
+  if (!Array.isArray(atelier.types) || !atelier.types.length) atelier.types = TYPES_DE_DEPART.map((t) => ({ ...t }));
+  atelier.loisirs.forEach((l) => {
+    if (!l.id) l.id = String(nouvelId());
+    if (typeof l.nom !== "string") l.nom = String(l.nom || "Loisir");
+    if (!ETAPES_LOISIR[l.etape]) l.etape = "envie";
+    ["essais", "etapes", "ressources", "materiel"].forEach((cle) => {
+      if (!Array.isArray(l[cle])) l[cle] = [];
+      l[cle] = l[cle].filter((x) => x && typeof x === "object");
+    });
+    l.essais.forEach((e) => {
+      if (typeof e.date !== "string" || !e.date) e.date = l.dateDebut || aujourdhuiEnTexte();
+    });
+    if (l.projets !== undefined) {
+      if (!Array.isArray(l.projets)) l.projets = [];
+      l.projets = l.projets.filter((p) => p && typeof p === "object");
+      l.projets.forEach((p) => {
+        if (!p.id) p.id = String(nouvelId());
+        if (typeof p.nom !== "string") p.nom = String(p.nom || "Projet");
+        if (!Array.isArray(p.etapes)) p.etapes = [];
+        p.etapes = p.etapes.filter((e) => e && typeof e === "object");
+        if (!p.debut) p.debut = aujourdhuiEnTexte();
+      });
+    }
+  });
+}
+
 function sauvegarderAtelier() {
   sauvegarder("atelier", atelier);
 }
@@ -221,6 +252,26 @@ function titreSection(texte, action) {
 function afficherAtelier() {
   const zone = document.getElementById("meuble-atelier");
   zone.replaceChildren();
+  remettreAtelierDAplomb();
+  // Une carte qui n'arrive pas à se dessiner ne bloque pas les autres
+  const sansCasse = (creer, loisir) => {
+    try {
+      return creer(loisir);
+    } catch (erreur) {
+      console.error("Atelier :", loisir && loisir.nom, erreur);
+      const p = document.createElement("button");
+      p.type = "button";
+      p.classList.add("carte", "carte-pratique");
+      p.classList.add("carte-abimee");
+      const nom = document.createElement("strong");
+      nom.textContent = `${(loisir && loisir.nom) || "Un loisir"} · touche pour l'ouvrir`;
+      const detail = document.createElement("small");
+      detail.textContent = `(petit souci d'affichage : ${erreur && erreur.message})`;
+      p.append(nom, detail);
+      p.addEventListener("click", () => ouvrirFicheLoisir(loisir.id));
+      return p;
+    }
+  };
   const deLEtape = (etape) => atelier.loisirs.filter((l) => l.etape === etape);
 
   // Trois colonnes (sur ordinateur) ; sur téléphone, elles se suivent comme avant
@@ -241,14 +292,14 @@ function afficherAtelier() {
   const colPratique = colonne("colonne-pratique");
   colPratique.appendChild(titreSection("Je pratique"));
   colPratique.classList.toggle("vide", !pratique.length);
-  pratique.forEach((l) => colPratique.appendChild(creerCartePratique(l)));
+  pratique.forEach((l) => colPratique.appendChild(sansCasse(creerCartePratique, l)));
   if (!pratique.length) colPratique.appendChild(videPC("Un loisir testé et adopté arrive ici ✦"));
   // Je teste
   const teste = deLEtape("test");
   const colTeste = colonne("colonne-teste");
   colTeste.appendChild(titreSection("Je teste"));
   colTeste.classList.toggle("vide", !teste.length);
-  teste.forEach((l) => colTeste.appendChild(creerLigneLoisir(l)));
+  teste.forEach((l) => colTeste.appendChild(sansCasse(creerLigneLoisir, l)));
   if (!teste.length) colTeste.appendChild(videPC("Rien en test pour l'instant. Ouvre une envie et lance-toi quand tu veux ✦"));
   // J'ai envie d'essayer : de petites pastilles, et « + »
   const colEnvie = colonne("colonne-envie");
@@ -284,7 +335,7 @@ function afficherAtelier() {
     const resume = document.createElement("summary");
     resume.textContent = `Pas pour moi (${ranges.length})`;
     replie.appendChild(resume);
-    ranges.forEach((l) => replie.appendChild(creerLigneLoisir(l)));
+    ranges.forEach((l) => replie.appendChild(sansCasse(creerLigneLoisir, l)));
     zone.appendChild(replie);
   }
   if (!atelier.loisirs.length) {
