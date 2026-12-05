@@ -10876,3 +10876,1091 @@ body.sans-defilement .barre-rang-crochet {
   font-size: 11px;
   color: var(--texte-doux);
 }
+
+/* ---------- v96 : idées et liens du crochet, carnet de départ ---------- */
+.idees-crochet {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.idee-crochet {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px 8px 14px;
+}
+.icone-idee-crochet {
+  width: 34px;
+  height: 34px;
+  flex: none;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, var(--crochet-menthe) 22%, var(--carte));
+  color: #3f7a5c;
+}
+.icone-idee-crochet svg,
+.ouvrir-idee-crochet svg {
+  width: 16px;
+  height: 16px;
+}
+.texte-idee-crochet {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  border: none;
+  background: none;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.texte-idee-crochet strong {
+  font-size: 14px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.texte-idee-crochet small {
+  font-size: 12px;
+  color: var(--texte-doux);
+}
+.ouvrir-idee-crochet {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--texte);
+}
+.ligne-carnet-depart .bouton-petit {
+  flex: none;
+  min-height: 44px;
+}
+
+/* =====================================================
+   v96 · Donjons & Dragons (maquette DnD.dc.html)
+   Nuit prune, or, parchemin ; un d20 dans le ciel
+   ===================================================== */
+:root {
+  --dnd-prune: #7b4f9e;
+  --dnd-bordeaux: #8e3b5a;
+  --dnd-or: #e9b949;
+  --dnd-parchemin: #f7eedb;
+  --ciel-dnd: linear-gradient(160deg, #3a356e, #7b4f9e 70%, #a86a8f);
+  --d20-dnd: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='390' height='150' viewBox='0 0 390 150'%3E%3Cg transform='translate(300 70)' fill='none' stroke='rgba(255,251,242,0.4)' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M0-44l38 22v44L0 44l-38-22v-44z'/%3E%3Cpath d='M0-44L-22 12h44zM-38-22l16 34M38-22l-16 34M-22 12L0 44l22-32M-38 22l16-10M38 22l-16-10'/%3E%3C/g%3E%3Cpath d='M0 132c40-14 70 6 110-4s60-18 100-6 70 12 110 0 40-8 70-4' fill='none' stroke='rgba(233,185,73,0.45)' stroke-width='2' stroke-dasharray='2 6' stroke-linecap='round'/%3E%3C/svg%3E");
+}
+.ecran-dnd .ciel-ecran {
+  background: var(--d20-dnd) right bottom / 390px 150px no-repeat, var(--ciel-dnd) !important;
+}
+#dnd-page,
+#dnd-perso-page,
+#dnd-carnet-page,
+#dnd-session-page,
+#dnd-qui-page {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-bottom: 110px;
+}
+.ecran-dnd .carte {
+  margin-top: 0;
+}
+.manuscrit-dnd {
+  font-family: "Caveat", cursive;
+  font-size: 20px;
+  line-height: 1.2;
+  color: color-mix(in srgb, var(--dnd-prune) 55%, var(--texte));
+}
+.manuscrit-dnd.grand {
+  font-size: 23px;
+}
+.manuscrit-dnd.vide {
+  font-family: var(--police-texte);
+  font-size: 14px;
+  color: var(--texte-doux);
+}
+.vide-dnd {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
+.vide-dnd p {
+  margin: 0;
+}
+.choix-campagnes {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.choix-campagnes .pastille-temps {
+  flex: none;
+}
+
+/* D1 · le perso */
+.carte-perso-dnd,
+.carte-prochaine-dnd,
+.carte-derniere-dnd,
+.carte-parchemin-dnd,
+.petite-carte-dnd,
+.carte-qui-dnd {
+  width: 100%;
+  border: none;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.carte-perso-dnd {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+}
+.haut-perso-dnd {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.portrait-dnd {
+  width: var(--taille, 64px);
+  height: var(--taille, 64px);
+  flex: none;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #f3d7e4, #b98fc9 60%, #6b4f9e);
+  box-shadow: 0 0 0 3px var(--dnd-or);
+  display: grid;
+  place-items: center;
+  font-family: var(--police-titre);
+  font-size: calc(var(--taille, 64px) * 0.42);
+  color: #fffbf2;
+}
+.texte-perso-dnd {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  line-height: 1.3;
+}
+.texte-perso-dnd strong {
+  font-size: 17px;
+}
+.texte-perso-dnd small {
+  font-size: 12px;
+  color: var(--texte-doux);
+}
+.ligne-pv-dnd {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+}
+.ligne-pv-dnd .jauge-pv {
+  flex: 1;
+}
+.ligne-pv-dnd b {
+  font-size: 12px;
+  white-space: nowrap;
+}
+.jauge-pv {
+  height: 12px;
+  border-radius: 999px;
+  background: color-mix(in srgb, #d0587e 15%, var(--carte));
+  overflow: hidden;
+}
+.jauge-pv span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #d0587e, #e98aa6);
+}
+.stats-dnd {
+  display: flex;
+  gap: 6px;
+}
+.stat-dnd {
+  flex: 1;
+  min-width: 0;
+  min-height: 56px;
+  padding: 8px 4px;
+  border: none;
+  border-radius: 14px;
+  background: var(--carte);
+  box-shadow: 0 2px 8px rgba(46, 42, 92, 0.05);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  line-height: 1.1;
+  font: inherit;
+  color: inherit;
+}
+.carte-perso-dnd .stat-dnd {
+  background: var(--fond);
+  box-shadow: none;
+}
+button.stat-dnd {
+  cursor: pointer;
+}
+.stat-dnd small {
+  font-size: 10px;
+  font-weight: 800;
+  color: var(--texte-doux);
+}
+.stat-dnd b {
+  font-family: var(--police-titre);
+  font-weight: 400;
+  font-size: 20px;
+  white-space: nowrap;
+}
+.stat-dnd span {
+  font-size: 10px;
+  color: var(--texte-doux);
+}
+.carte-prochaine-dnd {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+}
+.date-prochaine-dnd {
+  width: 52px;
+  height: 56px;
+  flex: none;
+  border-radius: 14px;
+  background: var(--dnd-parchemin);
+  color: #2e2a5c;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+}
+.date-prochaine-dnd small {
+  font-size: 10px;
+  font-weight: 800;
+  color: var(--dnd-bordeaux);
+}
+.date-prochaine-dnd b {
+  font-family: var(--police-titre);
+  font-weight: 400;
+  font-size: 22px;
+}
+.texte-prochaine-dnd {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  font-size: 13px;
+  line-height: 1.35;
+}
+.texte-prochaine-dnd span {
+  color: var(--texte-doux);
+}
+.carte-derniere-dnd,
+.carte-parchemin-dnd {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 12px 14px;
+  background: var(--dnd-parchemin) !important;
+  color: #2e2a5c;
+}
+.carte-derniere-dnd small,
+.carte-parchemin-dnd > small:first-child {
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--dnd-bordeaux);
+}
+.carte-derniere-dnd strong {
+  font-size: 15px;
+}
+.carte-parchemin-dnd .manuscrit-dnd,
+.carte-derniere-dnd .manuscrit-dnd {
+  color: #4a3f8a;
+}
+.carte-parchemin-dnd .manuscrit-dnd.vide {
+  color: #6b6597;
+}
+.petit-doux {
+  margin-top: 6px;
+  font-size: 12px;
+  color: #6b6597;
+}
+.ajout-session-dnd,
+.ajout-dnd {
+  align-self: center;
+}
+.liste-quetes-dnd {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.quete-dnd {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: none;
+  border-radius: 14px;
+  background: var(--carte);
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.losange-dnd {
+  color: var(--dnd-or);
+}
+.quete-dnd strong {
+  flex: 1;
+  font-size: 14px;
+}
+.quete-dnd small {
+  font-size: 11px;
+  color: var(--texte-doux);
+}
+.liens-bas-dnd {
+  display: flex;
+  gap: 8px;
+}
+.liens-bas-dnd .bouton-doux {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 48px;
+}
+.liens-bas-dnd svg {
+  width: 16px;
+  height: 16px;
+}
+.liens-reglages-dnd {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* D2 · en combat */
+.onglets-dnd {
+  margin: 0;
+}
+.carte-pv-dnd {
+  padding: 14px;
+}
+.tete-pv-dnd {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.tete-pv-dnd small {
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--texte-doux);
+}
+.tete-pv-dnd span {
+  font-size: 12px;
+  color: var(--texte-doux);
+}
+.valeur-pv-dnd {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  margin: 2px 0 8px;
+}
+.valeur-pv-dnd b {
+  font-family: var(--police-titre);
+  font-weight: 400;
+  font-size: 44px;
+  line-height: 1;
+}
+.valeur-pv-dnd span {
+  font-size: 16px;
+  color: var(--texte-doux);
+}
+.carte-pv-dnd .jauge-pv {
+  height: 14px;
+}
+.boutons-pv-dnd {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+.boutons-pv-dnd button {
+  flex: 1;
+  min-height: 46px;
+  border-radius: 999px;
+  font-weight: 800;
+}
+.boutons-pv-dnd .degats-dnd {
+  background: var(--dnd-bordeaux);
+  color: #fffbf2;
+}
+.boutons-pv-dnd .soins-dnd {
+  background: #7fbfa0;
+  color: #2e2a5c;
+}
+.carte-emplacements-dnd {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 14px;
+}
+.ligne-emplacement-dnd {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.ligne-emplacement-dnd > b {
+  width: 54px;
+  font-size: 13px;
+}
+.cases-dnd {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.case-dnd {
+  width: 30px;
+  height: 30px;
+  border: none;
+  border-radius: 8px;
+  background: none;
+  box-shadow: inset 0 0 0 2px var(--couleur-case, var(--dnd-prune));
+  cursor: pointer;
+  position: relative;
+}
+.case-dnd::after {
+  content: "";
+  position: absolute;
+  inset: -6px -3px;
+}
+.case-dnd.pleine {
+  background: var(--couleur-case, var(--dnd-prune));
+}
+.cases-dnd.succes {
+  --couleur-case: #7fbfa0;
+}
+.cases-dnd.echecs {
+  --couleur-case: var(--dnd-bordeaux);
+}
+.duo-dnd {
+  display: flex;
+  gap: 10px;
+}
+.petite-carte-dnd {
+  flex: 1;
+  min-width: 0;
+  padding: 10px 12px;
+}
+.petite-carte-dnd small {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 10px;
+  font-weight: 800;
+  color: var(--texte-doux);
+}
+.petite-carte-dnd b {
+  font-size: 16px;
+}
+.petite-carte-dnd > span {
+  font-size: 12px;
+  color: var(--texte-doux);
+}
+.jets-morts-dnd {
+  flex: 1.7;
+  cursor: default;
+}
+.ligne-morts {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+}
+.ligne-morts .cases-dnd {
+  flex-wrap: nowrap;
+  gap: 3px;
+}
+.ligne-morts .case-dnd {
+  width: 22px;
+  height: 22px;
+}
+.etats-dnd {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.etat-dnd {
+  min-height: 36px;
+  padding: 0 12px;
+  border: none;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--dnd-prune) 15%, var(--carte));
+  color: color-mix(in srgb, var(--dnd-prune) 70%, var(--texte));
+  font: inherit;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.etat-dnd.concentration {
+  background: color-mix(in srgb, var(--or) 30%, var(--carte));
+  color: #7d5a0c;
+}
+.etat-dnd.ajout {
+  background: var(--carte);
+  color: var(--texte-doux);
+}
+.repos-dnd {
+  display: flex;
+  gap: 8px;
+}
+.repos-dnd button {
+  flex: 1;
+  min-height: 46px;
+  border-radius: 999px;
+  font-weight: 800;
+}
+.modifier-perso-dnd {
+  align-self: center;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.modifier-perso-dnd svg {
+  width: 14px;
+  height: 14px;
+}
+
+/* D3 · caractéristiques */
+.caracs-dnd {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.carac-dnd {
+  min-height: 88px;
+  padding: 8px 4px;
+  border: none;
+  border-radius: 16px;
+  background: var(--carte);
+  box-shadow: 0 2px 8px rgba(46, 42, 92, 0.05);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+.carac-dnd small {
+  font-size: 9.5px;
+  font-weight: 800;
+  color: var(--texte-doux);
+  letter-spacing: 0.02em;
+}
+.carac-dnd b {
+  font-family: var(--police-titre);
+  font-weight: 400;
+  font-size: 26px;
+  line-height: 1.1;
+}
+.bas-carac-dnd {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.score-dnd {
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--lavande) 25%, var(--carte));
+  font-size: 11px;
+  font-weight: 800;
+}
+.js-dnd {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--texte-doux);
+}
+.js-dnd.maitrise {
+  color: var(--dnd-prune);
+  font-weight: 800;
+}
+.competences-dnd {
+  padding: 12px 14px;
+}
+.competence-dnd {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+  border: none;
+  border-top: 1px solid color-mix(in srgb, var(--lavande) 20%, var(--carte));
+  background: none;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.point-competence-dnd {
+  width: 14px;
+  height: 14px;
+  flex: none;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 2px #cfc6ea;
+}
+.degre-1 .point-competence-dnd {
+  background: var(--dnd-prune);
+  box-shadow: none;
+}
+.degre-2 .point-competence-dnd {
+  background: var(--dnd-prune);
+  box-shadow: 0 0 0 2px var(--carte), 0 0 0 4px var(--dnd-or);
+}
+.nom-competence-dnd {
+  flex: 1;
+  font-size: 14px;
+}
+.degre-1 .nom-competence-dnd,
+.degre-2 .nom-competence-dnd {
+  font-weight: 800;
+}
+.nom-competence-dnd small {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--texte-doux);
+}
+.competence-dnd b {
+  font-size: 14px;
+}
+
+/* Sorts et sac */
+.liste-sorts-dnd,
+.liste-sac-dnd {
+  padding: 4px 14px;
+}
+.sort-dnd,
+.objet-dnd {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+}
+.sort-dnd + .sort-dnd,
+.objet-dnd + .objet-dnd {
+  border-top: 1px solid color-mix(in srgb, var(--lavande) 20%, var(--carte));
+}
+.prepare-dnd {
+  width: 26px;
+  height: 26px;
+  flex: none;
+  border: none;
+  border-radius: 50%;
+  background: none;
+  box-shadow: inset 0 0 0 2px var(--dnd-prune);
+  cursor: pointer;
+  position: relative;
+}
+.prepare-dnd::after {
+  content: "";
+  position: absolute;
+  inset: -9px;
+}
+.prepare-dnd.oui {
+  background: var(--dnd-prune);
+}
+.etoile-sort-dnd {
+  width: 26px;
+  text-align: center;
+  color: var(--dnd-or);
+}
+.texte-sort-dnd {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  border: none;
+  background: none;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.texte-sort-dnd strong {
+  font-size: 14px;
+}
+.texte-sort-dnd small {
+  font-size: 12px;
+  color: var(--texte-doux);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.concentration-sort-dnd {
+  width: 36px;
+  height: 36px;
+  flex: none;
+  border: none;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--or) 30%, var(--carte));
+  color: #7d5a0c;
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
+.pieces-dnd {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+}
+.piece-dnd {
+  min-height: 56px;
+  border: none;
+  border-radius: 14px;
+  background: var(--carte);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  line-height: 1.1;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+.piece-dnd b {
+  font-size: 16px;
+}
+.piece-dnd small {
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--texte-doux);
+}
+.piece-dnd.po {
+  background: color-mix(in srgb, var(--dnd-or) 25%, var(--carte));
+}
+.qte-dnd {
+  width: 34px;
+  text-align: center;
+  font-size: 13px;
+}
+
+/* D4 · une page du carnet */
+.papier-dnd {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 16px 16px 14px;
+  border-radius: 22px;
+  background: var(--dnd-parchemin) repeating-linear-gradient(transparent 0 29px, rgba(142, 59, 90, 0.12) 29px 30px);
+  box-shadow: 0 2px 10px rgba(46, 42, 92, 0.06);
+  color: #2e2a5c;
+}
+.papier-dnd > small {
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--dnd-bordeaux);
+}
+.titre-papier-dnd {
+  border: none;
+  background: none;
+  padding: 0;
+  min-height: 44px;
+  font-family: "Caveat", cursive;
+  font-size: 28px;
+  color: #2e2a5c;
+  outline: none;
+}
+.lire-papier-dnd {
+  min-height: 120px;
+  border: none;
+  background: none;
+  padding: 0;
+  text-align: left;
+  cursor: text;
+}
+.texte-session-dnd {
+  display: block;
+  font-size: 20px;
+  line-height: 30px;
+  color: #3a356e;
+  white-space: pre-wrap;
+}
+.ecrire-papier-dnd {
+  width: 100%;
+  min-height: 220px;
+  box-sizing: border-box;
+  border: none;
+  background: transparent;
+  padding: 0;
+  resize: none;
+  font-family: "Caveat", cursive;
+  font-size: 20px;
+  line-height: 30px;
+  color: #3a356e;
+  outline: none;
+}
+.fini-papier-dnd {
+  align-self: flex-end;
+  min-height: 44px;
+  border-radius: 999px;
+}
+.mention-dnd {
+  display: inline;
+  padding: 0 6px;
+  border: none;
+  border-radius: 6px;
+  font-family: var(--police-texte);
+  font-size: 14px;
+  font-weight: 800;
+  color: #2e2a5c;
+  cursor: pointer;
+}
+.mention-dnd.personne {
+  background: #f6dde6;
+}
+.mention-dnd.lieu {
+  background: #e3f3ea;
+}
+.cases-session-dnd {
+  display: flex;
+  flex-direction: column;
+  padding: 8px 14px;
+}
+.case-session-dnd {
+  display: flex;
+  gap: 10px;
+  min-height: 52px;
+  padding: 6px 0;
+  border: none;
+  background: none;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.signe-dnd {
+  width: 26px;
+  flex: none;
+  color: var(--dnd-or);
+  font-size: 18px;
+}
+.texte-case-session {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  font-size: 14px;
+  line-height: 1.35;
+}
+.texte-case-session > span {
+  color: var(--texte-doux);
+}
+.texte-case-session .manuscrit-dnd {
+  color: color-mix(in srgb, var(--dnd-prune) 55%, var(--texte));
+}
+.texte-case-session .vide {
+  font-style: italic;
+  opacity: 0.8;
+}
+.retirer-session-dnd {
+  align-self: center;
+}
+
+/* D6 · l'histoire */
+.bouton-session-dnd {
+  flex: none;
+}
+.frise-dnd {
+  display: flex;
+  flex-direction: column;
+}
+.chapitre-dnd {
+  display: flex;
+  gap: 12px;
+  border: none;
+  background: none;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.rond-chapitre-dnd {
+  width: 30px;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.rond-chapitre-dnd span {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--carte);
+  color: var(--dnd-bordeaux);
+  box-shadow: inset 0 0 0 2px var(--dnd-bordeaux);
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+  font-weight: 800;
+}
+.rond-chapitre-dnd::after {
+  content: "";
+  flex: 1;
+  width: 2px;
+  min-height: 20px;
+  background: repeating-linear-gradient(var(--dnd-bordeaux) 0 4px, transparent 4px 8px);
+  opacity: 0.4;
+}
+.chapitre-dnd:last-child .rond-chapitre-dnd::after {
+  display: none;
+}
+.chapitre-dnd.actuel .rond-chapitre-dnd span {
+  background: var(--dnd-bordeaux);
+  color: #fffbf2;
+}
+.texte-chapitre-dnd {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding-bottom: 14px;
+  line-height: 1.3;
+}
+.texte-chapitre-dnd small {
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--texte-doux);
+}
+.texte-chapitre-dnd strong {
+  font-size: 15px;
+}
+.texte-chapitre-dnd .manuscrit-dnd {
+  font-size: 18px;
+  margin-top: 2px;
+}
+
+/* D5 · qui et où */
+.carte-qui-dnd {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+}
+.rond-qui-dnd {
+  width: 46px;
+  height: 46px;
+  flex: none;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-family: var(--police-titre);
+  font-size: 20px;
+  color: #fffbf2;
+  background: #9a95c4;
+}
+.rond-qui-dnd.ami {
+  background: #6aa88a;
+}
+.rond-qui-dnd.hostile {
+  background: #a86a8f;
+}
+.rond-qui-dnd.mefiance {
+  background: #c9a27e;
+}
+.rond-qui-dnd.lieu {
+  background: #7fbfa0;
+}
+.texte-qui-dnd {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  border: none;
+  background: none;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  line-height: 1.3;
+  cursor: pointer;
+}
+.texte-qui-dnd strong {
+  font-size: 15px;
+}
+.texte-qui-dnd small {
+  font-size: 12px;
+  color: var(--texte-doux);
+}
+.texte-qui-dnd .vu-dnd {
+  font-size: 11px;
+}
+.attitude-dnd {
+  flex: none;
+  padding: 6px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 800;
+  background: color-mix(in srgb, var(--lavande) 22%, var(--carte));
+  color: var(--texte-doux);
+}
+.attitude-dnd.ami {
+  background: color-mix(in srgb, #7fbfa0 25%, var(--carte));
+  color: #3f7a5c;
+}
+.attitude-dnd.hostile {
+  background: color-mix(in srgb, #d0587e 18%, var(--carte));
+  color: var(--dnd-bordeaux);
+}
+.attitude-dnd.mefiance {
+  background: color-mix(in srgb, var(--or) 30%, var(--carte));
+  color: #7d5a0c;
+}
+.quete-carte-dnd {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 14px;
+}
+.quete-carte-dnd.finie .texte-qui-dnd strong {
+  text-decoration: line-through;
+  color: var(--texte-doux);
+}
+.case-quete-dnd {
+  width: 30px;
+  height: 30px;
+  flex: none;
+  border: 2px solid var(--dnd-or);
+  border-radius: 8px;
+  background: none;
+  color: #fff;
+  font-weight: 800;
+  cursor: pointer;
+  position: relative;
+}
+.case-quete-dnd::after {
+  content: "";
+  position: absolute;
+  inset: -8px;
+}
+.quete-carte-dnd.finie .case-quete-dnd {
+  background: var(--dnd-or);
+}
+.sans-dnd [data-module~="dnd"] {
+  display: none !important;
+}

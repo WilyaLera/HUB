@@ -2553,6 +2553,22 @@ function afficherReglagesRepas() {
     afficherRepas();
   });
 });
+// Le carnet de départ, même si on ne l'a pas pris pendant la bienvenue
+document.getElementById("ajouter-carnet-depart").addEventListener("click", () => {
+  if (typeof RECETTES_IMPORT === "undefined") return montrerPetitMessage("Le carnet de départ n'est pas disponible ici");
+  const n = RECETTES_IMPORT.filter((r) => !repas.recettes.some((x) => x.id === r.id || x.nom === r.nom)).length;
+  if (!n) return montrerPetitMessage("Tu as déjà toutes les recettes du carnet de départ ✦");
+  agirAvecAnnuler({
+    tiroir: repas,
+    message: `${n} recette${n > 1 ? "s" : ""} ajoutée${n > 1 ? "s" : ""} à ton carnet 🍲`,
+    action: () => importerCarnetDeDepart(),
+    apres: () => {
+      sauvegarderRepas();
+      afficherRepas();
+    },
+  });
+});
+
 document.getElementById("repas-batch").addEventListener("change", (e) => {
   repas.reglages.batch = e.target.checked;
   sauvegarderRepas();

@@ -10,6 +10,16 @@
 
 const NOUVEAUTES = [
   {
+    version: 96,
+    date: "5 décembre 2026",
+    points: [
+      ["dices", "Donjons & Dragons", "Dans Moi : la fiche de ton perso (PV, sorts, caractéristiques et compétences calculées, sac) et le carnet de ta campagne."],
+      ["book-open", "Le carnet de campagne", "Une page par session : écris @Orsa ou #Valombre et ils se rangent tout seuls dans « Qui et où ». Puis le butin, les quêtes, ton moment préféré, et la frise de l'histoire."],
+      ["lightbulb", "Crochet : idées et liens", "Garde un patron vu passer ou une idée pour plus tard, et transforme-la en projet quand tu veux."],
+      ["cooking-pot", "Le carnet de recettes de départ", "Pas pris pendant la bienvenue ? Réglages › Repas & courses › « Ajouter »."],
+    ],
+  },
+  {
     version: 95,
     date: "4 décembre 2026",
     points: [

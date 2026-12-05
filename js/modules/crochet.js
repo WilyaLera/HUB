@@ -410,6 +410,100 @@ function afficherAccueilCrochet(loisir) {
     rangee.appendChild(p);
   }
   zone.appendChild(rangee);
+
+  // Mes idées et liens utiles : un patron vu passer, une idée pour plus tard
+  if (!Array.isArray(loisir.idees)) loisir.idees = [];
+  zone.appendChild(creerTitreCrochet("Idées et liens utiles", "＋ Ajouter", () => modifierIdeeCrochet(loisir, null)));
+  if (!loisir.idees.length) {
+    const p = document.createElement("p");
+    p.classList.add("sous-titre", "petit");
+    p.textContent = "Un lien vers un patron, une chaîne YouTube, une idée de projet pour plus tard…";
+    zone.appendChild(p);
+  }
+  const liste = document.createElement("div");
+  liste.classList.add("idees-crochet");
+  loisir.idees.forEach((idee) => {
+    const carte = document.createElement("div");
+    carte.classList.add("carte", "idee-crochet");
+    const icone = document.createElement("span");
+    icone.classList.add("icone-idee-crochet");
+    icone.appendChild(creerIcone(idee.lien ? "link" : "lightbulb"));
+    const texte = document.createElement("button");
+    texte.type = "button";
+    texte.classList.add("texte-idee-crochet");
+    const fort = document.createElement("strong");
+    fort.textContent = idee.texte || idee.lien;
+    texte.appendChild(fort);
+    if (idee.note) {
+      const note = document.createElement("small");
+      note.textContent = idee.note;
+      texte.appendChild(note);
+    }
+    texte.addEventListener("click", () => modifierIdeeCrochet(loisir, idee));
+    carte.append(icone, texte);
+    if (idee.lien) {
+      const ouvrir = document.createElement("a");
+      ouvrir.href = idee.lien;
+      ouvrir.target = "_blank";
+      ouvrir.rel = "noopener";
+      ouvrir.classList.add("ouvrir-idee-crochet");
+      ouvrir.setAttribute("aria-label", `Ouvrir ${idee.texte || "le lien"}`);
+      ouvrir.appendChild(creerIcone("external-link"));
+      carte.appendChild(ouvrir);
+    }
+    liste.appendChild(carte);
+  });
+  zone.appendChild(liste);
+}
+
+function modifierIdeeCrochet(loisir, idee) {
+  ouvrirEdition({
+    titre: idee ? "Mon idée" : "Une idée ou un lien",
+    champs: [
+      { cle: "texte", nom: "L'idée (ex. : un sac en granny squares)", valeur: idee ? idee.texte : "" },
+      { cle: "lien", nom: "Un lien (si tu en as un)", valeur: idee ? idee.lien : "" },
+      { cle: "note", nom: "Une petite note", valeur: idee ? idee.note : "" },
+    ],
+    enregistrer: (v) => {
+      if (!v.texte && !v.lien) return;
+      const lien = v.lien && !/^https?:\/\//i.test(v.lien) ? `https://${v.lien}` : v.lien || "";
+      const cible = idee || { id: String(nouvelId()), date: aujourdhuiEnTexte() };
+      cible.texte = v.texte || "";
+      cible.lien = lien;
+      cible.note = v.note || "";
+      if (!idee) loisir.idees.unshift(cible);
+      sauverCrochet();
+      afficherFicheLoisir();
+    },
+  });
+  if (!idee) return;
+  const zone = document.getElementById("modifier-champs");
+  const projet = document.createElement("button");
+  projet.type = "button";
+  projet.classList.add("lien", "lien-petit");
+  projet.textContent = "En faire un projet ✦";
+  projet.addEventListener("click", () => {
+    fermerEdition();
+    const id = idYoutube(idee.lien);
+    const nouveau = { id: String(nouvelId()), nom: idee.texte || "Nouveau projet", lien: id ? "" : idee.lien, photoId: "", debut: aujourdhuiEnTexte(), fini: "", etapes: [], compteur: { nom: "Rangs", valeur: 0 }, touche: new Date().toISOString() };
+    if (id) nouveau.video = { url: idee.lien, id };
+    if (!loisir.projets) loisir.projets = [];
+    loisir.projets.push(nouveau);
+    loisir.idees = loisir.idees.filter((x) => x !== idee);
+    sauverCrochet();
+    afficherFicheLoisir();
+    montrerPetitMessage("C'est devenu un projet, bonne création ✦");
+    ouvrirProjetCrochet(nouveau.id);
+  });
+  const retirer = document.createElement("button");
+  retirer.type = "button";
+  retirer.classList.add("lien", "lien-petit", "lien-danger");
+  retirer.textContent = "Retirer";
+  retirer.addEventListener("click", () => {
+    fermerEdition();
+    agirAvecAnnuler({ tiroir: atelier, message: "Idée retirée", action: () => (loisir.idees = loisir.idees.filter((x) => x !== idee)), apres: () => (sauverCrochet(), afficherFicheLoisir()) });
+  });
+  zone.append(projet, retirer);
 }
 
 function nouveauProjetCrochet() {
