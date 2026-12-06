@@ -196,6 +196,7 @@ function ouvrirJaiBouge(idSeance) {
     const c1 = document.createElement("div");
     c1.classList.add("choix");
     activitesBouger().forEach(([code, , nom]) => c1.appendChild(creerPastilleChoix(nom, etat.activite === code, () => ((etat.activite = code), dessiner()))));
+    if (typeof choisirAutresActivites === "function") c1.appendChild(creerPastilleChoix("＋ D'autres sports", false, () => choisirAutresActivites(() => ouvrirJaiBouge(idSeance))));
     const e2 = document.createElement("p");
     e2.classList.add("etiquette");
     e2.textContent = "Combien de temps ?";

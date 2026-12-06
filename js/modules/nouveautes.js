@@ -10,6 +10,17 @@
 
 const NOUVEAUTES = [
   {
+    version: 99,
+    date: "6 décembre 2026",
+    points: [
+      ["footprints", "Bouger, retravaillé", "Tes pas du jour, un voyage de marche d'étape en étape, et tes séances : une vidéo, ou une routine pas à pas avec un grand minuteur."],
+      ["dumbbell", "Tous tes sports", "L'épée devient « Cardio épée », et « ＋ D'autres sports » ajoute le yoga, la danse, la natation… ou la tienne."],
+      ["calendar-heart", "Ma santé : mon cycle", "Tes règles, les prochaines prévues d'après tes cycles, tes douleurs avec leur intensité et tes autres symptômes."],
+      ["brain", "Ma santé : migraines", "« J'ai une migraine » en 3 touches : l'intensité, la cause possible, le type de douleur. Et ce qui revient souvent."],
+      ["toggle-right", "Au choix", "Mon cycle et Migraines s'activent ou se rangent en bas de Ma santé. Rien n'est partagé dans le foyer."],
+    ],
+  },
+  {
     version: 98,
     date: "6 décembre 2026",
     points: [

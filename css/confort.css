@@ -11992,3 +11992,611 @@ button.stat-dnd {
   font-weight: 800;
   white-space: nowrap;
 }
+
+/* =====================================================
+   v99 · Ma santé : Mon cycle, Migraines (maquette BougerSante)
+   ===================================================== */
+.onglets-sante {
+  margin: 4px 0 12px;
+}
+#sante-cycle,
+#sante-migraines,
+#sante-apercu {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+#sante-cycle[hidden],
+#sante-migraines[hidden],
+#sante-onglet-rdv[hidden] {
+  display: none;
+}
+#sante-apercu:not(:empty) {
+  margin-bottom: 14px;
+}
+.apercu-sante {
+  display: flex;
+  gap: 10px;
+}
+.carte-apercu-sante {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 12px;
+  border: none;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.carte-apercu-sante small {
+  font-size: 11px;
+  font-weight: 800;
+  color: #b0507a;
+}
+.carte-apercu-sante.migraine small {
+  color: #6b5bb8;
+}
+.carte-apercu-sante b {
+  font-family: var(--police-titre);
+  font-weight: 400;
+  font-size: 26px;
+  line-height: 1.1;
+}
+.carte-apercu-sante span {
+  font-size: 12px;
+  color: var(--texte-doux);
+}
+.boutons-apercu-sante {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.boutons-apercu-sante > button {
+  flex: 1 1 auto;
+  min-height: 46px;
+  border-radius: 999px;
+}
+.bouton-migraine {
+  background: #6b5bb8 !important;
+  color: #fffbf2 !important;
+}
+.bouton-cycle {
+  background: #e98aa6 !important;
+  color: #fffbf2 !important;
+}
+.options-sante {
+  margin-top: 18px;
+}
+.options-sante .etiquette {
+  margin: 0 0 4px;
+}
+.carte-cycle {
+  margin: 0;
+  padding: 12px 14px;
+}
+.tete-mois-cycle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+.tete-mois-cycle button {
+  width: 44px;
+  min-height: 40px;
+  border-radius: 50%;
+  padding: 0;
+}
+.calendrier-cycle {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+}
+.jour-semaine-cycle {
+  text-align: center;
+  font-size: 10px;
+  font-weight: 800;
+  color: var(--texte-doux);
+}
+.jour-cycle {
+  position: relative;
+  aspect-ratio: 1;
+  min-height: 36px;
+  border: none;
+  border-radius: 50%;
+  background: none;
+  font: inherit;
+  font-size: 13px;
+  color: var(--texte);
+  cursor: pointer;
+}
+.jour-cycle.regles {
+  background: #f4a7c2;
+  color: #fff;
+  font-weight: 800;
+}
+.jour-cycle.prevu {
+  box-shadow: inset 0 0 0 2px #f4a7c2;
+  color: #b0507a;
+  font-weight: 800;
+}
+.jour-cycle.fertile {
+  background: color-mix(in srgb, var(--lavande) 30%, var(--carte));
+}
+.jour-cycle.aujourdhui {
+  outline: 2px solid var(--texte);
+  outline-offset: 1px;
+}
+.jour-cycle.avec-note::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 3px;
+  width: 5px;
+  height: 5px;
+  margin-left: -2.5px;
+  border-radius: 50%;
+  background: #6b5bb8;
+}
+.jour-cycle.regles.avec-note::after {
+  background: #fffbf2;
+}
+.legende-cycle {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin-top: 10px;
+  font-size: 11px;
+  color: var(--texte-doux);
+}
+.legende-cycle .point {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  vertical-align: -1px;
+}
+.legende-cycle .point.regles {
+  background: #f4a7c2;
+}
+.legende-cycle .point.prevu {
+  box-shadow: inset 0 0 0 2px #f4a7c2;
+}
+.legende-cycle .point.fertile {
+  background: color-mix(in srgb, var(--lavande) 40%, var(--carte));
+}
+.legende-cycle .point.note {
+  width: 6px;
+  height: 6px;
+  background: #6b5bb8;
+}
+.note-jour-cycle {
+  margin: 0;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.note-jour-cycle .etiquette {
+  margin: 0;
+}
+.sous-etiquette {
+  margin: 6px 0 0;
+  font-size: 13px;
+  font-weight: 800;
+}
+.intensite-sante {
+  display: flex;
+  gap: 6px;
+}
+.intensite-sante button {
+  flex: 1;
+  min-height: 42px;
+  border: none;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--lavande) 20%, var(--carte));
+  color: var(--texte-doux);
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
+.intensite-sante button:first-child:not(:only-child) {
+  flex: 1.6;
+  font-size: 12px;
+}
+.intensite-sante button.choisi {
+  background: #6b5bb8;
+  color: #fff;
+}
+.note-jour-cycle .intensite-sante button.choisi {
+  background: #e98aa6;
+}
+.chips-sante {
+  margin: 0;
+}
+.feuille-jour-cycle,
+.feuille-migraine {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.feuille-migraine .etiquette {
+  margin: 4px 0 0;
+}
+.plus-migraine {
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--lavande) 10%, var(--carte));
+  padding: 4px 12px 10px;
+}
+.plus-migraine summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  font-weight: 800;
+  cursor: pointer;
+}
+.plus-migraine .champ-note {
+  margin-top: 8px;
+}
+.quand-migraine {
+  display: flex;
+  gap: 8px;
+}
+.quand-migraine .champ-note {
+  flex: 1;
+  margin-top: 0;
+}
+.remarque-sante {
+  margin: 0;
+  padding: 12px 14px;
+  font-size: 13px;
+  line-height: 1.4;
+  background: color-mix(in srgb, var(--or) 14%, var(--carte));
+}
+.carte-migraine {
+  margin: 0;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 14px;
+  border: none;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.haut-migraine {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.points-intensite {
+  display: flex;
+  gap: 3px;
+}
+.points-intensite i {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--lavande) 30%, var(--carte));
+}
+.points-intensite i.plein {
+  background: #6b5bb8;
+}
+.detail-migraine {
+  font-size: 12px;
+  color: var(--texte-doux);
+}
+.aide-migraine {
+  font-size: 12px;
+}
+#mode-calme {
+  position: fixed;
+  inset: 0;
+  z-index: 13;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 30px;
+  background: #0d0b1e;
+  color: rgba(255, 251, 242, 0.6);
+  text-align: center;
+  padding: 30px;
+}
+.rond-calme {
+  width: 140px;
+  height: 140px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(185, 166, 238, 0.35), rgba(185, 166, 238, 0.05) 70%);
+  animation: respirer-calme 10s ease-in-out infinite;
+}
+@keyframes respirer-calme {
+  0%, 100% { transform: scale(0.7); }
+  50% { transform: scale(1.15); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rond-calme { animation: none; }
+}
+.fermer-calme {
+  min-height: 48px;
+  padding: 0 22px;
+  border: 1px solid rgba(255, 251, 242, 0.25);
+  border-radius: 999px;
+  background: none;
+  color: rgba(255, 251, 242, 0.7);
+  font: inherit;
+  cursor: pointer;
+}
+
+/* =====================================================
+   v99 · Bouger : mes pas, mon voyage, mes séances
+   ===================================================== */
+.carte-pas {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  border: none;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.carte-pas svg {
+  width: 20px;
+  height: 20px;
+  color: #5c9c79;
+}
+.carte-pas span {
+  flex: 1;
+  font-weight: 800;
+}
+.carte-pas small {
+  font-size: 12px;
+  color: var(--texte-doux);
+}
+.carte-voyage {
+  cursor: pointer;
+  padding: 12px 14px;
+}
+.carte-voyage > p:first-child {
+  margin: 0 0 10px;
+}
+.haut-voyage {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+}
+.haut-voyage strong {
+  font-size: 15px;
+}
+.haut-voyage span {
+  font-size: 12px;
+  color: var(--texte-doux);
+  white-space: nowrap;
+}
+.chemin-voyage {
+  width: 100%;
+  height: 70px;
+  margin-top: 6px;
+}
+.prochaine-etape {
+  margin: 4px 0 0;
+  font-size: 13px;
+}
+.etapes-voyage {
+  display: flex;
+  flex-direction: column;
+}
+.etape-voyage {
+  display: flex;
+  gap: 12px;
+  min-height: 52px;
+  border: none;
+  background: none;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.rond-etape-voyage {
+  width: 26px;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.rond-etape-voyage::before {
+  content: "";
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--carte);
+  box-shadow: inset 0 0 0 2px #cfc6ea;
+}
+.rond-etape-voyage::after {
+  content: "";
+  flex: 1;
+  width: 3px;
+  background: #e3def3;
+}
+.etape-voyage:last-child .rond-etape-voyage::after {
+  display: none;
+}
+.etape-voyage.atteinte .rond-etape-voyage::before {
+  background: #8fc5a6;
+  box-shadow: none;
+}
+.etape-voyage.atteinte .rond-etape-voyage::after {
+  background: #8fc5a6;
+}
+.etape-voyage.ici .rond-etape-voyage::before {
+  background: var(--or);
+}
+.texte-etape-voyage {
+  flex: 1;
+  padding-bottom: 12px;
+  line-height: 1.3;
+}
+.texte-etape-voyage small {
+  font-size: 12px;
+  color: var(--texte-doux);
+}
+.note-etape-voyage {
+  display: block;
+  font-family: "Caveat", cursive;
+  font-size: 18px;
+  color: color-mix(in srgb, var(--lavande) 60%, var(--texte));
+}
+.seances-bouger {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+.carte-seance-bouger {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px;
+  border: none;
+  border-radius: 18px;
+  background: var(--carte);
+  box-shadow: 0 2px 8px rgba(46, 42, 92, 0.05);
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.image-seance {
+  height: 56px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(135deg, #cfe9dc, #e6dcf9);
+  color: #2e2a5c;
+  font-size: 22px;
+}
+.carte-seance-bouger.video .image-seance {
+  background: linear-gradient(135deg, #d9ccf5, #f6dbe3);
+}
+.carte-seance-bouger.ajout .image-seance {
+  background: var(--fond);
+  color: var(--texte-doux);
+}
+.image-seance svg {
+  width: 22px;
+  height: 22px;
+}
+.carte-seance-bouger strong {
+  font-size: 13px;
+}
+.carte-seance-bouger small {
+  font-size: 11px;
+  color: var(--texte-doux);
+  margin-top: -3px;
+}
+.liste-exercices {
+  margin: 0 0 8px;
+  padding-left: 22px;
+  line-height: 1.6;
+  font-size: 14px;
+}
+#seance-bouger {
+  position: fixed;
+  inset: 0;
+  z-index: 13;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: calc(18px + env(safe-area-inset-top)) 20px calc(26px + env(safe-area-inset-bottom));
+  background: linear-gradient(180deg, #e6f4ec, #efeafb);
+  color: #2e2a5c;
+  overflow-y: auto;
+  box-sizing: border-box;
+}
+.haut-seance {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-weight: 800;
+}
+.haut-seance span {
+  font-size: 12px;
+  color: #6b6597;
+}
+.progression-seance {
+  display: flex;
+  gap: 4px;
+}
+.progression-seance span {
+  flex: 1;
+  height: 6px;
+  border-radius: 999px;
+  background: #e3def3;
+}
+.progression-seance span.faite {
+  background: #8fc5a6;
+}
+.progression-seance span.en-cours {
+  background: #f4c95d;
+}
+.centre-seance {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  text-align: center;
+}
+.anneau-seance {
+  width: min(230px, 62vw);
+  height: auto;
+}
+.chiffre-seance {
+  font-family: var(--police-titre);
+  fill: #2e2a5c;
+}
+.sur-seance {
+  fill: #6b6597;
+}
+.centre-seance strong {
+  font-family: var(--police-titre);
+  font-weight: 400;
+  font-size: 26px;
+}
+.centre-seance span {
+  font-size: 14px;
+  color: #6b6597;
+}
+.ensuite-seance {
+  border-radius: 18px;
+  background: #fff;
+  padding: 12px 14px;
+  font-size: 13px;
+  color: #6b6597;
+}
+.ensuite-seance b {
+  color: #2e2a5c;
+}
+.boutons-seance {
+  display: flex;
+  gap: 10px;
+}
+.boutons-seance button {
+  flex: 1;
+  min-height: 56px;
+  border-radius: 999px;
+  font-weight: 800;
+}
+.boutons-seance button:first-child {
+  flex: 0 0 56px;
+}
