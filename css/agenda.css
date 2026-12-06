@@ -367,7 +367,7 @@
 .pastille-categorie:has(input:checked) {
   background: var(--couleur-categorie);
   border-color: var(--couleur-categorie);
-  color: #ffffff;
+  color: #2e2a5c;
 }
 
 .pastille-categorie:has(input:checked) .puce-categorie {

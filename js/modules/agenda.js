@@ -25,20 +25,26 @@
 // ajouter, en modifier, en supprimer. Voici celles du départ.
 
 const CATEGORIES_DE_DEPART = [
-  { code: "perso", nom: "Perso", couleur: "#E58FA8" },
-  { code: "maison", nom: "Maison", couleur: "#6FB394" },
-  { code: "travail", nom: "Travail", couleur: "#7B8FDB" },
-  { code: "sorties", nom: "Sorties", couleur: "#E8967A" },
-  { code: "sante", nom: "Santé & soin", couleur: "#E0B13F" },
-  { code: "admin", nom: "Administratif", couleur: "#6FB3D6" },
+  { code: "perso", nom: "Perso", couleur: "#F2A7BC" },
+  { code: "maison", nom: "Maison", couleur: "#8FCBAF" },
+  { code: "travail", nom: "Travail", couleur: "#A3B1EC" },
+  { code: "sorties", nom: "Sorties", couleur: "#F2B399" },
+  { code: "sante", nom: "Santé & soin", couleur: "#EFCB78" },
+  { code: "admin", nom: "Administratif", couleur: "#93C8E3" },
 ];
 
 // Les couleurs qu'on peut choisir pour une nouvelle catégorie
 // (les pastels du ciel d'Astarée, assez soutenus pour se voir en petit point)
+// V98 : encore plus pastel, comme les ciels d'Astarée
 const COULEURS_CATEGORIES = [
-  "#E58FA8", "#6FB394", "#7B8FDB", "#E8967A", "#E0B13F",
-  "#6FB3D6", "#A78BE0", "#C58BD6", "#5FA8A0", "#D9A066",
+  "#F2A7BC", "#8FCBAF", "#A3B1EC", "#F2B399", "#EFCB78",
+  "#93C8E3", "#BFA9EF", "#DDA9E8", "#8CC6BE", "#E8C095",
 ];
+// Les couleurs de la V63 → leur version pastel
+const COULEURS_V63_VERS_PASTEL = {
+  "#e58fa8": "#F2A7BC", "#6fb394": "#8FCBAF", "#7b8fdb": "#A3B1EC", "#e8967a": "#F2B399", "#e0b13f": "#EFCB78",
+  "#6fb3d6": "#93C8E3", "#a78be0": "#BFA9EF", "#c58bd6": "#DDA9E8", "#5fa8a0": "#8CC6BE", "#d9a066": "#E8C095",
+};
 // Les couleurs d'avant (charte terracotta) → leur équivalent dans le ciel
 const ANCIENNES_COULEURS_CATEGORIES = {
   "#c4704f": "#E58FA8", "#7e9c80": "#6FB394", "#5e7fa3": "#7B8FDB", "#c98b8b": "#E8967A",
@@ -48,8 +54,8 @@ const ANCIENNES_COULEURS_CATEGORIES = {
 
 // Deux « catégories » à part, qu'on ne peut pas supprimer :
 // les anniversaires (un type à eux) et les jours fériés
-const ANNIVERSAIRE = { code: "anniversaire", nom: "Anniversaire", couleur: "#C46FA8" };
-const FERIE = { code: "ferie", nom: "Jour férié", couleur: "#A39DBF" };
+const ANNIVERSAIRE = { code: "anniversaire", nom: "Anniversaire", couleur: "#E0A3CF" };
+const FERIE = { code: "ferie", nom: "Jour férié", couleur: "#BDB8D6" };
 
 // "maison" → { code, nom, couleur } (la première catégorie si on ne trouve pas)
 function categorieDe(code) {
@@ -101,6 +107,15 @@ if (!agenda.couleursCiel) {
     if (nouvelle) c.couleur = nouvelle;
   });
   agenda.couleursCiel = true;
+  sauvegarder("agenda", agenda);
+}
+// V98 : les couleurs passent en pastel (seulement celles proposées par l'appli)
+if (!agenda.couleursPastel) {
+  agenda.categories.forEach((c) => {
+    const pastel = COULEURS_V63_VERS_PASTEL[String(c.couleur).toLowerCase()];
+    if (pastel) c.couleur = pastel;
+  });
+  agenda.couleursPastel = true;
   sauvegarder("agenda", agenda);
 }
 

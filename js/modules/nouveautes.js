@@ -10,6 +10,25 @@
 
 const NOUVEAUTES = [
   {
+    version: 98,
+    date: "6 décembre 2026",
+    points: [
+      ["book-heart", "Mangas et BD", "Un livre peut être un roman, un manga ou une BD / comic. Choisis-le en l'ajoutant (ou dans l'onglet « Le livre »), et filtre ta bibliothèque par catégorie."],
+      ["search", "Une recherche de livres plus fine", "Les bases cherchent en même temps (Google en français, Open Library, et AniList pour les mangas) et les meilleurs résultats passent devant : bon titre, en français, avec couverture."],
+      ["plus", "Le tome suivant d'un geste", "Dans une saga, « ＋ tome 4 » ajoute le tome d'après à ta pile, avec les mêmes infos."],
+      ["message-circle-heart", "Plus de mots dans le ciel", "La bulle de l'accueil a beaucoup plus de phrases, et parfois un mot sur ta journée (ton livre en cours, ta session de D&D…)."],
+      ["palette", "Un agenda plus pastel", "Les couleurs des catégories sont plus douces, comme le ciel."],
+      ["monitor", "Sur ordinateur", "Repas : touche une recette du carnet, puis un jour. Moi : Santé, Atelier et D&D ont leur aperçu."],
+    ],
+  },
+  {
+    version: 97,
+    date: "6 décembre 2026",
+    points: [
+      ["undo-2", "Livres : changer d'avis", "Commencé par erreur ? « Changer d'avis » sous le livre le remet dans ta pile (la lecture tout juste commencée s'efface). Et la ligne « Étagère » de l'onglet Le livre le range où tu veux : pile, en cours, en pause, lu…"],
+    ],
+  },
+  {
     version: 96,
     date: "5 décembre 2026",
     points: [

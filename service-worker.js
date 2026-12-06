@@ -8,7 +8,7 @@
 // Comme ça, une mise à jour ne mélange jamais l'ancien et le nouveau code.
 // =====================================================
 
-const VERSION = "mon-hub-v96";
+const VERSION = "mon-hub-v98";
 const CACHE_RESUME = "hub-resume"; // le résumé préparé par l'appli (agenda-notifs.js)
 
 // Installation : la nouvelle version prend la main tout de suite
@@ -40,6 +40,8 @@ self.addEventListener("fetch", (evenement) => {
   if (/googleapis\.com\/books|openlibrary\.org\/search/.test(requete.url)) return;
   // Le compte (Supabase) : toujours en direct, jamais gardé
   if (/supabase\.co\//.test(requete.url)) return;
+  // AniList (recherche de mangas) : jamais gardé en cache
+  if (/anilist\.co/.test(requete.url)) return;
   // YouTube (lecteur et vignettes du crochet) : jamais gardé en cache
   if (/youtube\.com|ytimg\.com|youtube-nocookie\.com/.test(requete.url)) return;
 

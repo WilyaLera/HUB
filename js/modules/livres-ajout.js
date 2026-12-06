@@ -28,8 +28,16 @@ function nettoyerTitre(titre) {
   return titre.replace(/\s*\([^()]*#\s*\d+[^()]*\)\s*$/, "").trim();
 }
 
-async function chercherGoogleBooks(requete) {
-  const reponse = await fetch(`https://www.googleapis.com/books/v1/volumes?q=${encodeURIComponent(requete)}&maxResults=12&printType=books`);
+// Roman, manga ou BD, d'après ce que dit la base
+function devinerCategorie(titre, genres) {
+  const t = `${titre} ${(genres || []).join(" ")}`.toLowerCase();
+  if (/manga|manhwa|webtoon|shonen|shōnen|shojo|shōjo|seinen/.test(t)) return "manga";
+  if (/comics|graphic novel|bande dessin|bandes dessin|\bbd\b|roman graphique/.test(t)) return "bd";
+  return "";
+}
+
+async function chercherGoogleBooks(requete, langue) {
+  const reponse = await fetch(`https://www.googleapis.com/books/v1/volumes?q=${encodeURIComponent(requete)}&maxResults=20&printType=books${langue ? `&langRestrict=${langue}` : ""}`);
   if (!reponse.ok) throw new Error("google");
   const donnees = await reponse.json();
   return (donnees.items || []).map((item) => {
@@ -51,6 +59,7 @@ async function chercherGoogleBooks(requete) {
       resume: (v.description || "").replace(/<[^>]+>/g, ""),
       genres: (v.categories || []).slice(0, 3),
       saga: devinerSaga(v.title || "", v.subtitle || ""),
+      categorie: devinerCategorie(`${v.title || ""} ${v.subtitle || ""}`, v.categories),
     };
   });
 }
@@ -75,31 +84,82 @@ async function chercherOpenLibrary(requete) {
     resume: "",
     genres: (d.subject || []).slice(0, 3),
     saga: devinerSaga(d.title || "", d.subtitle || ""),
+    categorie: devinerCategorie(d.title || "", d.subject),
   }));
 }
 
-// Google d'abord (meilleur pour retrouver un titre mal tapé et pour les couvertures), Open Library en secours
-async function chercherLivres(requete) {
-  let resultats = [];
-  let echecs = 0;
-  try {
-    resultats = await chercherGoogleBooks(requete);
-  } catch (e) {
-    resultats = [];
-    echecs++;
-  }
-  if (resultats.length < 3) {
-    try {
-      const autres = await chercherOpenLibrary(requete);
-      const deja = new Set(resultats.map((r) => `${r.titre}|${r.auteur}`.toLowerCase()));
-      autres.forEach((r) => !deja.has(`${r.titre}|${r.auteur}`.toLowerCase()) && resultats.push(r));
-    } catch (e) {
-      // pas de réseau, ou la base ne répond pas : on le dira
-      echecs++;
-    }
-  }
-  if (echecs === 2) throw new Error("bases injoignables");
-  return resultats.filter((r) => r.titre);
+// Les mangas : AniList connaît les séries (titre, autrice, couverture, nombre de tomes)
+async function chercherAniList(requete) {
+  const tome = (requete.match(/(?:tome|t\.|vol\.?|volume)\s*(\d+)/i) || requete.match(/\s(\d{1,3})\s*$/) || [])[1] || "";
+  const nom = requete.replace(/(?:tome|t\.|vol\.?|volume)\s*\d+/i, "").replace(/\s\d{1,3}\s*$/, "").trim();
+  const requeteGraphQL = `query ($q: String) { Page(perPage: 8) { media(search: $q, type: MANGA, sort: SEARCH_MATCH) { title { romaji english native } coverImage { large } volumes chapters genres description(asHtml: false) startDate { year } staff(perPage: 3) { edges { role node { name { full } } } } } } }`;
+  const reponse = await fetch("https://graphql.anilist.co", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Accept: "application/json" },
+    body: JSON.stringify({ query: requeteGraphQL, variables: { q: nom || requete } }),
+  });
+  if (!reponse.ok) throw new Error("anilist");
+  const donnees = await reponse.json();
+  return ((donnees.data && donnees.data.Page && donnees.data.Page.media) || []).map((m) => {
+    const titreSerie = m.title.english || m.title.romaji || m.title.native || "";
+    const auteurs = (m.staff && m.staff.edges ? m.staff.edges : []).filter((e) => /story|art|original/i.test(e.role || "")).map((e) => e.node.name.full);
+    return {
+      source: "anilist",
+      titre: tome ? `${titreSerie}, tome ${tome}` : titreSerie,
+      sousTitre: m.title.romaji && m.title.romaji !== titreSerie ? m.title.romaji : "",
+      auteur: [...new Set(auteurs)].slice(0, 2).join(", "),
+      pages: 0,
+      langue: "",
+      couvertureUrl: (m.coverImage && m.coverImage.large) || "",
+      isbn: "",
+      editeur: "",
+      parution: m.startDate && m.startDate.year ? String(m.startDate.year) : "",
+      resume: (m.description || "").replace(/<[^>]+>/g, "").replace(/\(Source:[^)]*\)/i, "").trim(),
+      genres: (m.genres || []).slice(0, 3),
+      saga: { nom: titreSerie, tome: tome || "1" },
+      categorie: "manga",
+      volumes: m.volumes || 0,
+    };
+  });
+}
+
+// Toutes les bases en même temps (Google en français, Google partout, Open Library, et AniList pour les mangas),
+// puis on garde le meilleur : le titre qui colle, le français, une couverture, les pages
+const sansAccentLivre = (t) => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+async function chercherLivres(requete, categorie) {
+  const isbn = /^isbn:/.test(requete);
+  const sources = [chercherGoogleBooks(requete, isbn ? "" : "fr"), chercherOpenLibrary(requete)];
+  if (!isbn) sources.push(chercherGoogleBooks(requete, ""));
+  if (!isbn && categorie === "manga") sources.push(chercherAniList(requete));
+  const reponses = await Promise.allSettled(sources);
+  if (reponses.every((r) => r.status === "rejected")) throw new Error("bases injoignables");
+  const tous = reponses.flatMap((r) => (r.status === "fulfilled" ? r.value : [])).filter((r) => r.titre);
+  // Un même livre trouvé deux fois : on fusionne (la couverture, les pages, le résumé de l'un ou de l'autre)
+  const parCle = new Map();
+  tous.forEach((r) => {
+    const cle = r.isbn && r.source !== "anilist" ? `isbn:${r.isbn}` : `${sansAccentLivre(r.titre)}|${sansAccentLivre((r.auteur || "").split(",")[0])}`;
+    const deja = parCle.get(cle);
+    if (!deja) return parCle.set(cle, { ...r });
+    ["couvertureUrl", "pages", "resume", "editeur", "langue", "isbn", "parution", "categorie"].forEach((k) => {
+      if (!deja[k] && r[k]) deja[k] = r[k];
+    });
+  });
+  const mots = sansAccentLivre(requete.replace(/^isbn:/, "")).split(/\s+/).filter((m) => m.length > 1);
+  const score = (r) => {
+    const t = sansAccentLivre(`${r.titre} ${r.sousTitre} ${r.auteur}`);
+    let n = mots.filter((m) => t.includes(m)).length * 2;
+    if (mots.length && mots.every((m) => t.includes(m))) n += 4;
+    if (r.langue === "Français") n += 3;
+    if (r.couvertureUrl) n += 2;
+    if (r.pages) n += 1;
+    // Google range les mangas dans « Comics » : pour un manga, une BD/comic compte aussi
+    if (categorie && categorie !== "roman" && (r.categorie === categorie || (categorie === "manga" && r.categorie === "bd"))) n += 4;
+    if (r.isbn) n += 1;
+    if (r.resume) n += 1;
+    if (r.source === "anilist" && categorie === "manga") n += 3;
+    return n;
+  };
+  return [...parCle.values()].map((r, i) => ({ r, s: score(r), i })).sort((a, b) => b.s - a.s || a.i - b.i).map((x) => x.r);
 }
 
 // La couverture est rangée dans le téléphone (pour l'avoir sans réseau). Si la base refuse, on garde l'adresse.
@@ -121,7 +181,7 @@ async function rangerCouverture(livre, silencieux) {
 let ajoutLivre = null; // { options, mode, requete, resultats, etat, brouillon }
 
 function ouvrirAjoutLivre(options = {}) {
-  ajoutLivre = { options, mode: "chercher", requete: options.recherche || "", resultats: null, etat: "", brouillon: null };
+  ajoutLivre = { options, mode: "chercher", requete: options.recherche || "", resultats: null, etat: "", brouillon: null, categorie: options.categorie || "roman" };
   dessinerAjoutLivre();
   if (ajoutLivre.requete) lancerRecherche(ajoutLivre.requete);
 }
@@ -157,7 +217,7 @@ function dessinerAjoutLivre() {
         return;
       }
       if (code === "main") {
-        ajoutLivre.brouillon = nouveauLivre({ titre: ajoutLivre.requete && !/^isbn:/.test(ajoutLivre.requete) ? majuscule(ajoutLivre.requete) : "" });
+        ajoutLivre.brouillon = nouveauLivre({ titre: ajoutLivre.requete && !/^isbn:/.test(ajoutLivre.requete) ? majuscule(ajoutLivre.requete) : "", categorie: ajoutLivre.categorie || "roman" });
       } else {
         ajoutLivre.mode = code;
       }
@@ -170,12 +230,25 @@ function dessinerAjoutLivre() {
   if (ajoutLivre.mode === "scanner") {
     contenu.appendChild(creerZoneScan());
   } else {
+    // Je cherche un roman, un manga ou une BD : la recherche s'adapte (AniList pour les mangas)
+    const categories = document.createElement("div");
+    categories.classList.add("categories-ajout");
+    Object.entries(TL.categories).forEach(([code, nom]) =>
+      categories.appendChild(
+        creerPastilleChoix(nom, ajoutLivre.categorie === code, () => {
+          ajoutLivre.categorie = code;
+          dessinerAjoutLivre();
+          if (ajoutLivre.requete) lancerRecherche(ajoutLivre.requete);
+        }),
+      ),
+    );
+    contenu.appendChild(categories);
     const form = document.createElement("form");
     form.classList.add("recherche-livre");
     const champ = document.createElement("input");
     champ.type = "search";
     champ.classList.add("champ-note");
-    champ.placeholder = "Titre, auteur·ice ou ISBN…";
+    champ.placeholder = ajoutLivre.categorie === "manga" ? "Série et tome (ex. : Frieren 3)…" : "Titre, auteur·ice ou ISBN…";
     champ.value = ajoutLivre.requete.replace(/^isbn:/, "");
     champ.setAttribute("aria-label", "Chercher un livre");
     form.appendChild(champ);
@@ -212,7 +285,7 @@ function dessinerResultatsAjout() {
   if (ajoutLivre.etat === "cherche" && !(ajoutLivre.resultats && ajoutLivre.resultats.length)) zone.appendChild(creerMessageVide("Je cherche…"));
   else if (ajoutLivre.etat === "erreur") zone.appendChild(creerMessageVide("Je n'arrive pas à joindre les bases de livres (pas de réseau ?). Tu peux l'ajouter à la main."));
   else if (ajoutLivre.resultats && !ajoutLivre.resultats.length) zone.appendChild(creerMessageVide("Rien trouvé. Essaie avec l'auteur·ice, ou ajoute-le à la main."));
-  (ajoutLivre.resultats || []).slice(0, 10).forEach((r) => {
+  (ajoutLivre.resultats || []).slice(0, 14).forEach((r) => {
     const b = document.createElement("button");
     b.type = "button";
     b.classList.add("resultat-livre");
@@ -226,7 +299,7 @@ function dessinerResultatsAjout() {
     a.textContent = [r.auteur, r.parution.slice(0, 4), r.pages ? `${r.pages} p.` : ""].filter(Boolean).join(" · ");
     const l = document.createElement("span");
     l.classList.add("sous-titre", "petit");
-    l.textContent = [r.langue, r.saga ? `${r.saga.nom}, tome ${texteTome(r.saga.tome)}` : "", r.editeur].filter(Boolean).join(" · ");
+    l.textContent = [r.categorie && r.categorie !== "roman" ? TL.categories[r.categorie] : "", r.langue, r.source === "anilist" ? (r.volumes ? `${r.volumes} tomes` : "série en cours") : r.saga ? `${r.saga.nom}, tome ${texteTome(r.saga.tome)}` : "", r.editeur].filter(Boolean).join(" · ");
     t.append(s, a, l);
     b.appendChild(t);
     b.addEventListener("click", () => {
@@ -243,7 +316,14 @@ function dessinerResultatsAjout() {
         resume: r.resume,
         genres: r.genres,
         saga: r.saga,
+        categorie: ajoutLivre.categorie !== "roman" ? ajoutLivre.categorie : r.categorie || "roman",
       });
+      // Un manga ou une BD sans saga : « Frieren 3 », « One Piece vol. 12 » → la série et son tome
+      const b = ajoutLivre.brouillon;
+      if (!b.saga && b.categorie !== "roman") {
+        const m = b.titre.match(/^(.*?)[\s,:–-]*(?:tome|t\.|vol\.?|volume)?\s*(\d+(?:[.,]5)?)$/i);
+        if (m && m[1].trim().length > 1) b.saga = { nom: m[1].trim(), tome: m[2].replace(",", ".") };
+      }
       dessinerAjoutLivre();
     });
     zone.appendChild(b);
@@ -268,7 +348,7 @@ async function lancerRecherche(requete) {
   else dessinerResultatsAjout();
   let resultats;
   try {
-    resultats = await chercherLivres(requete);
+    resultats = await chercherLivres(requete, ajoutLivre.categorie);
   } catch (e) {
     resultats = null;
   }

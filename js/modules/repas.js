@@ -651,7 +651,15 @@ function creerCaseRepas(date, moment) {
   }
   caseRepas.prepend(moment1);
   caseRepas.appendChild(nom);
-  caseRepas.addEventListener("click", () => ouvrirFeuilleJourRepas(date, moment));
+  caseRepas.addEventListener("click", () => {
+    // Sur ordinateur : une recette choisie dans le carnet se pose sur le jour touché
+    if (recetteAPoser) {
+      const id = recetteAPoser;
+      oublierRecetteAPoser();
+      return poserRecetteSurJour(id, date, moment);
+    }
+    ouvrirFeuilleJourRepas(date, moment);
+  });
   caseRepas.dataset.moment = moment;
   caseRepas.addEventListener("dragover", (e) => {
     if (!e.dataTransfer.types.includes("text/astaree-recette")) return;
@@ -1513,7 +1521,59 @@ function creerCarteRecette(r) {
 }
 
 // Sur ordinateur : une recette du carnet se glisse sur un jour de la semaine
+// Sur ordinateur, en plus du glisser-déposer : toucher une recette, puis un jour
+let recetteAPoser = null;
+const semaineRepasVisible = () => window.matchMedia("(min-width: 1100px)").matches && [...document.querySelectorAll(".carte-moment-repas")].some((c) => c.offsetParent);
+function oublierRecetteAPoser() {
+  recetteAPoser = null;
+  document.body.classList.remove("pose-recette");
+  document.querySelectorAll(".recette-a-poser").forEach((e) => e.classList.remove("recette-a-poser"));
+  const bandeau = document.getElementById("bandeau-pose-recette");
+  if (bandeau) bandeau.remove();
+}
+function choisirRecetteAPoser(element, recette) {
+  oublierRecetteAPoser();
+  recetteAPoser = recette.id;
+  element.classList.add("recette-a-poser");
+  document.body.classList.add("pose-recette");
+  const bandeau = document.createElement("div");
+  bandeau.id = "bandeau-pose-recette";
+  bandeau.setAttribute("role", "status");
+  const texte = document.createElement("span");
+  texte.textContent = `« ${recette.nom.split(/[,(]/)[0].trim()} » : touche un jour pour la poser`;
+  const fiche = document.createElement("button");
+  fiche.type = "button";
+  fiche.classList.add("lien");
+  fiche.textContent = "Voir la fiche";
+  fiche.addEventListener("click", () => {
+    oublierRecetteAPoser();
+    ouvrirFicheRecette(recette.id);
+  });
+  const annuler = document.createElement("button");
+  annuler.type = "button";
+  annuler.classList.add("bouton-doux");
+  annuler.textContent = "Annuler";
+  annuler.addEventListener("click", oublierRecetteAPoser);
+  bandeau.append(texte, fiche, annuler);
+  document.body.appendChild(bandeau);
+}
+document.addEventListener("keydown", (e) => e.key === "Escape" && recetteAPoser && oublierRecetteAPoser());
+
 function rendreGlissable(element, recette) {
+  // Le clic (avant celui qui ouvre la fiche) : sur ordinateur, quand la semaine est à l'écran, il choisit la recette
+  element.addEventListener(
+    "click",
+    (e) => {
+      if (!semaineRepasVisible()) return;
+      e.stopImmediatePropagation();
+      if (recetteAPoser === recette.id) {
+        oublierRecetteAPoser();
+        return ouvrirFicheRecette(recette.id);
+      }
+      choisirRecetteAPoser(element, recette);
+    },
+    true,
+  );
   element.draggable = true;
   element.addEventListener("dragstart", (e) => {
     e.dataTransfer.setData("text/astaree-recette", String(recette.id));

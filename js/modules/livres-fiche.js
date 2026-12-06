@@ -90,7 +90,7 @@ function afficherFicheLecture() {
   const format = document.createElement("span");
   format.classList.add("pastille-info-livre");
   totauxDe(livre);
-  format.textContent = [livre.formats.map((f) => TL.formats[f]).join(" + "), texteTotalLivre(livre)].filter(Boolean).join(" · ");
+  format.textContent = [categorieLivre(livre) !== "roman" ? TL.categories[categorieLivre(livre)] : "", livre.formats.map((f) => TL.formats[f]).join(" + "), texteTotalLivre(livre)].filter(Boolean).join(" · ");
   ligne.appendChild(format);
   const f = ficheDe(livre);
   if (f.etoiles) ligne.appendChild(creerEtoilesLivre(f.etoiles, null, 16));
@@ -245,6 +245,12 @@ function creerEtatLecture(livre) {
     }],
   }[livre.statut];
   if (actions) carte.appendChild(creerBoutonLivre(actions[0], true, actions[1]));
+  const avis = document.createElement("button");
+  avis.type = "button";
+  avis.classList.add("lien", "lien-petit", "changer-etagere");
+  avis.textContent = livre.statut === "encours" ? "Changer d'avis ? Le remettre dans ma pile, ou ailleurs" : "Changer d'étagère";
+  avis.addEventListener("click", () => changerEtagere(livre));
+  carte.appendChild(avis);
   return carte;
 }
 
@@ -289,8 +295,17 @@ function creerBandeauSaga(livre) {
   });
   milieu.append(etiquette, rangee);
   bandeau.appendChild(milieu);
-  const droite = fleche(suivant, suivant ? `tome ${texteTome(suivant.saga.tome)} ›` : "›", "suivant");
-  bandeau.appendChild(droite);
+  if (suivant) bandeau.appendChild(fleche(suivant, `tome ${texteTome(suivant.saga.tome)} ›`, "suivant"));
+  else {
+    // Pas encore de tome suivant : un bouton pour l'ajouter d'un geste (pratique pour les mangas)
+    const plus = document.createElement("button");
+    plus.type = "button";
+    plus.classList.add("fleche-saga", "suivant", "ajout-tome");
+    plus.textContent = `＋ tome ${Math.floor(numeroTome(livre.saga.tome)) + 1}`;
+    plus.setAttribute("aria-label", `Ajouter le tome ${Math.floor(numeroTome(livre.saga.tome)) + 1} à ma pile`);
+    plus.addEventListener("click", () => ajouterTomeSuivant(livre));
+    bandeau.appendChild(plus);
+  }
   return bandeau;
 }
 
@@ -633,6 +648,20 @@ function ouvrirFicheInfo(id) {
 }
 
 // Une ligne d'info, modifiable d'un tap
+// L'étagère : toucher pour changer d'avis (pile, en cours, lu…)
+function creerLigneEtagere(livre) {
+  const ligne = document.createElement("button");
+  ligne.type = "button";
+  ligne.classList.add("ligne-info-livre");
+  const n = document.createElement("span");
+  n.textContent = "Étagère";
+  const v = document.createElement("span");
+  v.textContent = TL.statuts[livre.statut] || "—";
+  ligne.append(n, v);
+  ligne.addEventListener("click", () => changerEtagere(livre));
+  return ligne;
+}
+
 function creerLigneInfoLivre(livre, nom, valeur, champs) {
   const ligne = document.createElement("button");
   ligne.type = "button";
@@ -718,6 +747,8 @@ function remplirOngletLivre(zone, livre) {
   carte.append(
     creerLigneInfoLivre(livre, "Titre", livre.titre, [{ cle: "titre", nom: "Titre", valeur: livre.titre }]),
     creerLigneInfoLivre(livre, "Auteur·ice", livre.auteur || "—", [{ cle: "auteur", nom: "Auteur·ice", valeur: livre.auteur }]),
+    creerLigneEtagere(livre),
+    creerLigneInfoLivre(livre, "Catégorie", TL.categories[categorieLivre(livre)], [{ cle: "categorie", nom: "C'est un…", type: "select", valeur: categorieLivre(livre), options: Object.entries(TL.categories) }]),
     creerLigneFormatsLivre(livre),
   );
   if (livre.formats.length > 1 && (livre.statut === "encours" || livre.statut === "pause")) {

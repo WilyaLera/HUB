@@ -11964,3 +11964,31 @@ button.stat-dnd {
 .sans-dnd [data-module~="dnd"] {
   display: none !important;
 }
+.etat-lecture-fiche {
+  flex-wrap: wrap;
+}
+.changer-etagere {
+  flex-basis: 100%;
+  margin: 0;
+  min-height: 40px;
+  text-align: center;
+}
+
+/* ---------- v98 : mangas et BD ---------- */
+.categories-ajout {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.categories-ajout .pastille-temps {
+  flex: none;
+}
+.fleche-saga.ajout-tome {
+  width: auto;
+  padding: 0 10px;
+  font-size: 12px;
+  font-weight: 800;
+  white-space: nowrap;
+}

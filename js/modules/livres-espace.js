@@ -215,6 +215,7 @@ function livresDeLaListeBiblio() {
   let liste = livres.liste.filter((l) => l.statut === statut);
   const fin = (l) => (lectureEnCours(l) && lectureEnCours(l).fin) || "";
   if (filtresBiblio.format) liste = liste.filter((l) => l.format === filtresBiblio.format);
+  if (filtresBiblio.categorie) liste = liste.filter((l) => categorieLivre(l) === filtresBiblio.categorie);
   if (filtresBiblio.annee && (listeBiblio === "lus" || listeBiblio === "abandon")) liste = liste.filter((l) => fin(l).startsWith(filtresBiblio.annee));
   if (filtresBiblio.etoiles && listeBiblio === "lus") {
     const min = Number(filtresBiblio.etoiles);
@@ -257,6 +258,7 @@ function creerFiltresBiblio(quandCaChange) {
     const annees = [...new Set(livres.liste.filter((l) => l.statut === (listeBiblio === "lus" ? "lu" : "abandon")).map((l) => ((lectureEnCours(l) && lectureEnCours(l).fin) || "").slice(0, 4)).filter(Boolean))].sort().reverse();
     menu("annee", "Année", [["", "Toutes les années"], ...annees.map((a) => [a, a])]);
   }
+  menu("categorie", "Catégorie", [["", "Romans, mangas, BD"], ...Object.entries(TL.categoriesPluriel)]);
   menu("format", "Format", [["", "Tous les formats"], ...Object.entries(TL.formats)]);
   if (listeBiblio === "lus") menu("etoiles", "Étoiles", [["", "Toutes les étoiles"], ["5", "5 étoiles"], ["4", "4 et plus"], ["3", "3 et plus"]]);
 

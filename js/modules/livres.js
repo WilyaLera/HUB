@@ -41,6 +41,8 @@ function sauvegarderLivres() {
 // Tous les textes du module au même endroit : la version anglaise n'aura qu'à traduire ce bloc
 const TL = {
   formats: { papier: "Papier", numerique: "Liseuse", audio: "Audiobook" },
+  categories: { roman: "Roman", manga: "Manga", bd: "BD & comics" },
+  categoriesPluriel: { roman: "Romans", manga: "Mangas", bd: "BD & comics" },
   suivis: { jailu: "Juste « j'ai lu »", pages: "Pages", pourcent: "%", chapitres: "Chapitres", minutes: "Minutes" },
   unites: { pages: "page", pourcent: "%", chapitres: "chapitre", minutes: "minute" },
   statuts: { pile: "Dans ma pile", encours: "En cours", pause: "En pause", lu: "Lu", abandon: "Abandonné", preco: "Précommandé" },
@@ -90,6 +92,32 @@ function nouveauLivre(infos = {}) {
     fiche: {},
     ...infos,
   };
+}
+
+// Roman (par défaut), manga ou BD & comics
+const categorieLivre = (livre) => (livre && TL.categories[livre.categorie] ? livre.categorie : "roman");
+
+// Le tome d'après, quand il n'est pas encore là : même saga, mêmes infos, dans la pile
+function ajouterTomeSuivant(livre) {
+  const n = Math.floor(numeroTome(livre.saga.tome)) + 1;
+  const ancien = texteTome(livre.saga.tome);
+  const re = new RegExp(`(\\D|^)${ancien.replace(/[.,]/g, "[.,]")}(?!.*\\d)`);
+  const titre = re.test(livre.titre) ? livre.titre.replace(re, `$1${n}`) : `${livre.saga.nom}, tome ${n}`;
+  const nouveau = nouveauLivre({
+    titre,
+    auteur: livre.auteur,
+    categorie: livre.categorie,
+    format: livre.format,
+    formats: [livre.format || "papier"],
+    langue: livre.langue,
+    editeur: livre.editeur,
+    genres: [...(livre.genres || [])],
+    saga: { nom: livre.saga.nom, tome: String(n) },
+  });
+  livres.liste.push(nouveau);
+  sauvegarderLivres();
+  montrerPetitMessage(`Tome ${n} ajouté à ta pile ✦`);
+  ouvrirFicheLecture(nouveau.id);
 }
 
 // Les tomes peuvent être des demis : 0.5, 1.5 (« 1,5 » marche aussi)
@@ -1258,6 +1286,35 @@ function tomeSuivant(livre) {
   if (!livre.saga || !livre.saga.nom) return null;
   const tome = numeroTome(livre.saga.tome);
   return livres.liste.filter((l) => l !== livre && l.saga && l.saga.nom === livre.saga.nom && numeroTome(l.saga.tome) > tome).sort((a, b) => numeroTome(a.saga.tome) - numeroTome(b.saga.tome))[0] || null;
+}
+
+// Changer d'avis : ranger le livre sur une autre étagère, sans le supprimer
+function changerEtagere(livre) {
+  ouvrirEdition({
+    titre: "Changer d'étagère",
+    champs: [{ cle: "statut", nom: `${livre.titre} va dans…`, type: "select", valeur: livre.statut, options: Object.entries(TL.statuts) }],
+    enregistrer: (v) => {
+      const statut = v.statut;
+      if (!statut || statut === livre.statut) return;
+      if (statut === "encours") return livre.statut === "pause" || livre.statut === "abandon" ? reprendreLivre(livre.id) : (commencerLivre(livre), rafraichirLivres(), montrerPetitMessage("Bonne lecture ✦"));
+      if (statut === "pause") return mettreEnPause(livre.id);
+      if (statut === "abandon") return abandonnerLivre(livre.id);
+      if (statut === "lu") return terminerLivre(livre.id);
+      // Retour dans la pile (ou en précommande) : la lecture tout juste commencée s'efface
+      agirAvecAnnuler({
+        tiroir: livres,
+        message: statut === "pile" ? `${livre.titre} retourne dans ta pile ♡` : `${livre.titre} : ${TL.statuts[statut].toLowerCase()}`,
+        action: () => {
+          const lecture = lectureEnCours(livre);
+          if (lecture && !lecture.fin) livre.lectures.pop();
+          if (livre.statut !== "lu") livre.actuel = 0;
+          livre.statut = statut;
+          fermerFeuilleLivre();
+        },
+        apres: rafraichirLivres,
+      });
+    },
+  });
 }
 
 function mettreEnPause(id) {

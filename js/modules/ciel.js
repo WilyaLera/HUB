@@ -206,6 +206,18 @@ function messageDuCiel() {
       "Le soleil se lève aussi doucement que toi.",
       "Une petite étoile pour bien commencer ?",
       "Commence par la chose la plus douce.",
+      "Les oiseaux sont déjà levés, toi tu as le droit de traîner.",
+      "Un petit-déjeuner, c'est déjà prendre soin de toi.",
+      "Ouvre la fenêtre, laisse entrer le jour.",
+      "Pas de course aujourd'hui, juste un chemin.",
+      "Ton café (ou ton thé) mérite qu'on le savoure.",
+      "Trois choses suffisent pour une belle journée.",
+      "Il reste des étoiles cachées dans le bleu.",
+      "Tu n'as rien à prouver ce matin.",
+      "Une journée neuve, rien que pour toi.",
+      "Doucement le matin, pas trop vite le soir.",
+      "Étire-toi comme un chat avant de commencer.",
+      "Ce matin, choisis une seule priorité.",
     ],
     jour: [
       "Une étoile à la fois.",
@@ -216,6 +228,18 @@ function messageDuCiel() {
       "Respire : rien ne presse vraiment.",
       "Un petit pas vaut mieux qu'un grand plan.",
       "Tu as le droit de faire moins aujourd'hui.",
+      "Lève les yeux de l'écran, le ciel est toujours là.",
+      "Un petit en-cas, une petite pause ?",
+      "Ce qui compte, c'est d'avancer à ton rythme.",
+      "Tu peux cocher une chose et t'en féliciter.",
+      "Le milieu de journée est un bon moment pour souffler.",
+      "Même les étoiles se reposent le jour.",
+      "Pas besoin de tout finir pour bien faire.",
+      "Quelques pas dehors, ça compte aussi.",
+      "Ta liste peut attendre cinq minutes.",
+      "Sois aussi gentille avec toi qu'avec les autres.",
+      "Une chose de faite, c'est une chose de faite.",
+      "Bois un verre d'eau, ton cerveau te dira merci.",
     ],
     crepuscule: [
       "La journée se pose doucement.",
@@ -226,6 +250,18 @@ function messageDuCiel() {
       "Un thé, une musique douce, et c'est bien.",
       "Les étoiles arrivent, la journée se range.",
       "Tu en as fait assez pour aujourd'hui.",
+      "Range une chose, pas toute la maison.",
+      "Le soir, on ne rattrape rien : on se pose.",
+      "Quelques pages avant le dîner ?",
+      "Allume une petite lumière, c'est l'heure douce.",
+      "Le ciel change de couleur, toi aussi tu peux changer de rythme.",
+      "Une douche chaude et la journée glisse.",
+      "Note une jolie chose de ta journée.",
+      "Ce soir, on cuisine simple et bon.",
+      "Les nuages s'en vont, les soucis aussi.",
+      "Tu as traversé la journée : bravo.",
+      "Le crépuscule, c'est la pause du ciel.",
+      "Un câlin, un plaid, un bon livre.",
     ],
     nuit: [
       "Belle soirée sous les étoiles.",
@@ -236,12 +272,47 @@ function messageDuCiel() {
       "Éteins doucement les écrans, la lune s'occupe du reste.",
       "Merci à toi pour cette journée.",
       "Dors bien, petite étoile.",
+      "La lune garde tes idées pour demain.",
+      "Pose ton téléphone, les étoiles n'ont pas d'écran.",
+      "Une dernière page, puis dodo ?",
+      "Ce que tu n'as pas fait n'a pas d'importance cette nuit.",
+      "Respire lentement, compte les étoiles.",
+      "Le monde peut attendre jusqu'à demain.",
+      "Tu as bien mérité ton oreiller.",
+      "La nuit est douce, toi aussi.",
+      "Un vœu sous les étoiles ?",
+      "Demain, le ciel se lèvera avec toi.",
+      "Ferme les yeux, tout est rangé.",
+      "Fais de beaux rêves, pleins de livres et d'étoiles.",
     ],
   };
+  // Quelques mots qui dépendent de ta journée (un livre en cours, une partie de D&D, le week-end…)
+  const moment = momentDuCiel();
+  const extras = [];
+  const jourSemaine = new Date().getDay();
+  try {
+    if (jourSemaine === 0) extras.push("Dimanche tout doux : rien d'obligatoire.");
+    if (jourSemaine === 6) extras.push("Samedi : un peu de temps rien que pour toi ?");
+    if (jourSemaine === 5 && moment !== "aube") extras.push("Vendredi ! Le week-end arrive tout doucement.");
+    if (typeof livres !== "undefined" && livres.liste && (moment === "crepuscule" || moment === "nuit")) {
+      const enCours = livres.liste.find((l) => l.statut === "encours");
+      if (enCours) extras.push(`Quelques pages de « ${enCours.titre} » ce soir ?`);
+    }
+    if (typeof dnd !== "undefined" && dnd.campagnes && dnd.campagnes.some((c) => c.prochaine && c.prochaine.date === aujourdhuiEnTexte())) {
+      extras.push("Session de D&D aujourd'hui : que les dés te soient doux ✦");
+    }
+    if (typeof atelier !== "undefined" && atelier.loisirs && moment !== "aube" && atelier.loisirs.some((l) => /crochet/i.test(l.nom) && (l.projets || []).some((p) => !p.fini))) {
+      extras.push("Quelques rangs de crochet pour te détendre ?");
+    }
+  } catch (e) {
+    // les extras sont un bonus
+  }
   // Une phrase différente chaque jour (selon le jour de l'année)
   const debutAnnee = new Date(new Date().getFullYear(), 0, 0);
   const jourDeLAnnee = Math.floor((Date.now() - debutAnnee) / 86400000);
-  const liste = mots[momentDuCiel()];
+  // Un mot de ta journée un jour sur deux, sinon un mot doux
+  if (extras.length && jourDeLAnnee % 2 === 0) return extras[Math.floor(jourDeLAnnee / 2) % extras.length];
+  const liste = mots[moment];
   return liste[jourDeLAnnee % liste.length];
 }
 

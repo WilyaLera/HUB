@@ -399,6 +399,18 @@
     height: 64px;
   }
   .apercu-semaine { justify-content: space-between; }
+  .apercu-lignes {
+    flex-direction: column;
+    gap: 3px;
+  }
+  .ligne-apercu-pc {
+    font-size: 12.5px;
+    line-height: 1.35;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .ligne-apercu-pc.doux { color: var(--texte-doux); }
   .jour-bouger-pc {
     flex: 1;
     display: flex;
@@ -682,4 +694,36 @@
   #menu-soin { grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); }
   .colonne-atelier.colonne-teste { background: color-mix(in srgb, var(--miel) 25%, var(--carte)); }
   .colonne-atelier.colonne-envie { background: color-mix(in srgb, var(--lavande) 30%, var(--carte)); }
+}
+
+/* v98 · Repas : toucher une recette, puis un jour */
+.recette-a-poser {
+  box-shadow: 0 0 0 3px var(--or) !important;
+}
+body.pose-recette .carte-moment-repas {
+  outline: 2px dashed color-mix(in srgb, var(--or) 70%, transparent);
+  outline-offset: -2px;
+  cursor: copy;
+}
+#bandeau-pose-recette {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  transform: translateX(-50%);
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 12px 10px 20px;
+  border-radius: 999px;
+  background: #2e2a5c;
+  color: #fffbf2;
+  box-shadow: 0 10px 24px rgba(46, 42, 92, 0.3);
+  font-weight: 700;
+}
+#bandeau-pose-recette .lien {
+  color: #fffbf2;
+}
+#bandeau-pose-recette .bouton-doux {
+  min-height: 40px;
 }

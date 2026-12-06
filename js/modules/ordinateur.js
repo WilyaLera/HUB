@@ -180,6 +180,71 @@ function dessinerApercusMoi() {
       zone.classList.add("apercu-photos");
     }
   }
+  // Ma santé : le prochain rendez-vous (et le suivant)
+  if (typeof rdvSante === "function") {
+    const zone = apercuMoi("sante");
+    if (zone) {
+      zone.classList.add("apercu-lignes");
+      const rdv = rdvSante().slice(0, 2);
+      rdv.forEach((e) => {
+        const l = document.createElement("span");
+        l.classList.add("ligne-apercu-pc");
+        const quand = document.createElement("b");
+        quand.textContent = `${formaterDate(e.date, false)}${e.heure ? ` · ${e.heure}` : ""}`;
+        l.append(quand, ` ${e.titre}`);
+        zone.appendChild(l);
+      });
+      if (!rdv.length) {
+        const l = document.createElement("span");
+        l.classList.add("ligne-apercu-pc", "doux");
+        l.textContent = "Aucun rendez-vous à venir ✦";
+        zone.appendChild(l);
+      }
+    }
+  }
+  // Mon atelier : les loisirs que je pratique, et le projet en cours
+  if (typeof atelier !== "undefined" && atelier.loisirs) {
+    const zone = apercuMoi("atelier");
+    if (zone) {
+      zone.classList.add("apercu-lignes");
+      const pratique = atelier.loisirs.filter((l) => l.etape === "adopte").slice(0, 3);
+      pratique.forEach((l) => {
+        const ligne = document.createElement("span");
+        ligne.classList.add("ligne-apercu-pc");
+        const nom = document.createElement("b");
+        nom.textContent = l.nom;
+        const projet = (l.projets || []).filter((p) => !p.fini).sort((a, b) => (b.touche || b.debut || "").localeCompare(a.touche || a.debut || ""))[0];
+        ligne.append(nom, projet ? ` · ${projet.nom}${projet.compteur && projet.compteur.valeur ? ` (rang ${projet.compteur.valeur})` : ""}` : "");
+        zone.appendChild(ligne);
+      });
+      const teste = atelier.loisirs.filter((l) => l.etape === "test").length;
+      if (teste) {
+        const l = document.createElement("span");
+        l.classList.add("ligne-apercu-pc", "doux");
+        l.textContent = `${teste} loisir${teste > 1 ? "s" : ""} à l'essai`;
+        zone.appendChild(l);
+      }
+    }
+  }
+  // Donjons & Dragons : mon perso et sa prochaine session
+  if (typeof campagneActive === "function") {
+    const zone = apercuMoi("dnd");
+    const c = campagneActive();
+    if (zone && c) {
+      zone.classList.add("apercu-lignes");
+      const p = c.perso;
+      const l1 = document.createElement("span");
+      l1.classList.add("ligne-apercu-pc");
+      const nom = document.createElement("b");
+      nom.textContent = p.nom;
+      l1.append(nom, ` · ${p.pv}/${p.pvMax} PV · CA ${p.ca}`);
+      zone.appendChild(l1);
+      const l2 = document.createElement("span");
+      l2.classList.add("ligne-apercu-pc", "doux");
+      l2.textContent = c.prochaine.date ? `Prochaine session : ${formaterDate(c.prochaine.date, false)}${c.prochaine.heure ? ` · ${c.prochaine.heure}` : ""}` : `${c.sessions.length} session${c.sessions.length > 1 ? "s" : ""} dans le carnet`;
+      zone.appendChild(l2);
+    }
+  }
   // Mon ciel : un petit bout de ciel étoilé
   const ciel = apercuMoi("jardin");
   if (ciel) {
