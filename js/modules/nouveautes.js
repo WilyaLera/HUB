@@ -10,6 +10,15 @@
 
 const NOUVEAUTES = [
   {
+    version: 100,
+    date: "6 décembre 2026",
+    points: [
+      ["calendar-days", "Le calendrier des migraines", "Comme pour Mon cycle : la couleur de chaque jour dit l'intensité, tes jours de règles sont soulignés, et toucher un jour passé permet d'y noter une migraine."],
+      ["filter", "Filtrer ta bibliothèque", "Par genre, trope, auteur·ice, catégorie, étoiles, format ou langue, et trier par titre, auteur·ice, étoiles ou longueur. « Effacer les filtres » remet tout d'un coup."],
+      ["settings-2", "Des réglages bien rangés", "Moi, L'appli, Page par page, Mon compte : chaque interrupteur est dans les Réglages. Ma santé (Mon cycle, Migraines, la période fertile) et Bouger (objectif, sports) y ont leur rubrique."],
+    ],
+  },
+  {
     version: 99,
     date: "6 décembre 2026",
     points: [

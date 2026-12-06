@@ -12600,3 +12600,92 @@ button.stat-dnd {
 .boutons-seance button:first-child {
   flex: 0 0 56px;
 }
+
+/* ---------- v100 : réglages rangés par groupes, calendrier des migraines ---------- */
+.titre-groupe-reglages {
+  margin: 26px 4px 8px;
+  font-family: var(--police-titre);
+  font-weight: 400;
+  font-size: 20px;
+}
+#reglages > .feuille-ecran > .titre-groupe-reglages:first-of-type,
+#reglages .titre-groupe-reglages:first-of-type {
+  margin-top: 6px;
+}
+.intro-groupe-reglages {
+  margin: -4px 4px 10px;
+}
+#reglages-bouger,
+#reglages-sante {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+#reglages-bouger .etiquette {
+  margin: 8px 0 0;
+}
+#reglages-bouger .bouton-doux {
+  align-self: flex-start;
+  min-height: 44px;
+}
+.lien-migraine-passee {
+  align-self: center;
+  min-height: 40px;
+}
+.nom-mois-migraines {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1.2;
+}
+.nom-mois-migraines small {
+  font-size: 11px;
+  color: var(--texte-doux);
+}
+.jour-migraine.avec-migraine {
+  background: var(--intensite);
+  color: #2e2a5c;
+  font-weight: 800;
+}
+.jour-migraine.avec-migraine.forte {
+  color: #fffbf2;
+}
+.jour-migraine.jour-regles {
+  box-shadow: inset 0 -4px 0 -1px #f4a7c2;
+}
+.jour-migraine.futur {
+  opacity: 0.45;
+}
+.legende-migraines .echelle-intensite {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+.legende-migraines .echelle-intensite i {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+.legende-migraines .trait-regles {
+  display: inline-block;
+  width: 12px;
+  height: 3px;
+  border-radius: 2px;
+  background: #f4a7c2;
+  vertical-align: 2px;
+}
+.effacer-filtres-biblio {
+  flex: none;
+  min-height: 40px;
+  padding: 0 12px;
+  border: none;
+  border-radius: 999px;
+  background: var(--texte);
+  color: var(--fond);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 800;
+  white-space: nowrap;
+  cursor: pointer;
+}

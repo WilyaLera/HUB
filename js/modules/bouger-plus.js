@@ -129,6 +129,7 @@ function noterPas(date = aujourdhuiEnTexte()) {
       else delete bouger.pas[jour];
       sauvegarderBouger();
       afficherBouger();
+
     },
   });
 }
@@ -622,3 +623,28 @@ afficherBouger = function () {
   if (window.lucide) lucide.createIcons();
 };
 afficherBouger();
+
+// ---------- Réglages › Bouger ----------
+function remplirReglagesBouger() {
+  const zone = document.getElementById("reglages-bouger");
+  if (!zone) return;
+  zone.replaceChildren();
+  const e1 = Object.assign(document.createElement("p"), { className: "etiquette", textContent: "Mon objectif doux (fois par semaine)" });
+  const choix = document.createElement("div");
+  choix.classList.add("choix");
+  [1, 2, 3, 4, 5, 6, 7].forEach((n) =>
+    choix.appendChild(
+      creerPastilleChoix(String(n), bouger.objectif === n, () => {
+        bouger.objectif = n;
+        sauvegarderBouger();
+        afficherBouger();
+        remplirReglagesBouger();
+      }),
+    ),
+  );
+  const e2 = Object.assign(document.createElement("p"), { className: "etiquette", textContent: "Mes sports" });
+  const sports = Object.assign(document.createElement("p"), { className: "sous-titre petit", textContent: activitesBouger().map((a) => a[2]).filter((n) => n !== "Autre").join(" · ") });
+  const bouton = creerBoutonLivre("Choisir mes sports", false, () => choisirAutresActivites(() => (afficherBouger(), remplirReglagesBouger())));
+  zone.append(e1, choix, e2, sports, bouton);
+}
+remplirReglagesBouger();

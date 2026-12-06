@@ -194,34 +194,38 @@ function remplirApercuSante() {
   zone.appendChild(boutons);
 }
 
+// Les interrupteurs vivent dans Réglages › Ma santé
 function remplirOptionsSante() {
-  const zone = document.getElementById("sante-options");
+  const zone = document.getElementById("reglages-sante");
+  if (!zone) return;
   zone.replaceChildren();
-  const titre = document.createElement("p");
-  titre.classList.add("etiquette");
-  titre.textContent = "Mes suivis de santé (activables quand tu veux)";
-  zone.appendChild(titre);
-  [
-    ["cycle", "Mon cycle", "Tes règles, les prochaines prévues, tes douleurs et symptômes"],
-    ["migraines", "Migraines", "Noter une crise en 3 touches, voir ce qui revient"],
-  ].forEach(([code, nom, detail]) => {
-    const ligne = document.createElement("label");
-    ligne.classList.add("ligne-interrupteur");
+  const ligne = (nom, detail, coche, quandChange) => {
+    const l = document.createElement("label");
+    l.classList.add("ligne-interrupteur");
     const texte = document.createElement("span");
     texte.classList.add("ligne-module-texte");
     texte.append(Object.assign(document.createElement("strong"), { textContent: nom }), Object.assign(document.createElement("span"), { className: "sous-titre petit", textContent: detail }));
     const caseI = document.createElement("input");
     caseI.type = "checkbox";
     caseI.classList.add("interrupteur");
-    caseI.checked = optionSante(code);
-    caseI.addEventListener("change", () => {
-      sante.options[code] = caseI.checked;
+    caseI.checked = coche;
+    caseI.addEventListener("change", () => quandChange(caseI.checked));
+    l.append(texte, caseI);
+    zone.appendChild(l);
+  };
+  const changer = (code) => (v) => {
+    sante.options[code] = v;
+    sauvegarderSante();
+    afficherSantePlus();
+  };
+  ligne("Mon cycle", "Tes règles, les prochaines prévues, tes douleurs et symptômes", optionSante("cycle"), changer("cycle"));
+  if (optionSante("cycle"))
+    ligne("La période fertile (estimée)", "L'afficher dans le calendrier de Mon cycle", !!sante.cycle.fertile, (v) => {
+      sante.cycle.fertile = v;
       sauvegarderSante();
       afficherSantePlus();
     });
-    ligne.append(texte, caseI);
-    zone.appendChild(ligne);
-  });
+  ligne("Migraines", "Noter une crise en 3 touches, le calendrier et ce qui revient", optionSante("migraines"), changer("migraines"));
 }
 
 // ---------- Mon cycle ----------
@@ -291,14 +295,6 @@ function remplirCycle(zone) {
     ? `Cycle moyen : ${infos.cycle} jours${infos.estime ? " (estimé : note encore quelques cycles)" : ""} · règles : ${infos.duree} jours en moyenne. Des moyennes de tes cycles notés, pas un avis médical.`
     : "Note le début de tes règles : les prochaines seront prévues toutes seules, d'après tes propres cycles.";
   zone.appendChild(p);
-  const fertile = creerBoutonLivre(sante.cycle.fertile ? "Masquer la période fertile estimée" : "Afficher la période fertile estimée", false, () => {
-    sante.cycle.fertile = !sante.cycle.fertile;
-    sauvegarderSante();
-    afficherSantePlus();
-  });
-  fertile.classList.add("lien", "lien-petit");
-  fertile.classList.remove("bouton-doux");
-  zone.appendChild(fertile);
 }
 
 function creerChips(options, choisis, quandChange, perso) {
@@ -454,10 +450,11 @@ function ouvrirJourCycle(date) {
 }
 
 // ---------- Migraines ----------
-function noterMigraine(existante) {
+function noterMigraine(existante, dateChoisie) {
+  const passee = !existante && dateChoisie && dateChoisie !== aujourdhuiEnTexte();
   const m = existante
     ? JSON.parse(JSON.stringify(existante))
-    : { id: String(nouvelId()), date: aujourdhuiEnTexte(), heure: new Date().toTimeString().slice(0, 5), intensite: 3, causes: [], douleurs: [], symptomes: [], duree: "", aide: "", note: "" };
+    : { id: String(nouvelId()), date: dateChoisie || aujourdhuiEnTexte(), heure: passee ? "" : new Date().toTimeString().slice(0, 5), intensite: 3, causes: [], douleurs: [], symptomes: [], duree: "", aide: "", note: "" };
   ["causes", "douleurs", "symptomes"].forEach((k) => {
     if (!Array.isArray(m[k])) m[k] = [];
   });
@@ -478,7 +475,7 @@ function noterMigraine(existante) {
   // Le reste se complète plus tard (ou jamais)
   const plus = document.createElement("details");
   plus.classList.add("plus-migraine");
-  plus.open = !!existante;
+  plus.open = !!existante || passee;
   const resume = document.createElement("summary");
   resume.textContent = "Compléter (symptômes, durée, ce qui a aidé)";
   plus.appendChild(resume);
@@ -517,10 +514,12 @@ function noterMigraine(existante) {
     sauvegarderSante();
     fermerFeuilleLivre();
     afficherSantePlus();
-    montrerPetitMessage(existante ? "C'est modifié ✦" : "C'est noté. Repose-toi, tout peut attendre ♡");
+    if (!existante) moisMigraines = m.date.slice(0, 7);
+    montrerPetitMessage(existante ? "C'est modifié ✦" : passee ? "C'est noté ✦" : "C'est noté. Repose-toi, tout peut attendre ♡");
   });
   ok.classList.add("bouton-migraine");
-  boutons.append(ok, creerBoutonLivre("Mode calme", false, () => ouvrirModeCalme()));
+  boutons.appendChild(ok);
+  if (!existante && !passee) boutons.appendChild(creerBoutonLivre("Mode calme", false, () => ouvrirModeCalme()));
   contenu.appendChild(boutons);
   if (existante) {
     const retirer = creerBoutonLivre("Retirer cette migraine", false, () => {
@@ -531,7 +530,7 @@ function noterMigraine(existante) {
     retirer.classList.remove("bouton-doux");
     contenu.appendChild(retirer);
   }
-  ouvrirFeuilleLivre(existante ? "Ma migraine" : "J'ai une migraine", contenu);
+  ouvrirFeuilleLivre(existante ? "Ma migraine" : passee ? `Une migraine le ${formaterDate(m.date, false)}` : "J'ai une migraine", contenu);
 }
 
 // Ce qui revient : pendant les règles, les causes les plus fréquentes
@@ -550,11 +549,80 @@ function ceQueJeRemarque() {
   return phrases.length ? `${majuscule(phrases.join(", et "))}.` : "";
 }
 
+let moisMigraines = "";
+const COULEURS_INTENSITE = ["", "#DCD3F5", "#BFB0EE", "#9F8BE0", "#7E68CF", "#5B47B0"];
+function migrainesDuJour(date) {
+  return sante.migraines.filter((m) => m.date === date).sort((a, b) => (a.heure || "").localeCompare(b.heure || ""));
+}
+
 function remplirMigraines(zone) {
   zone.replaceChildren();
+  if (!moisMigraines) moisMigraines = aujourdhuiEnTexte().slice(0, 7);
   const b = creerBoutonLivre("J'ai une migraine", true, () => noterMigraine());
   b.classList.add("bouton-migraine", "bouton-large");
   zone.appendChild(b);
+  const passee = creerBoutonLivre("＋ Une migraine passée", false, () => noterMigraine(null, ajouterJours(aujourdhuiEnTexte(), -1)));
+  passee.classList.add("lien", "lien-petit", "lien-migraine-passee");
+  passee.classList.remove("bouton-doux");
+  zone.appendChild(passee);
+
+  // Le calendrier, comme celui de Mon cycle : la couleur dit l'intensité
+  const carte = document.createElement("div");
+  carte.classList.add("carte", "carte-cycle", "carte-calendrier-migraines");
+  const tete = document.createElement("div");
+  tete.classList.add("tete-mois-cycle");
+  const avant = creerBoutonLivre("‹", false, () => ((moisMigraines = moisPlus(moisMigraines, -1)), afficherSantePlus()));
+  avant.setAttribute("aria-label", "Mois précédent");
+  const apres = creerBoutonLivre("›", false, () => ((moisMigraines = moisPlus(moisMigraines, 1)), afficherSantePlus()));
+  apres.setAttribute("aria-label", "Mois suivant");
+  const duMois = sante.migraines.filter((m) => m.date.startsWith(moisMigraines)).length;
+  const nomMois = document.createElement("span");
+  nomMois.classList.add("nom-mois-migraines");
+  nomMois.append(
+    Object.assign(document.createElement("strong"), { textContent: majuscule(texteEnDate(`${moisMigraines}-01`).toLocaleDateString("fr-FR", { month: "long", year: "numeric" })) }),
+    Object.assign(document.createElement("small"), { textContent: `${duMois} migraine${duMois > 1 ? "s" : ""}` }),
+  );
+  tete.append(avant, nomMois, apres);
+  carte.appendChild(tete);
+  const grille = document.createElement("div");
+  grille.classList.add("calendrier-cycle");
+  ["L", "M", "M", "J", "V", "S", "D"].forEach((l) => grille.appendChild(Object.assign(document.createElement("span"), { className: "jour-semaine-cycle", textContent: l })));
+  const decalage = (texteEnDate(`${moisMigraines}-01`).getDay() + 6) % 7;
+  for (let i = 0; i < decalage; i++) grille.appendChild(document.createElement("span"));
+  const nbJours = new Date(Number(moisMigraines.slice(0, 4)), Number(moisMigraines.slice(5, 7)), 0).getDate();
+  const auj = aujourdhuiEnTexte();
+  const infos = optionSante("cycle") ? infosCycle() : null;
+  for (let d = 1; d <= nbJours; d++) {
+    const date = `${moisMigraines}-${String(d).padStart(2, "0")}`;
+    const jour = document.createElement("button");
+    jour.type = "button";
+    jour.classList.add("jour-cycle", "jour-migraine");
+    const crises = migrainesDuJour(date);
+    const max = Math.max(0, ...crises.map((m) => m.intensite || 0));
+    if (max) {
+      jour.classList.add("avec-migraine");
+      jour.style.setProperty("--intensite", COULEURS_INTENSITE[max]);
+      if (max >= 4) jour.classList.add("forte");
+    }
+    // Les jours de règles en petit (pour voir les liens)
+    if (infos && etatJourCycle(date, infos) === "regles") jour.classList.add("jour-regles");
+    if (date === auj) jour.classList.add("aujourdhui");
+    if (date > auj) jour.classList.add("futur");
+    jour.textContent = d;
+    jour.setAttribute("aria-label", `${formaterDate(date, true)}${crises.length ? `, ${crises.length} migraine${crises.length > 1 ? "s" : ""}, intensité ${max} sur 5` : ""}`);
+    jour.addEventListener("click", () => {
+      if (date > auj) return montrerPetitMessage("Ce jour n'est pas encore arrivé ✦");
+      ouvrirJourMigraines(date);
+    });
+    grille.appendChild(jour);
+  }
+  carte.appendChild(grille);
+  const legende = document.createElement("div");
+  legende.classList.add("legende-cycle", "legende-migraines");
+  legende.innerHTML = `<span class="echelle-intensite">intensité ${[1, 2, 3, 4, 5].map((n) => `<i style="background:${COULEURS_INTENSITE[n]}"></i>`).join("")}</span>${infos ? '<span><i class="trait-regles"></i> règles</span>' : ""}<span>touche un jour pour noter une migraine passée</span>`;
+  carte.appendChild(legende);
+  zone.appendChild(carte);
+
   const remarque = ceQueJeRemarque();
   if (remarque) {
     const c = document.createElement("div");
@@ -563,34 +631,56 @@ function remplirMigraines(zone) {
     zone.appendChild(c);
   }
   const mois = aujourdhuiEnTexte().slice(0, 7);
-  const moisAvant = moisPlus(mois, -1);
   const p = document.createElement("p");
   p.classList.add("sous-titre", "petit");
-  p.textContent = `${sante.migraines.filter((m) => m.date.startsWith(mois)).length} ce mois-ci · ${sante.migraines.filter((m) => m.date.startsWith(moisAvant)).length} le mois dernier`;
+  p.textContent = `${sante.migraines.filter((m) => m.date.startsWith(mois)).length} ce mois-ci · ${sante.migraines.filter((m) => m.date.startsWith(moisPlus(mois, -1))).length} le mois dernier`;
   zone.appendChild(p);
+  const titre = document.createElement("div");
+  titre.classList.add("titre-section-atelier");
+  titre.appendChild(Object.assign(document.createElement("h2"), { textContent: "Les dernières" }));
+  zone.appendChild(titre);
   const liste = [...sante.migraines].sort((a, b) => b.date.localeCompare(a.date) || (b.heure || "").localeCompare(a.heure || ""));
   if (!liste.length) zone.appendChild(Object.assign(document.createElement("p"), { className: "sous-titre petit", textContent: "Aucune migraine notée. Tant mieux ♡" }));
-  liste.slice(0, 30).forEach((m) => {
-    const carte = document.createElement("button");
-    carte.type = "button";
-    carte.classList.add("carte", "carte-migraine");
-    const haut = document.createElement("span");
-    haut.classList.add("haut-migraine");
-    const quand = document.createElement("strong");
-    quand.textContent = majuscule(texteEnDate(m.date).toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "short" }));
-    const points = document.createElement("span");
-    points.classList.add("points-intensite");
-    points.setAttribute("aria-label", `Intensité ${m.intensite} sur 5`);
-    for (let i = 0; i < 5; i++) points.appendChild(Object.assign(document.createElement("i"), { className: i < m.intensite ? "plein" : "" }));
-    haut.append(quand, points);
-    const detail = document.createElement("span");
-    detail.classList.add("detail-migraine");
-    detail.textContent = [m.duree, [...(m.causes || [])].join(", ").toLowerCase(), (m.douleurs || []).join(", ").toLowerCase()].filter(Boolean).join(" · ") || "Touche pour compléter";
-    carte.append(haut, detail);
-    if (m.aide) carte.appendChild(Object.assign(document.createElement("span"), { className: "aide-migraine", textContent: `Ce qui a aidé : ${m.aide}` }));
-    carte.addEventListener("click", () => noterMigraine(m));
-    zone.appendChild(carte);
+  liste.slice(0, 12).forEach((m) => zone.appendChild(creerCarteMigraine(m)));
+}
+
+function creerCarteMigraine(m) {
+  const carte = document.createElement("button");
+  carte.type = "button";
+  carte.classList.add("carte", "carte-migraine");
+  const haut = document.createElement("span");
+  haut.classList.add("haut-migraine");
+  const quand = document.createElement("strong");
+  quand.textContent = `${majuscule(texteEnDate(m.date).toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "short" }))}${m.heure ? ` · ${m.heure}` : ""}`;
+  const points = document.createElement("span");
+  points.classList.add("points-intensite");
+  points.setAttribute("aria-label", `Intensité ${m.intensite} sur 5`);
+  for (let i = 0; i < 5; i++) points.appendChild(Object.assign(document.createElement("i"), { className: i < m.intensite ? "plein" : "" }));
+  haut.append(quand, points);
+  const detail = document.createElement("span");
+  detail.classList.add("detail-migraine");
+  detail.textContent = [m.duree, (m.causes || []).join(", ").toLowerCase(), (m.douleurs || []).join(", ").toLowerCase()].filter(Boolean).join(" · ") || "Touche pour compléter";
+  carte.append(haut, detail);
+  if (m.aide) carte.appendChild(Object.assign(document.createElement("span"), { className: "aide-migraine", textContent: `Ce qui a aidé : ${m.aide}` }));
+  carte.addEventListener("click", () => noterMigraine(m));
+  return carte;
+}
+
+// Un jour du calendrier : ses migraines, ou en noter une (passée)
+function ouvrirJourMigraines(date) {
+  const crises = migrainesDuJour(date);
+  if (!crises.length) return noterMigraine(null, date);
+  const contenu = document.createElement("div");
+  contenu.classList.add("feuille-migraine");
+  crises.forEach((m) => {
+    const c = creerCarteMigraine(m);
+    c.addEventListener("click", () => fermerFeuilleLivre(), { capture: true });
+    contenu.appendChild(c);
   });
+  const plus = creerBoutonLivre("＋ Une autre ce jour-là", false, () => (fermerFeuilleLivre(), noterMigraine(null, date)));
+  plus.classList.add("bouton-large");
+  contenu.appendChild(plus);
+  ouvrirFeuilleLivre(majuscule(formaterDate(date, true)), contenu);
 }
 
 // Mode calme : un écran tout sombre, une respiration lente

@@ -114,7 +114,7 @@ function creerCarteBingoEpingle() {
 // ---------- 2. Bibliothèque ----------
 
 let listeBiblio = "lus";
-const filtresBiblio = { annee: "", format: "", etoiles: "" };
+const filtresBiblio = { annee: "", format: "", etoiles: "", categorie: "", genre: "", auteur: "", langue: "", trope: "", tri: "" };
 
 function ouvrirListeBiblio(code) {
   ongletLivres = "biblio";
@@ -173,7 +173,20 @@ function afficherOngletBibliotheque(zone) {
     pastilles.appendChild(b);
   });
   haut.appendChild(pastilles);
-  const filtres = creerFiltresBiblio(() => dessinerVue());
+  // Un filtre change : on redessine les filtres (pour « Effacer ») et les livres, en gardant la ligne là où elle défilait
+  let filtres = null;
+  const quandFiltreChange = () => {
+    const defile = filtres ? filtres.scrollLeft : 0;
+    const nouveaux = creerFiltresBiblio(quandFiltreChange);
+    if (filtres && nouveaux) {
+      filtres.replaceWith(nouveaux);
+      nouveaux.scrollLeft = defile;
+    }
+    filtres = nouveaux;
+    dessinerVue();
+    if (window.lucide) lucide.createIcons();
+  };
+  filtres = creerFiltresBiblio(quandFiltreChange);
   if (filtres) haut.appendChild(filtres);
   zone.appendChild(haut);
 
@@ -214,7 +227,12 @@ function livresDeLaListeBiblio() {
   const statut = { lus: "lu", pile: "pile", pause: "pause", abandon: "abandon", preco: "preco" }[listeBiblio];
   let liste = livres.liste.filter((l) => l.statut === statut);
   const fin = (l) => (lectureEnCours(l) && lectureEnCours(l).fin) || "";
-  if (filtresBiblio.format) liste = liste.filter((l) => l.format === filtresBiblio.format);
+  if (filtresBiblio.format) liste = liste.filter((l) => l.format === filtresBiblio.format || (l.formats || []).includes(filtresBiblio.format));
+  const memeTexte = (a, b) => String(a || "").trim().toLowerCase() === String(b || "").trim().toLowerCase();
+  if (filtresBiblio.genre) liste = liste.filter((l) => (l.genres || []).some((g) => memeTexte(g, filtresBiblio.genre)));
+  if (filtresBiblio.auteur) liste = liste.filter((l) => String(l.auteur || "").split(",").some((a) => memeTexte(a, filtresBiblio.auteur)));
+  if (filtresBiblio.langue) liste = liste.filter((l) => memeTexte(l.langue, filtresBiblio.langue));
+  if (filtresBiblio.trope) liste = liste.filter((l) => l.fiche && (l.fiche.tropes || []).some((t) => memeTexte(t, filtresBiblio.trope)));
   if (filtresBiblio.categorie) liste = liste.filter((l) => categorieLivre(l) === filtresBiblio.categorie);
   if (filtresBiblio.annee && (listeBiblio === "lus" || listeBiblio === "abandon")) liste = liste.filter((l) => fin(l).startsWith(filtresBiblio.annee));
   if (filtresBiblio.etoiles && listeBiblio === "lus") {
@@ -227,6 +245,16 @@ function livresDeLaListeBiblio() {
     const mois = moisEnCours();
     liste.sort((a, b) => (b.pileMois === mois) - (a.pileMois === mois) || a.ajoute.localeCompare(b.ajoute));
   }
+  // Trier autrement, si on veut
+  const tri = filtresBiblio.tri;
+  const etoiles = (l) => (l.fiche && l.fiche.etoiles) || 0;
+  const pages = (l) => (l.totaux && l.totaux.pages) || (l.suivi === "pages" ? l.total : 0) || 0;
+  if (tri === "titre") liste.sort((a, b) => a.titre.localeCompare(b.titre, "fr"));
+  if (tri === "auteur") liste.sort((a, b) => String(a.auteur || "~").localeCompare(String(b.auteur || "~"), "fr") || a.titre.localeCompare(b.titre, "fr"));
+  if (tri === "etoiles") liste.sort((a, b) => etoiles(b) - etoiles(a));
+  if (tri === "pages-") liste.sort((a, b) => (pages(a) || 99999) - (pages(b) || 99999));
+  if (tri === "pages+") liste.sort((a, b) => pages(b) - pages(a));
+  if (tri === "ajout") liste.sort((a, b) => String(b.ajoute || "").localeCompare(String(a.ajoute || "")));
   return liste;
 }
 
@@ -258,9 +286,47 @@ function creerFiltresBiblio(quandCaChange) {
     const annees = [...new Set(livres.liste.filter((l) => l.statut === (listeBiblio === "lus" ? "lu" : "abandon")).map((l) => ((lectureEnCours(l) && lectureEnCours(l).fin) || "").slice(0, 4)).filter(Boolean))].sort().reverse();
     menu("annee", "Année", [["", "Toutes les années"], ...annees.map((a) => [a, a])]);
   }
+  // Les valeurs proposées viennent de tes livres de cette liste (les plus fréquentes d'abord)
+  const statut = { lus: "lu", pile: "pile", pause: "pause", abandon: "abandon", preco: "preco" }[listeBiblio];
+  const ceuxLa = livres.liste.filter((l) => l.statut === statut);
+  const valeurs = (extraire) => {
+    const compte = new Map();
+    ceuxLa.forEach((l) =>
+      extraire(l).forEach((v) => {
+        const t = String(v || "").trim();
+        if (!t) return;
+        const cle = t.toLowerCase();
+        const deja = compte.get(cle) || { nom: t.charAt(0).toUpperCase() + t.slice(1), n: 0 };
+        deja.n += 1;
+        compte.set(cle, deja);
+      }),
+    );
+    return [...compte.values()].sort((a, b) => b.n - a.n || a.nom.localeCompare(b.nom, "fr")).map((x) => [x.nom, `${x.nom} (${x.n})`]);
+  };
   menu("categorie", "Catégorie", [["", "Romans, mangas, BD"], ...Object.entries(TL.categoriesPluriel)]);
-  menu("format", "Format", [["", "Tous les formats"], ...Object.entries(TL.formats)]);
+  const genres = valeurs((l) => l.genres || []);
+  if (genres.length) menu("genre", "Genre", [["", "Tous les genres"], ...genres]);
+  const tropes = valeurs((l) => (l.fiche && l.fiche.tropes) || []);
+  if (tropes.length) menu("trope", "Trope", [["", "Tous les tropes"], ...tropes]);
+  const auteurs = valeurs((l) => String(l.auteur || "").split(","));
+  if (auteurs.length > 1) menu("auteur", "Auteur·ice", [["", "Tous les auteur·ices"], ...auteurs]);
   if (listeBiblio === "lus") menu("etoiles", "Étoiles", [["", "Toutes les étoiles"], ["5", "5 étoiles"], ["4", "4 et plus"], ["3", "3 et plus"]]);
+  menu("format", "Format", [["", "Tous les formats"], ...Object.entries(TL.formats)]);
+  const langues = valeurs((l) => [l.langue]);
+  if (langues.length > 1) menu("langue", "Langue", [["", "Toutes les langues"], ...langues]);
+  menu("tri", "Trier", [["", listeBiblio === "lus" ? "Trier : plus récents" : "Trier : par défaut"], ["titre", "Trier : titre A→Z"], ["auteur", "Trier : auteur·ice"], ...(listeBiblio === "lus" ? [["etoiles", "Trier : étoiles"]] : []), ["pages-", "Trier : les plus courts"], ["pages+", "Trier : les plus longs"], ["ajout", "Trier : derniers ajoutés"]]);
+  // Effacer d'un coup
+  if (["annee", "categorie", "genre", "trope", "auteur", "etoiles", "format", "langue"].some((k) => filtresBiblio[k])) {
+    const effacer = document.createElement("button");
+    effacer.type = "button";
+    effacer.classList.add("effacer-filtres-biblio");
+    effacer.textContent = "✕ Effacer les filtres";
+    effacer.addEventListener("click", () => {
+      Object.keys(filtresBiblio).forEach((k) => k !== "tri" && (filtresBiblio[k] = ""));
+      quandCaChange();
+    });
+    ligne.insertBefore(effacer, ligne.firstChild);
+  }
 
   const vues = document.createElement("span");
   vues.classList.add("choix-vue-biblio");
