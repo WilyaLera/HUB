@@ -41,12 +41,13 @@ function afficherTotalEpargne() {
   // Comment se répartit l'épargne du mois
   const versProjets = totalProjetsParMois();
   const versSecurite = Math.max(parMois - versProjets, 0);
+  // Chaque ligne se touche pour changer son montant (retour du 7 déc.)
   document
     .getElementById("epargne-repartition")
     .replaceChildren(
-      creerLigneInfo("Chaque mois, tu mets de côté", formaterMontant(parMois)),
-      creerLigneInfo("→ pour tes projets", formaterMontant(versProjets)),
-      creerLigneInfo("→ pour ta sécurité", formaterMontant(versSecurite)),
+      creerLigneEpargne("Chaque mois, tu mets de côté", formaterMontant(parMois), modifierEpargneDuMois),
+      creerLigneEpargne("→ pour tes projets", formaterMontant(versProjets), modifierEpargneProjets),
+      creerLigneEpargne("→ pour ta sécurité", formaterMontant(versSecurite), modifierEpargneSecurite),
     );
 
   const message = document.getElementById("epargne-message");
@@ -58,6 +59,74 @@ function afficherTotalEpargne() {
   } else {
     message.textContent = "";
   }
+}
+
+// ---------- 1 bis. Changer la répartition, en touchant une ligne ----------
+
+function creerLigneEpargne(etiquette, valeur, action) {
+  const ligne = document.createElement("button");
+  ligne.type = "button";
+  ligne.classList.add("ligne-info", "ligne-info-modifiable");
+  const texte = document.createElement("span");
+  texte.textContent = etiquette;
+  const montant = document.createElement("strong");
+  montant.append(valeur, " ", creerIcone("pencil"));
+  ligne.append(texte, montant);
+  ligne.addEventListener("click", action);
+  return ligne;
+}
+
+// Le total du mois change : le compteur de « Mon budget » suit
+function changerEpargneDuMois(montant) {
+  budget.epargneMensuelle = Math.max(0, Math.round(montant) || 0);
+  const champ = document.querySelector("#zone-compteur-epargne input");
+  if (champ) champ.value = budget.epargneMensuelle;
+  sauvegarderBudget();
+  afficherTotaux();
+  afficherEpargne();
+}
+
+function modifierEpargneDuMois() {
+  ouvrirEdition({
+    titre: "Ton épargne du mois",
+    champs: [{ cle: "montant", nom: "Chaque mois, tu mets de côté (F)", type: "number", valeur: budget.epargneMensuelle }],
+    enregistrer: (v) => {
+      changerEpargneDuMois(v.montant);
+      montrerPetitMessage("Épargne du mois changée ✦");
+    },
+  });
+}
+
+// La part des projets : le « par mois » de chaque projet, tous ensemble
+function modifierEpargneProjets() {
+  const projets = budget.epargne.projets;
+  if (!projets.length) {
+    montrerPetitMessage("Pas encore de projet : ajoute-en un plus bas ✦");
+    return;
+  }
+  ouvrirEdition({
+    titre: "Pour tes projets, chaque mois",
+    champs: projets.map((p) => ({ cle: `projet-${p.id}`, nom: `${p.nom} (F par mois)`, type: "number", valeur: p.parMois })),
+    enregistrer: (v) => {
+      projets.forEach((p) => (p.parMois = Math.max(0, Math.round(v[`projet-${p.id}`]) || 0)));
+      sauvegarderBudget();
+      afficherEpargne();
+      montrerPetitMessage("Tes projets sont à jour. La sécurité prend le reste ✦");
+    },
+  });
+}
+
+// La part de sécurité : c'est le reste, donc on ajuste le total du mois
+function modifierEpargneSecurite() {
+  const versProjets = totalProjetsParMois();
+  ouvrirEdition({
+    titre: "Pour ta sécurité, chaque mois",
+    champs: [{ cle: "montant", nom: `Pour ta sécurité (F). Tes projets gardent ${formaterMontant(versProjets)}.`, type: "number", valeur: Math.max(budget.epargneMensuelle - versProjets, 0) }],
+    enregistrer: (v) => {
+      changerEpargneDuMois(versProjets + Math.max(0, Math.round(v.montant) || 0));
+      montrerPetitMessage(`Ton épargne du mois passe à ${formaterMontant(budget.epargneMensuelle)} ✦`);
+    },
+  });
 }
 
 // ---------- 2. L'épargne de sécurité ----------

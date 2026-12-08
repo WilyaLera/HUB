@@ -10,6 +10,49 @@
 
 const NOUVEAUTES = [
   {
+    version: 105,
+    date: "8 décembre 2026",
+    points: [
+      ["chef-hat", "15 recettes en plus", "Du carnet de cuisine : hachis parmentier express, nouilles Maggi et boulettes, pâtes saucisses-tomate, poêlée pommes de terre-saucisses, steak frites à l'airfryer, tacos de bœuf, wraps kebab, tarte fine jambon-moutarde… Toutes « à tester »."],
+    ],
+  },
+  {
+    version: 104,
+    date: "8 décembre 2026",
+    points: [
+      ["salad", "Le carnet d'été", "10 recettes fraîches de plus dans ton carnet : coleslaw aux saucisses, César économique, som tam, caprese au jambon, piémontaise, poké au thon, soba froides, onigiri, et deux wraps."],
+    ],
+  },
+  {
+    version: 103,
+    date: "8 décembre 2026",
+    points: [
+      ["sparkles", "Ma soirée douce", "Dans ton coin douceur : un petit rituel du soir. Chaque étape allume une étoile d'une vraie constellation (Cassiopée, la Croix du Sud, la Grande Ourse…), à garder dans ta collection."],
+      ["house", "Le plan de ta maison", "Vu d'en haut, avec les murs, les portes et un meuble par pièce. La couleur du sol dit si la pièce est fraîche. « Modifier » : touche une pièce pour changer sa taille ou sa place."],
+      ["sprout", "L'atelier, la suite", "Après 3 essais : on adopte, on continue un peu, ou on range sans regret. Ton carnet de pratique (chiffres, ce que tu as appris, tes envies), et Mes dessins, ton carnet de croquis."],
+      ["monitor", "Sur ordinateur", "Livres, notes, recettes, santé et atelier s'ouvrent en deux : la liste à gauche, la fiche à droite."],
+    ],
+  },
+  {
+    version: 102,
+    date: "8 décembre 2026",
+    points: [
+      ["utensils", "Ton plat à toi dans le menu", "Écris simplement le nom du plat : « Mon plat » apparaît en premier, sans recette du carnet. « Entrée » suffit."],
+      ["grid-3x3", "Des bingos en plus", "Le bingo du mois (3 × 3), et des bingos à thème : Noël, Romance, Halloween, Hardcore, Fantasy, Cosy, Été, Manga & BD. Et beaucoup plus d'idées dans la grille de l'année."],
+      ["headphones", "Le chapitre de ton livre audio", "Dans le marque-page, note le chapitre en cours : il s'affiche à côté du temps écouté."],
+    ],
+  },
+  {
+    version: 101,
+    date: "7 décembre 2026",
+    points: [
+      ["palette", "La page Coloriage", "Comme le crochet : ta page en cours, ta galerie, tes livres de coloriage page par page, et « Je colorie », un écran doux qui compte le temps et garde l'écran allumé."],
+      ["pipette", "Mon nuancier en photo", "Prends ta feuille de couleurs en photo et touche-la pour attraper une couleur. La palette du jour est tirée de tes vraies couleurs, et « à racheter » se note d'un geste."],
+      ["dices", "Des défis pour jouer", "La page en morceaux (une case par jour), à l'aveugle, le dé des couleurs, 15 minutes, une seule teinte, le défi du mois, et un défi surprise."],
+      ["piggy-bank", "Ton épargne, à ta façon", "Dans « Épargne & projets », touche « pour tes projets » ou « pour ta sécurité » pour changer les montants directement."],
+    ],
+  },
+  {
     version: 100,
     date: "6 décembre 2026",
     points: [

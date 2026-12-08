@@ -1085,10 +1085,15 @@ function afficherFeuilleJourRepas() {
     const titre = document.createElement("p");
     titre.classList.add("etiquette", "etiquette-espacee");
     titre.textContent = repasVide(leRepas) ? "Qu'est-ce qu'on mange ?" : "Changer de plat";
+    const aide = document.createElement("p");
+    aide.classList.add("sous-titre", "petit", "aide-plat-libre");
+    aide.textContent = "Écris le nom : une recette de ton carnet, ou juste ton plat à toi, sans recette.";
     const champ = document.createElement("input");
     champ.type = "search";
     champ.classList.add("champ-note");
-    champ.placeholder = "Chercher dans le carnet";
+    champ.placeholder = "Une recette du carnet, ou ton plat à toi";
+    champ.setAttribute("aria-label", "Chercher une recette ou écrire ton propre plat");
+    champ.enterKeyHint = "done";
     champ.value = rechercheJourRepas;
     const resultats = document.createElement("div");
     resultats.classList.add("resultats-recettes");
@@ -1097,6 +1102,22 @@ function afficherFeuilleJourRepas() {
       resultats.replaceChildren();
       const texte = champ.value.trim().toLowerCase();
       if (!texte) return;
+      // Ton plat à toi, sans recette du carnet : en premier, pour qu'on le voie (retour du 8 déc.)
+      const libre = document.createElement("button");
+      libre.type = "button";
+      libre.classList.add("resultat-recette", "resultat-libre");
+      libre.append(creerIcone("pencil"), ` Mon plat : « ${champ.value.trim()} »`, Object.assign(document.createElement("small"), { textContent: "sans recette" }));
+      libre.addEventListener("click", () => {
+        const nomLibre = champ.value.trim();
+        rechercheJourRepas = "";
+        changerRepas((leR) => {
+          leR.recetteId = null;
+          leR.texte = nomLibre;
+          leR.type = "cuisine";
+          leR.envoye = false;
+        });
+      });
+      resultats.appendChild(libre);
       repas.recettes
         .filter((r) => r.nom.toLowerCase().includes(texte))
         .slice(0, 6)
@@ -1117,26 +1138,18 @@ function afficherFeuilleJourRepas() {
           });
           resultats.appendChild(bouton);
         });
-      // Pas dans le carnet : juste un nom, en texte libre
-      const libre = document.createElement("button");
-      libre.type = "button";
-      libre.classList.add("resultat-recette", "resultat-libre");
-      libre.textContent = `Juste « ${champ.value.trim()} »`;
-      libre.addEventListener("click", () => {
-        const nomLibre = champ.value.trim();
-        rechercheJourRepas = "";
-        changerRepas((leR) => {
-          leR.recetteId = null;
-          leR.texte = nomLibre;
-          leR.type = "cuisine";
-          leR.envoye = false;
-        });
-      });
-      resultats.appendChild(libre);
     };
     champ.addEventListener("input", () => {
       rechercheJourRepas = champ.value;
       montrerResultats();
+    });
+    // « Entrée » : la recette au nom exact, sinon ton plat tel quel
+    champ.addEventListener("keydown", (e) => {
+      if (e.key !== "Enter" || !champ.value.trim()) return;
+      e.preventDefault();
+      const exacte = repas.recettes.find((r) => r.nom.toLowerCase() === champ.value.trim().toLowerCase());
+      const bouton = exacte ? [...resultats.querySelectorAll(".resultat-recette:not(.resultat-libre)")].find((b) => b.textContent === exacte.nom) : resultats.querySelector(".resultat-libre");
+      if (bouton) bouton.click();
     });
     montrerResultats();
 
@@ -1162,7 +1175,7 @@ function afficherFeuilleJourRepas() {
       ),
       creerBoutonEnvie("Un plat poisson", () => placerIdee(avecDuPoisson, "Pas de plat poisson dans ton carnet")),
     );
-    zone.append(titre, champ, resultats);
+    zone.append(titre, aide, champ, resultats);
     if (repas.reserve.length) {
       const reserve = document.createElement("div");
       reserve.classList.add("envie-boutons");

@@ -59,7 +59,7 @@ function creerCarteJeu(icone, titre, texte, classe, quandOnTouche) {
 
 // Le bingo épinglé : la grille en petit, et la case que mon livre en cours pourrait cocher
 function creerCarteBingoEpingle() {
-  const g = grilleBingo();
+  const g = grilleBingo(anneeBingo());
   const nb = Object.keys(g.coches).length;
   const lignes = lignesBingo(g);
   // La case que mes lectures en cours pourraient cocher
@@ -67,7 +67,7 @@ function creerCarteBingoEpingle() {
   livres.liste
     .filter((l) => l.statut === "encours")
     .some((l) => {
-      const cases = casesPourLeLivre(l);
+      const cases = casesPourLeLivre(l, anneeBingo());
       if (cases.length) suggestion = { livre: l, ...cases[0] };
       return !!suggestion;
     });
@@ -107,7 +107,10 @@ function creerCarteBingoEpingle() {
   sous.textContent = suggestion ? `« ${suggestion.texte} » : ${suggestion.livre.titre} pourra la cocher ✦` : "Touche pour voir ta grille";
   t.append(etiquette, fort, sous);
   b.append(grille, t, creerIcone("chevron-right"));
-  b.addEventListener("click", () => ouvrirListeLivres("bingo"));
+  b.addEventListener("click", () => {
+    bingoOuvert = "";
+    ouvrirListeLivres("bingo");
+  });
   return b;
 }
 

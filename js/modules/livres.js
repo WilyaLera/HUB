@@ -203,6 +203,7 @@ function relireLivre(livre) {
         if (format !== "audio" && livre.suivi === "minutes") livre.suivi = "pages";
         majTotalLivre(livre);
         livre.actuel = 0;
+        livre.chapitreEcoute = "";
         commencerLivre(livre);
         const l = livre.lectures[livre.lectures.length - 1];
         if (l) l.relecture = true;
@@ -234,7 +235,10 @@ function commencerLivre(livre) {
   const derniere = lectureEnCours(livre);
   if (!derniere || derniere.fin) livre.lectures.push({ debut: aujourdhuiEnTexte(), fin: "", pauses: [], format: livre.format });
   livre.statut = "encours";
-  if (livre.actuel >= livre.total && livre.total) livre.actuel = 0;
+  if (livre.actuel >= livre.total && livre.total) {
+    livre.actuel = 0;
+    livre.chapitreEcoute = "";
+  }
 }
 
 // Combien de jours de lecture, pauses retirées
@@ -273,11 +277,13 @@ function texteProgression(livre) {
     case "jailu":
       return `${livre.jours.length} jour${livre.jours.length > 1 ? "s" : ""} de lecture`;
     case "pourcent":
-      return `${a} %`;
+      return livre.chapitreEcoute && livre.format === "audio" ? `${a} % · ${livre.chapitreEcoute}` : `${a} %`;
     case "chapitres":
       return livre.total ? `chap. ${a} / ${livre.total}` : `chap. ${a}`;
-    case "minutes":
-      return livre.total ? `${texteMinutes(a)} / ${texteMinutes(livre.total)}` : texteMinutes(a);
+    case "minutes": {
+      const temps = livre.total ? `${texteMinutes(a)} / ${texteMinutes(livre.total)}` : texteMinutes(a);
+      return livre.chapitreEcoute ? `${temps} · ${livre.chapitreEcoute}` : temps;
+    }
     default:
       return livre.total ? `p. ${a} / ${livre.total}` : `p. ${a}`;
   }
@@ -947,7 +953,7 @@ function choisirPourLaPileDuMois() {
 function ouvrirMarquePage(id) {
   const livre = trouverLivre(id);
   if (!livre) return;
-  const etat = { suivi: livre.suivi, valeur: livre.actuel || 0, jours: new Set([aujourdhuiEnTexte()]) };
+  const etat = { suivi: livre.suivi, valeur: livre.actuel || 0, jours: new Set([aujourdhuiEnTexte()]), chapitre: livre.chapitreEcoute || "" };
   const contenu = document.createElement("div");
   contenu.classList.add("marque-page");
 
@@ -1028,6 +1034,23 @@ function ouvrirMarquePage(id) {
       });
       compteur.append(moins, centre, plus);
       contenu.appendChild(compteur);
+      // En audio : le nom du chapitre, en plus du temps (retour du 8 déc.)
+      if (etat.suivi === "minutes" || (livre.format === "audio" && etat.suivi === "pourcent")) {
+        const ligneChap = document.createElement("label");
+        ligneChap.classList.add("chapitre-audio");
+        const etiquetteChap = document.createElement("span");
+        etiquetteChap.classList.add("etiquette");
+        etiquetteChap.textContent = "CHAPITRE EN COURS (FACULTATIF)";
+        const champChap = document.createElement("input");
+        champChap.type = "text";
+        champChap.classList.add("champ-note");
+        champChap.maxLength = 80;
+        champChap.placeholder = "Chap. 12 · Le bal, Partie 2…";
+        champChap.value = etat.chapitre;
+        champChap.addEventListener("input", () => (etat.chapitre = champChap.value.trim()));
+        ligneChap.append(etiquetteChap, champChap);
+        contenu.appendChild(ligneChap);
+      }
       if (etat.suivi === "minutes" && !totalPour(livre, "minutes")) {
         const p = document.createElement("p");
         p.classList.add("sous-titre", "petit", "centre");
@@ -1123,7 +1146,10 @@ function enregistrerMarquePage(livre, etat, sansMessage) {
   majTotalLivre(livre);
   if (etat.suivi !== "jailu") {
     livre.actuel = etat.valeur;
-    livre.etapes.push({ date: aujourdhuiEnTexte(), valeur: etat.valeur, suivi: etat.suivi });
+    if (etat.chapitre !== undefined) livre.chapitreEcoute = etat.chapitre;
+    const etape = { date: aujourdhuiEnTexte(), valeur: etat.valeur, suivi: etat.suivi };
+    if (livre.chapitreEcoute) etape.chapitre = livre.chapitreEcoute;
+    livre.etapes.push(etape);
   }
   etat.jours.forEach((j) => noterJourLu(livre, j));
   if (livre.statut !== "encours") commencerLivre(livre);
@@ -1236,23 +1262,25 @@ function terminerLivre(id, etat) {
     carte.classList.add("carte-suite-saga", "carte-bingo-fini");
     const etiquette = document.createElement("p");
     etiquette.classList.add("etiquette");
-    etiquette.textContent = "Une case du bingo ? (une seule par livre)";
+    etiquette.textContent = "Une case du bingo ? (une par bingo)";
     const choix = document.createElement("div");
     choix.classList.add("choix");
-    const g = grilleBingo();
+    const plusieurs = new Set(cases.map((c) => c.cle)).size > 1;
     const dessinerCases = () => {
       choix.replaceChildren();
-      cases.forEach(({ texte: defi, i }) =>
+      cases.forEach(({ texte: defi, i, cle, nomBingo }) => {
+        const g = grilleBingo(cle);
         choix.appendChild(
-          creerPastilleChoix(defi, g.coches[i] === livre.id, () => {
+          creerPastilleChoix(plusieurs ? `${defi} · ${nomBingo}` : defi, g.coches[i] === livre.id, () => {
+            const dejaLa = g.coches[i] === livre.id;
             Object.keys(g.coches).forEach((k) => g.coches[k] === livre.id && delete g.coches[k]);
-            if (g.coches[i] !== livre.id) g.coches[i] = livre.id;
+            if (!dejaLa) g.coches[i] = livre.id;
             sauvegarderLivres();
             dessinerCases();
-            if (lignesBingo(g).length) montrerPetitMessage("Bingo ✦");
+            if (!dejaLa && lignesBingo(g).length) montrerPetitMessage("Bingo ✦");
           }),
-        ),
-      );
+        );
+      });
     };
     dessinerCases();
     carte.append(etiquette, choix);
@@ -1307,7 +1335,10 @@ function changerEtagere(livre) {
         action: () => {
           const lecture = lectureEnCours(livre);
           if (lecture && !lecture.fin) livre.lectures.pop();
-          if (livre.statut !== "lu") livre.actuel = 0;
+          if (livre.statut !== "lu") {
+            livre.actuel = 0;
+            livre.chapitreEcoute = "";
+          }
           livre.statut = statut;
           fermerFeuilleLivre();
         },

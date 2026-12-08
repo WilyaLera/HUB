@@ -1380,3 +1380,31 @@ button {
 summary {
   -webkit-tap-highlight-color: transparent;
 }
+
+/* v101 · les lignes de la répartition de l'épargne se touchent pour changer */
+.ligne-info-modifiable {
+  width: 100%;
+  min-height: 44px;
+  align-items: center;
+  border: none;
+  border-radius: 12px;
+  background: transparent;
+  padding: 0 6px;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.ligne-info-modifiable:hover,
+.ligne-info-modifiable:focus-visible {
+  background: rgba(185, 166, 238, 0.14);
+}
+.ligne-info-modifiable strong {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.ligne-info-modifiable .icone {
+  width: 14px;
+  height: 14px;
+  opacity: 0.55;
+}

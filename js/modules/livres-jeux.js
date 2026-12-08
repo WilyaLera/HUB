@@ -340,6 +340,156 @@ const BANQUE_BINGO = [
   ["Un livre papier", (l) => l.format === "papier"],
   ["Une couverture illustrée", null],
   ["Un livre d'un genre jamais lu", null],
+  // Plus d'idées (retour du 8 déc.)
+  ["Un manga", (l) => l.categorie === "manga"],
+  ["Une BD ou un comic", (l) => l.categorie === "bd"],
+  ["Un premier roman", null],
+  ["Un livre traduit", null],
+  ["Un livre court lu d'une traite", (l) => l.suivi === "pages" && l.total && l.total < 250 && l.lectures.some((x) => x.fin && dureeLecture(x) <= 1)],
+  ["Un pavé de plus de 700 pages", (l) => l.suivi === "pages" && l.total > 700],
+  ["Une saga de plus de 5 tomes", (l) => l.saga && numeroTome(l.saga.tome) >= 5],
+  ["Un tome 2 (ou plus)", (l) => l.saga && numeroTome(l.saga.tome) >= 2],
+  ["Une réécriture de conte", genre("fairy", "conte", "retelling")],
+  ["Un livre de mythologie", genre("mytholog")],
+  ["Un huis clos", null],
+  ["Un livre avec une carte au début", null],
+  ["Un livre avec un dragon", null],
+  ["Un livre qui se passe sur une île", null],
+  ["Un livre qui se passe au Japon", null],
+  ["Un livre qui se passe dans le Pacifique", null],
+  ["Un livre écrit par une femme", null],
+  ["Un livre à plusieurs narrateurs", null],
+  ["Un livre épistolaire", null],
+  ["Un livre jeunesse ou young adult", genre("young adult", "juvenile", "jeunesse", "ya")],
+  ["Un livre qui t'a fait rire", null],
+  ["Un livre à la couverture rose", null],
+  ["Un livre à la couverture verte", null],
+  ["Un livre dont tout le monde parle", null],
+  ["Un livre de moins de 5 € (ou gratuit)", null],
+  ["Un livre acheté en brocante", null],
+  ["Le livre d'un·e auteur·ice que tu adores", (l) => !!l.auteur && livres.liste.filter((x) => x.auteur === l.auteur && x.statut === "lu").length >= 3],
+  ["Un livre avec un animal", null],
+  ["Un livre de cuisine ou de loisir créatif", null],
+  ["Un livre lu au lit en une nuit", null],
+  ["Un spin-off ou une préquelle", null],
+  ["Un livre de ta wishlist", null],
+  ["Fake dating", (l) => l.fiche && (l.fiche.tropes || []).some((t) => /fake/i.test(t))],
+  ["Found family", (l) => l.fiche && (l.fiche.tropes || []).some((t) => /found family|famille/i.test(t))],
+  ["Slow burn", (l) => l.fiche && (l.fiche.tropes || []).some((t) => /slow burn/i.test(t))],
+];
+
+// Les bingos thématiques : une banque d'idées par thème (grille 4 × 4, sans case libre)
+const THEMES_BINGO = [
+  {
+    code: "noel", nom: "Noël", emoji: "🎄", desc: "Neige, chocolat chaud et romances de fin d'année",
+    banque: [
+      ["Un livre de Noël", genre("christmas", "noël", "holiday")],
+      ["Une romance de Noël", (l) => genre("romance")(l) && genre("christmas", "noël", "holiday")(l)],
+      ["Il neige dans l'histoire", null], ["Un village enneigé", null], ["Un chalet à la montagne", null],
+      ["Un calendrier de l'avent", null], ["Un repas de famille", null], ["Un livre offert à Noël", (l) => l.origine === "offert"],
+      ["Une couverture rouge", null], ["Une couverture verte", null], ["Un conte de Noël classique", null],
+      ["Coincé·e par la neige", null], ["Un bal ou une soirée de gala", null], ["Lu sous un plaid", null],
+      ["Lu avec un chocolat chaud", null], ["Un livre court, avant les fêtes", (l) => l.suivi === "pages" && l.total && l.total < 250],
+      ["Le Père Noël ou ses lutins", null], ["Un retour dans sa ville natale", null], ["Un nouvel an", null],
+      ["Un livre cosy", (l) => genre("cozy", "cosy")(l) || (l.fiche && (l.fiche.humeurs || []).includes("cosy"))],
+      ["Lu le 24 ou le 25", (l) => l.lectures.some((x) => x.fin && /-12-2[45]$/.test(x.fin))], ["Un livre audio de Noël", (l) => l.format === "audio" && genre("christmas", "noël", "holiday")(l)],
+    ],
+  },
+  {
+    code: "romance", nom: "Romance", emoji: "💗", desc: "Tropes, slow burn et papillons dans le ventre",
+    banque: [
+      ["Une romance", genre("romance")], ["Romantasy", genre("romantasy", "fantasy romance")],
+      ["Enemies to lovers", (l) => l.fiche && (l.fiche.tropes || []).some((t) => /enemies/i.test(t))],
+      ["Friends to lovers", (l) => l.fiche && (l.fiche.tropes || []).some((t) => /friends to/i.test(t))],
+      ["Fake dating", (l) => l.fiche && (l.fiche.tropes || []).some((t) => /fake/i.test(t))],
+      ["Slow burn", (l) => l.fiche && (l.fiche.tropes || []).some((t) => /slow burn/i.test(t))],
+      ["Second chance", null], ["Grumpy x sunshine", null], ["Un seul lit", null], ["Mariage arrangé", null],
+      ["Romance au bureau", null], ["Romance sportive", null], ["Romance historique", genre("historical")],
+      ["Un couple de plus de 40 ans", null], ["Romance queer", null], ["Un triangle amoureux", null],
+      ["Une romance en audio", (l) => l.format === "audio" && genre("romance")(l)], ["Une romance en VO", (l) => l.langue === "Anglais" && genre("romance")(l)],
+      ["Un baiser sous la pluie", null], ["Un HEA qui fait pleurer", (l) => l.fiche && !!l.fiche.pleurer], ["Coup de cœur romance", (l) => l.fiche && l.fiche.coeur && genre("romance")(l)],
+      ["Romance de vacances", null], ["Romance épicée 🌶", null],
+    ],
+  },
+  {
+    code: "halloween", nom: "Halloween", emoji: "🎃", desc: "Frissons, sorcières et maisons hantées",
+    banque: [
+      ["Horreur", genre("horror", "horreur")], ["Un thriller", genre("thriller")], ["Une sorcière", null], ["Un vampire", null],
+      ["Une maison hantée", null], ["Un fantôme", null], ["Un loup-garou", null], ["Un cimetière", null],
+      ["Un livre à la couverture noire", null], ["Une couverture orange", null], ["Un tueur en série", null], ["Une secte", null],
+      ["Un livre gothique", genre("gothic")], ["Un classique de l'horreur", null], ["Une petite ville qui cache un secret", null],
+      ["Lu à la lueur d'une bougie", null], ["Un livre qui fait vraiment peur", null], ["Un livre audio qui fait peur", (l) => l.format === "audio" && genre("horror", "horreur", "thriller")(l)],
+      ["Une malédiction", null], ["Un cozy mystery", (l) => genre("cozy", "cosy")(l) && genre("mystery", "polar")(l)], ["Dark academia", genre("dark academia")],
+      ["Lu le 31 octobre", (l) => l.lectures.some((x) => x.fin && x.fin.endsWith("-10-31"))],
+    ],
+  },
+  {
+    code: "hardcore", nom: "Hardcore", emoji: "🔥", desc: "Pour les lectrices qui aiment souffrir un peu",
+    banque: [
+      ["Un pavé de plus de 800 pages", (l) => l.suivi === "pages" && l.total > 800], ["Un livre audio de plus de 25 h", (l) => l.format === "audio" && l.suivi === "minutes" && l.total > 1500],
+      ["Un classique de plus de 100 ans", null], ["Un livre en VO difficile", (l) => l.langue === "Anglais"], ["Toute une saga dans le mois", null],
+      ["Un livre qui t'a brisé le cœur", (l) => l.fiche && !!l.fiche.pleurer], ["Un dark romance", genre("dark romance")], ["Un livre aux trigger warnings nombreux", null],
+      ["Un essai ou une biographie", genre("non-fiction", "nonfiction", "essai", "biograph")], ["Un livre de philosophie", genre("philosoph")],
+      ["Un roman de plus de 50 ans", (l) => l.parution && Number(l.parution.slice(0, 4)) <= Number(aujourdhuiEnTexte().slice(0, 4)) - 50],
+      ["Le livre abandonné… repris et fini", null], ["Un livre de ta pile depuis plus d'un an", null], ["Une saga de plus de 7 tomes", (l) => l.saga && numeroTome(l.saga.tome) >= 7],
+      ["Un livre à la fin tragique", null], ["Un livre lu en moins de 2 jours, plus de 500 pages", (l) => l.suivi === "pages" && l.total > 500 && l.lectures.some((x) => x.fin && dureeLecture(x) <= 2)],
+      ["Un genre que tu évites", null], ["Un livre sans romance", null], ["Un auteur·ice mort·e il y a plus d'un siècle", null],
+      ["Une relecture d'un livre détesté", null], ["Une poésie ou une pièce de théâtre", null], ["Un livre de SF exigeante", genre("science", "sci-fi")],
+    ],
+  },
+  {
+    code: "fantasy", nom: "Fantasy", emoji: "🐉", desc: "Dragons, magie et cartes au début du livre",
+    banque: [
+      ["Fantasy", genre("fantasy", "fantasie")], ["Romantasy", genre("romantasy", "fantasy romance")], ["Un dragon", null], ["Une carte au début", null],
+      ["Une école de magie", null], ["Un tome 1 de saga", (l) => l.saga && numeroTome(l.saga.tome) === 1], ["Un dernier tome", null], ["Des fae", null],
+      ["Une prophétie", null], ["Une quête", null], ["Un méchant qu'on aime", null], ["Un système de magie original", null],
+      ["Une fantasy asiatique", null], ["Une fantasy urbaine", genre("urban fantasy")], ["Un pavé de fantasy", (l) => genre("fantasy")(l) && l.suivi === "pages" && l.total > 600],
+      ["Une cozy fantasy", (l) => genre("fantasy")(l) && (genre("cozy", "cosy")(l) || (l.fiche && (l.fiche.humeurs || []).includes("cosy")))], ["Un retelling de mythe", genre("mytholog", "retelling")],
+      ["Une héroïne guerrière", null], ["Un livre avec un glossaire", null], ["Fantasy en audio", (l) => l.format === "audio" && genre("fantasy")(l)], ["Une fantasy française", (l) => l.langue === "Français" && genre("fantasy")(l)],
+    ],
+  },
+  {
+    code: "cosy", nom: "Cosy", emoji: "☕", desc: "Doudou, thé chaud et histoires réconfortantes",
+    banque: [
+      ["Un livre cosy", (l) => genre("cozy", "cosy")(l) || (l.fiche && (l.fiche.humeurs || []).includes("cosy"))], ["Une librairie ou un café", null], ["Un chat", null],
+      ["Un cozy mystery", (l) => genre("cozy", "cosy")(l) && genre("mystery", "polar")(l)], ["Une cozy fantasy", (l) => genre("fantasy")(l) && genre("cozy", "cosy")(l)],
+      ["Une petite ville", null], ["De la cuisine ou de la pâtisserie", null], ["Found family", (l) => l.fiche && (l.fiche.tropes || []).some((t) => /found family|famille/i.test(t))],
+      ["Un livre court et doux", (l) => l.suivi === "pages" && l.total && l.total < 250], ["Une relecture doudou", (l) => nombreDeLectures(l) > 1], ["Un jardin", null],
+      ["Lu un dimanche matin", null], ["Un livre qui fait du bien", null], ["Une couverture illustrée", null], ["Un livre feel-good", genre("feel")],
+      ["Un livre en audio pendant le ménage", (l) => l.format === "audio"], ["Lu dans le bain", null], ["Un tricot ou du crochet dans l'histoire", null],
+      ["Un roman japonais doux", null], ["Coup de cœur", (l) => l.fiche && l.fiche.coeur],
+    ],
+  },
+  {
+    code: "ete", nom: "Été", emoji: "🌺", desc: "Plage, voyages et lectures au soleil",
+    banque: [
+      ["Lu à la plage", null], ["Un livre qui se passe sur une île", null], ["Un road trip", null], ["Une romance de vacances", null],
+      ["Un livre qui se passe en Italie", null], ["Un livre qui se passe au Japon", null], ["Un thriller de vacances", genre("thriller")], ["Une couverture bleue", null],
+      ["Une couverture jaune", null], ["Un livre lu en un jour", (l) => l.lectures.some((x) => x.fin && !x.abandonPage && dureeLecture(x) <= 1)], ["Un livre audio en voiture", (l) => l.format === "audio"],
+      ["Un livre emprunté", (l) => l.origine === "emprunte" || l.origine === "biblio"], ["Un livre de voyage", null], ["Un camp de vacances", null], ["La mer ou l'océan", null],
+      ["Un festival", null], ["Un livre pas cher en poche", null], ["Lu au soleil", null], ["Un livre avec un coucher de soleil sur la couverture", null], ["Un livre qui sent l'été", null],
+    ],
+  },
+  {
+    code: "manga", nom: "Manga & BD", emoji: "📚", desc: "Tomes, cases et bulles",
+    banque: [
+      ["Un manga", (l) => l.categorie === "manga"], ["Une BD ou un comic", (l) => l.categorie === "bd"], ["Un tome 1 de manga", (l) => l.categorie === "manga" && l.saga && numeroTome(l.saga.tome) === 1],
+      ["Un shōjo", null], ["Un shōnen", null], ["Un seinen", null], ["Un josei", null], ["Un one-shot", (l) => !l.saga && (l.categorie === "manga" || l.categorie === "bd")],
+      ["Un manga fini (série complète)", null], ["Un webtoon", null], ["Un roman graphique", null], ["Une BD franco-belge", null],
+      ["Un manga adapté en anime", null], ["Un manga de sport", null], ["Un manga cosy", null], ["Un manga qui fait pleurer", (l) => l.categorie === "manga" && l.fiche && !!l.fiche.pleurer],
+      ["5 tomes d'une même série", null], ["Un comic de super-héros", null], ["Une BD jeunesse", null], ["Un manga d'horreur", (l) => l.categorie === "manga" && genre("horror", "horreur")(l)],
+    ],
+  },
+];
+// Le bingo du mois : une grille 3 × 3, avec des idées faisables en un mois
+const BANQUE_BINGO_MOIS = [
+  ["Un livre de ma pile du mois", (l) => !!l.etaitPileMois], ["Un livre commencé ce mois-ci", null], ["Finir un livre en cours depuis longtemps", null],
+  ["Lire 30 minutes un matin", null], ["Un livre court", (l) => l.suivi === "pages" && l.total && l.total < 250], ["Un livre audio", (l) => l.format === "audio"],
+  ["Une relecture", (l) => nombreDeLectures(l) > 1], ["Un tome suivant", (l) => l.saga && numeroTome(l.saga.tome) >= 2], ["Un livre offert ou emprunté", (l) => ["offert", "emprunte", "biblio"].includes(l.origine)],
+  ["Un coup de cœur", (l) => l.fiche && l.fiche.coeur], ["Un livre en VO", (l) => l.langue === "Anglais"], ["Un genre que tu lis peu", null],
+  ["Le plus vieux de ta pile", null], ["Un manga ou une BD", (l) => l.categorie === "manga" || l.categorie === "bd"], ["Lu en un jour", (l) => l.lectures.some((x) => x.fin && !x.abandonPage && dureeLecture(x) <= 1)],
+  ["Un livre conseillé", null], ["Une romance", genre("romance")], ["Fantasy", genre("fantasy", "fantasie")], ["Un polar ou un thriller", genre("thriller", "mystery", "polar", "crime")],
+  ["Un livre cosy", (l) => genre("cozy", "cosy")(l) || (l.fiche && (l.fiche.humeurs || []).includes("cosy"))], ["Une non-fiction", genre("non-fiction", "nonfiction", "essai", "biograph")],
 ];
 
 // Une case cochée : avec un livre de la bibliothèque (son id), ou juste un titre écrit (« titre:… »)
@@ -350,53 +500,130 @@ function titreCocheBingo(valeur) {
 }
 
 function testBingo(texte) {
-  const trouve = BANQUE_BINGO.find(([t]) => t === texte);
-  return trouve ? trouve[1] : null;
+  const banques = [BANQUE_BINGO, BANQUE_BINGO_MOIS, ...THEMES_BINGO.map((t) => t.banque)];
+  for (const banque of banques) {
+    const trouve = banque.find(([t]) => t === texte);
+    if (trouve && trouve[1]) return trouve[1];
+  }
+  return null;
 }
 
 function anneeBingo() {
   return aujourdhuiEnTexte().slice(0, 4);
 }
+const moisBingo = () => aujourdhuiEnTexte().slice(0, 7);
+const cleBingoMois = () => `mois-${moisBingo()}`;
+const cleBingoTheme = (code) => `theme-${code}-${anneeBingo()}`;
 
-function grilleSurprise() {
-  const melange = BANQUE_BINGO.map(([t]) => t).sort(() => Math.random() - 0.5).slice(0, 24);
-  melange.splice(12, 0, "★");
+// Le bingo ouvert : l'année (par défaut), le mois, ou un thème
+let bingoOuvert = "";
+const cleBingoOuvert = () => bingoOuvert || anneeBingo();
+
+// Ce qu'on sait d'un bingo d'après sa clé
+function sorteBingo(cle) {
+  if (cle.startsWith("mois-")) {
+    const date = texteEnDate(`${cle.slice(5)}-01`);
+    return { sorte: "mois", taille: 3, periode: cle.slice(5), nom: `Bingo de ${date.toLocaleDateString("fr-FR", { month: "long" })}`, court: majuscule(date.toLocaleDateString("fr-FR", { month: "long" })), banque: BANQUE_BINGO_MOIS };
+  }
+  if (cle.startsWith("theme-")) {
+    const [, code, annee] = cle.split("-");
+    const theme = THEMES_BINGO.find((t) => t.code === code) || THEMES_BINGO[0];
+    return { sorte: "theme", taille: 4, periode: annee, nom: `Bingo ${theme.nom} ${annee}`, court: `${theme.emoji} ${theme.nom}`, banque: theme.banque, theme };
+  }
+  return { sorte: "annee", taille: 5, periode: cle, nom: `Bingo ${cle}`, court: `Mon année ${cle}`, banque: BANQUE_BINGO };
+}
+const caseLibreBingo = (taille) => (taille % 2 ? Math.floor((taille * taille) / 2) : -1);
+
+function grilleSurprise(cle) {
+  const { taille, banque } = sorteBingo(cle || anneeBingo());
+  const libre = caseLibreBingo(taille);
+  const melange = banque.map(([t]) => t).sort(() => Math.random() - 0.5).slice(0, taille * taille - (libre >= 0 ? 1 : 0));
+  if (libre >= 0) melange.splice(libre, 0, "★");
   return melange;
 }
 
-function grilleBingo() {
+function grilleBingo(cle) {
+  const c = cle || cleBingoOuvert();
+  if (!livres.bingo[c]) livres.bingo[c] = { cases: grilleSurprise(c), coches: {}, validee: false };
+  const g = livres.bingo[c];
+  g.cle = c;
+  g.taille = sorteBingo(c).taille;
+  return g;
+}
+
+// Les bingos en cours : l'année, le mois s'il est commencé, les thèmes de l'année
+function bingosEnCours() {
   const annee = anneeBingo();
-  if (!livres.bingo[annee]) livres.bingo[annee] = { cases: grilleSurprise(), coches: {}, validee: false };
-  return livres.bingo[annee];
+  return Object.keys(livres.bingo).filter((cle) => cle === annee || cle === cleBingoMois() || (cle.startsWith("theme-") && cle.endsWith(`-${annee}`)));
+}
+
+// Toutes les lignes possibles d'une grille (rangées, colonnes, diagonales)
+function lignesPossiblesBingo(taille) {
+  const t = taille || 5;
+  const r = [...Array(t).keys()];
+  const lignes = [];
+  r.forEach((y) => lignes.push(r.map((x) => y * t + x)));
+  r.forEach((x) => lignes.push(r.map((y) => y * t + x)));
+  lignes.push(r.map((i) => i * t + i), r.map((i) => i * t + (t - 1 - i)));
+  return lignes;
 }
 
 // Les cases qu'un livre fini pourrait cocher (libres, et que l'appli sait vérifier)
-function casesPourLeLivre(livre) {
+// (une case par livre et par grille ; sans clé : dans tous les bingos en cours)
+function casesPourLeLivre(livre, cle) {
   if (!livres.reglages.bingo) return [];
-  const g = grilleBingo();
-  if (Object.values(g.coches).includes(livre.id)) return [];
-  return g.cases
-    .map((texte, i) => ({ texte, i }))
-    .filter(({ texte, i }) => texte !== "★" && !g.coches[i] && testBingo(texte) && testBingo(texte)(livre));
+  const cles = cle ? [cle] : bingosEnCours();
+  if (!cles.length) cles.push(anneeBingo());
+  return cles.flatMap((c) => {
+    const g = grilleBingo(c);
+    if (Object.values(g.coches).includes(livre.id)) return [];
+    return g.cases
+      .map((texte, i) => ({ texte, i, cle: c, nomBingo: sorteBingo(c).court }))
+      .filter(({ texte, i }) => texte !== "★" && !g.coches[i] && testBingo(texte) && testBingo(texte)(livre));
+  });
 }
 
 function lignesBingo(g) {
-  const coche = (i) => i === 12 || g.coches[i] !== undefined;
-  const lignes = [];
-  for (let r = 0; r < 5; r++) lignes.push([0, 1, 2, 3, 4].map((c) => r * 5 + c));
-  for (let c = 0; c < 5; c++) lignes.push([0, 1, 2, 3, 4].map((r) => r * 5 + c));
-  lignes.push([0, 6, 12, 18, 24], [4, 8, 12, 16, 20]);
-  return lignes.filter((l) => l.every(coche));
+  const coche = (i) => g.cases[i] === "★" || g.coches[i] !== undefined;
+  return lignesPossiblesBingo(g.taille || 5).filter((l) => l.every(coche));
 }
 
 function afficherBingo(zone) {
+  // Le bingo ouvert n'existe plus (mois passé, thème retiré) : retour à l'année
+  if (bingoOuvert && !livres.bingo[bingoOuvert] && !bingoOuvert.startsWith("mois-")) bingoOuvert = "";
+  if (bingoOuvert && bingoOuvert.startsWith("mois-") && bingoOuvert !== cleBingoMois()) bingoOuvert = "";
   const g = grilleBingo();
+  const infos = sorteBingo(g.cle);
   const nb = Object.keys(g.coches).length;
+  const total = g.cases.filter((t) => t !== "★").length;
   const lignes = lignesBingo(g);
-  document.getElementById("livres-liste-resume").textContent = `${anneeBingo()} · ${nb} case${nb > 1 ? "s" : ""}${lignes.length ? ` · ${lignes.length} ligne${lignes.length > 1 ? "s" : ""} ✦` : ""}`;
+  document.getElementById("livres-liste-titre").textContent = infos.nom;
+  document.getElementById("livres-liste-resume").textContent = `${nb} / ${total} cases${lignes.length ? ` · ${lignes.length} ligne${lignes.length > 1 ? "s" : ""} ✦` : ""}`;
+
+  // Choisir son bingo : l'année, le mois, ses thèmes
+  const choixBingos = document.createElement("div");
+  choixBingos.classList.add("choix", "choix-bingos");
+  const ouvrir = (cle) => {
+    bingoOuvert = cle === anneeBingo() ? "" : cle;
+    grilleBingo(cle);
+    sauvegarderLivres();
+    rafraichirLivres();
+  };
+  const cles = [anneeBingo(), cleBingoMois(), ...bingosEnCours().filter((c) => c.startsWith("theme-"))];
+  cles.forEach((c) => choixBingos.appendChild(creerPastilleChoix(sorteBingo(c).court, c === g.cle, () => ouvrir(c))));
+  choixBingos.appendChild(creerPastilleChoix("＋ Un bingo à thème", false, choisirThemeBingo));
+  zone.appendChild(choixBingos);
+  if (infos.theme) {
+    const p = document.createElement("p");
+    p.classList.add("sous-titre", "petit");
+    p.textContent = infos.theme.desc;
+    zone.appendChild(p);
+  }
+
   const enLigne = new Set(lignes.flat());
   const grille = document.createElement("div");
-  grille.classList.add("grille-bingo");
+  grille.classList.add("grille-bingo", `taille-${g.taille}`);
+  grille.style.gridTemplateColumns = `repeat(${g.taille}, minmax(0, 1fr))`;
   g.cases.forEach((texte, i) => {
     const b = document.createElement("button");
     b.type = "button";
@@ -424,18 +651,14 @@ function afficherBingo(zone) {
   const detail = document.createElement("div");
   detail.classList.add("carte", "detail-bingo");
   const t = document.createElement("h2");
-  t.textContent = `Ma grille ${anneeBingo()}`;
+  t.textContent = infos.sorte === "annee" ? `Ma grille ${infos.periode}` : infos.nom;
   detail.appendChild(t);
   const prochaine = (() => {
     const coche = (i) => g.cases[i] === "★" || g.coches[i] !== undefined;
-    const toutes = [];
-    for (let r = 0; r < 5; r++) toutes.push([0, 1, 2, 3, 4].map((c) => r * 5 + c));
-    for (let c = 0; c < 5; c++) toutes.push([0, 1, 2, 3, 4].map((r) => r * 5 + c));
-    toutes.push([0, 6, 12, 18, 24], [4, 8, 12, 16, 20]);
-    const manque = Math.min(99, ...toutes.map((l) => l.filter((i) => !coche(i)).length).filter((n) => n > 0));
+    const manque = Math.min(99, ...lignesPossiblesBingo(g.taille).map((l) => l.filter((i) => !coche(i)).length).filter((n) => n > 0));
     return manque === 1 ? "plus qu'une case" : manque < 99 ? `encore ${manque} cases` : "tout est rempli ✦";
   })();
-  [["Cases cochées", `${nb} / 24`], ["Lignes", lignes.length ? `${lignes.length} ✦` : "0"], ["Prochaine ligne", prochaine]].forEach(([a, v]) => {
+  [["Cases cochées", `${nb} / ${total}`], ["Lignes", lignes.length ? `${lignes.length} ✦` : "0"], ["Prochaine ligne", prochaine]].forEach(([a, v]) => {
     const ligne = document.createElement("p");
     ligne.classList.add("chiffre-bingo");
     const fort = document.createElement("b");
@@ -474,7 +697,7 @@ function afficherBingo(zone) {
     boutons.classList.add("boutons-livre");
     boutons.append(
       creerBoutonLivre("↻ Tout relancer", false, () => {
-        g.cases = grilleSurprise();
+        g.cases = grilleSurprise(g.cle);
         g.coches = {};
         rafraichirLivres();
       }),
@@ -488,8 +711,55 @@ function afficherBingo(zone) {
   }
   const aide = document.createElement("p");
   aide.classList.add("sous-titre", "petit");
-  aide.textContent = "Touche une case pour la changer ou la cocher. Quand tu finis un livre, l'appli te propose les cases qu'il coche (une seule par livre).";
+  aide.textContent = "Touche une case pour la changer ou la cocher. Quand tu finis un livre, l'appli te propose les cases qu'il coche (une seule par livre et par bingo).";
   zone.appendChild(aide);
+  if (infos.sorte === "theme") {
+    const retirer = creerBoutonLivre("Retirer ce bingo", false, () =>
+      agirAvecAnnuler({
+        tiroir: livres,
+        message: `${infos.nom} retiré`,
+        action: () => {
+          delete livres.bingo[g.cle];
+          bingoOuvert = "";
+          sauvegarderLivres();
+        },
+        apres: rafraichirLivres,
+      }),
+    );
+    retirer.classList.add("retirer-bingo");
+    zone.appendChild(retirer);
+  }
+}
+
+// Les bingos à thème : Noël, romance, Halloween, hardcore…
+function choisirThemeBingo() {
+  const contenu = document.createElement("div");
+  contenu.classList.add("themes-bingo");
+  THEMES_BINGO.forEach((theme) => {
+    const cle = cleBingoTheme(theme.code);
+    const b = document.createElement("button");
+    b.type = "button";
+    b.classList.add("theme-bingo");
+    const emoji = document.createElement("span");
+    emoji.classList.add("emoji-theme-bingo");
+    emoji.textContent = theme.emoji;
+    const texte = document.createElement("span");
+    const fort = document.createElement("strong");
+    fort.textContent = theme.nom;
+    const sous = document.createElement("small");
+    sous.textContent = livres.bingo[cle] ? "déjà commencé ✦" : theme.desc;
+    texte.append(fort, sous);
+    b.append(emoji, texte);
+    b.addEventListener("click", () => {
+      grilleBingo(cle);
+      bingoOuvert = cle;
+      sauvegarderLivres();
+      fermerFeuilleLivre();
+      rafraichirLivres();
+    });
+    contenu.appendChild(b);
+  });
+  ouvrirFeuilleLivre("Un bingo à thème", contenu);
 }
 
 function ouvrirCaseBingo(i) {
@@ -523,7 +793,9 @@ function ouvrirCaseBingo(i) {
     );
   } else {
     // Cocher avec un livre lu : ceux de l'année d'abord, une recherche pour tous les autres
-    const annee = anneeBingo();
+    const infos = sorteBingo(g.cle);
+    const annee = infos.periode;
+    const texteAnnee = infos.sorte === "mois" ? `en ${infos.court.toLowerCase()}` : `en ${annee}`;
     const utilises = new Set(Object.values(g.coches));
     const test = testBingo(texte);
     const luEn = (l) => l.lectures.some((x) => x.fin && x.fin.startsWith(annee));
@@ -536,7 +808,7 @@ function ouvrirCaseBingo(i) {
     };
     const e = document.createElement("p");
     e.classList.add("etiquette");
-    e.textContent = `La cocher avec un livre lu en ${annee}`;
+    e.textContent = `La cocher avec un livre lu ${texteAnnee}`;
     const recherche = document.createElement("input");
     recherche.type = "search";
     recherche.classList.add("champ-note", "recherche-bingo");
@@ -561,7 +833,7 @@ function ouvrirCaseBingo(i) {
       if (!liste.length) {
         const vide = document.createElement("p");
         vide.classList.add("sous-titre", "petit");
-        vide.textContent = q ? "Aucun livre lu ne correspond. Tu peux écrire son titre ci-dessous ✦" : `Aucun livre lu en ${annee} pour l'instant : cherche-le, ou écris son titre.`;
+        vide.textContent = q ? "Aucun livre lu ne correspond. Tu peux écrire son titre ci-dessous ✦" : `Aucun livre lu ${texteAnnee} pour l'instant : cherche-le, ou écris son titre.`;
         choix.appendChild(vide);
       }
     };
@@ -578,7 +850,7 @@ function ouvrirCaseBingo(i) {
     contenu.append(e, recherche, choix, libre);
     boutons.append(
       creerBoutonLivre("↻ Relancer cette case", false, () => {
-        const libres = BANQUE_BINGO.map(([t]) => t).filter((t) => !g.cases.includes(t));
+        const libres = sorteBingo(g.cle).banque.map(([t]) => t).filter((t) => !g.cases.includes(t));
         g.cases[i] = libres[Math.floor(Math.random() * libres.length)] || texte;
         fermerFeuilleLivre();
         rafraichirLivres();
@@ -607,7 +879,8 @@ function choisirDansLaBanque(i) {
   const contenu = document.createElement("div");
   const choix = document.createElement("div");
   choix.classList.add("choix");
-  BANQUE_BINGO.map(([t]) => t)
+  // Les idées de ce bingo d'abord, puis toutes les autres
+  [...new Set([...sorteBingo(g.cle).banque, ...BANQUE_BINGO].map(([t]) => t))]
     .filter((t) => !g.cases.includes(t))
     .forEach((t) =>
       choix.appendChild(
