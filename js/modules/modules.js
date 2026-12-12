@@ -19,6 +19,7 @@ const MODULES = [
   { code: "atelier", nom: "Mon atelier", espace: "moi", icone: "palette", detail: "Les loisirs que je pratique, que je teste, qui me font envie" },
   { code: "livres", nom: "Mes livres", espace: "moi", icone: "book-open", detail: "Ta pile, tes lectures papier et audio, tes jours lus et tes fiches lecture" },
   { code: "bouger", nom: "Bouger", espace: "moi", icone: "footprints", detail: "Ma semaine en étoiles : une promenade, dix minutes, tout compte" },
+  { code: "voyage", nom: "Mes voyages", espace: "moi", icone: "plane", detail: "Préparer un voyage, ton guide de trouvailles et tes souvenirs" },
   { code: "dnd", nom: "Donjons & Dragons", espace: "moi", icone: "dices", detail: "Ta fiche de perso (5e) et le carnet de ta campagne" },
   { code: "sante", nom: "Ma santé", espace: "moi", icone: "heart-pulse", detail: "Rendez-vous, questions à poser, suivis réguliers et contacts" },
   { code: "soin", nom: "Coin douceur", espace: "moi", icone: "flower-2", detail: "Les douceurs et la Journée difficile" },

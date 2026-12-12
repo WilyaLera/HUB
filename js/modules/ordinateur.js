@@ -245,6 +245,24 @@ function dessinerApercusMoi() {
       zone.appendChild(l2);
     }
   }
+  // Mes voyages : le prochain, et où en sont les préparatifs
+  if (typeof prochainsVoyages === "function") {
+    const zone = apercuMoi("voyage");
+    const v = prochainsVoyages()[0];
+    if (zone && v) {
+      zone.classList.add("apercu-lignes");
+      const l1 = document.createElement("span");
+      l1.classList.add("ligne-apercu-pc");
+      const nom = document.createElement("b");
+      nom.textContent = v.nom;
+      l1.append(nom, ` · ${compteAReboursVoy(v).replace(" ✦", "").toLowerCase()}`);
+      const [faits, total] = compteValise(v);
+      const l2 = document.createElement("span");
+      l2.classList.add("ligne-apercu-pc", "doux");
+      l2.textContent = `Valise ${faits}/${total} · ${v.adresses.length} adresse${v.adresses.length > 1 ? "s" : ""} dans le guide`;
+      zone.append(l1, l2);
+    }
+  }
   // Mon ciel : un petit bout de ciel étoilé
   const ciel = apercuMoi("jardin");
   if (ciel) {

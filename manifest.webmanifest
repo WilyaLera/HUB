@@ -92,5 +92,14 @@
         }
       ]
     }
-  ]
+  ],
+  "share_target": {
+    "action": "./index.html",
+    "method": "GET",
+    "params": {
+      "title": "titre-partage",
+      "text": "texte-partage",
+      "url": "lien-partage"
+    }
+  }
 }

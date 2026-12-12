@@ -7,7 +7,7 @@
       content="width=device-width, initial-scale=1.0, viewport-fit=cover"
     />
     <!-- L'appli installable (PWA) -->
-    <link rel="manifest" href="manifest.webmanifest?v=105" />
+    <link rel="manifest" href="manifest.webmanifest?v=106" />
     <meta name="theme-color" content="#A3A3EA" />
     <link rel="icon" href="image/astaree-favicon-48.png" />
     <link rel="apple-touch-icon" href="image/astaree-apple-180.png" />
@@ -20,12 +20,12 @@
       href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Nunito+Sans:ital,opsz,wght@0,6..12,200..1000;1,6..12,200..1000&family=Kalam:wght@400;700&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="css/base.css?v=105" />
-    <link rel="stylesheet" href="css/navigation.css?v=105" />
-    <link rel="stylesheet" href="css/budget.css?v=105" />
-    <link rel="stylesheet" href="css/agenda.css?v=105" />
-    <link rel="stylesheet" href="css/confort.css?v=105" />
-    <link rel="stylesheet" href="css/ordinateur.css?v=105" />
+    <link rel="stylesheet" href="css/base.css?v=106" />
+    <link rel="stylesheet" href="css/navigation.css?v=106" />
+    <link rel="stylesheet" href="css/budget.css?v=106" />
+    <link rel="stylesheet" href="css/agenda.css?v=106" />
+    <link rel="stylesheet" href="css/confort.css?v=106" />
+    <link rel="stylesheet" href="css/ordinateur.css?v=106" />
   </head>
 
   <body>
@@ -798,6 +798,13 @@
         <h1 id="dessins-titre">Mes dessins</h1>
         <p id="dessins-resume" class="sous-titre"></p>
         <div id="dessins-page"></div>
+      </section>
+
+      <section id="voyage" class="ecran ecran-voyage" data-parent="moi">
+        <button class="retour" id="voyage-retour" type="button"><i data-lucide="chevron-left"></i> <span id="voyage-retour-texte">Moi</span></button>
+        <h1 id="voyage-titre">Mes voyages</h1>
+        <p id="voyage-resume" class="sous-titre">Préparer, découvrir, se souvenir</p>
+        <div id="voyage-page"></div>
       </section>
 
       <section id="coloriage" class="ecran ecran-coloriage" data-parent="moi">
@@ -1589,6 +1596,15 @@
           <i data-lucide="chevron-right"></i>
         </button>
 
+        <button class="carte carte-lien" data-ecran="voyage" data-module="voyage">
+          <span class="carte-lien-icone"><i data-lucide="plane"></i></span>
+          <span class="carte-lien-texte">
+            <strong>Mes voyages</strong>
+            <span id="moi-voyage-resume" class="sous-titre">Préparer, découvrir, se souvenir</span>
+          </span>
+          <i data-lucide="chevron-right"></i>
+        </button>
+
         <button class="carte carte-lien" data-ecran="dnd" data-module="dnd">
           <span class="carte-lien-icone"><i data-lucide="dices"></i></span>
           <span class="carte-lien-texte">
@@ -2148,6 +2164,18 @@
         </details>
 
         <!-- Ma santé : les suivis activables (sante-plus.js) -->
+        <details id="carte-reglages-voyage" class="carte carte-repliable" data-module="voyage">
+          <summary><h2>Mes voyages</h2></summary>
+          <p class="sous-titre petit">Tout reste rien qu'à toi : jamais partagé dans le foyer.</p>
+          <label class="ligne-interrupteur">
+            <span class="ligne-module-texte">
+              <strong>Les dates dans mon agenda</strong>
+              <span class="sous-titre petit">Le départ, le retour et les réservations datées apparaissent dans l'agenda.</span>
+            </span>
+            <input id="reglage-voyage-agenda" type="checkbox" class="interrupteur" />
+          </label>
+        </details>
+
         <details id="carte-reglages-sante" class="carte carte-repliable" data-module="sante">
           <summary><h2>Ma santé</h2></summary>
           <p class="sous-titre petit">Tout reste rien qu'à toi : jamais partagé dans le foyer.</p>
@@ -3070,78 +3098,78 @@
     </nav>
 
     <script src="https://unpkg.com/lucide@latest"></script>
-    <script src="js/donnees/stockage.js?v=105"></script>
-    <script src="js/outils/dates.js?v=105"></script>
-    <script src="js/outils/annuler.js?v=105"></script>
-    <script src="js/outils/icones.js?v=105"></script>
-    <script src="js/donnees/astres.js?v=105"></script>
-    <script src="js/donnees/icones-pages.js?v=105"></script>
-    <script src="js/outils/vide.js?v=105"></script>
-    <script src="js/outils/saisie-rapide.js?v=105"></script>
-    <script src="js/modules/modules.js?v=105"></script>
-    <script src="js/modules/navigation.js?v=105"></script>
-    <script src="js/outils/modifier.js?v=105"></script>
-    <script src="js/modules/infos.js?v=105"></script>
-    <script src="js/modules/accueil.js?v=105"></script>
-    <script src="js/modules/budget.js?v=105"></script>
-    <script src="js/modules/budget-repartition.js?v=105"></script>
-    <script src="js/modules/budget-mois.js?v=105"></script>
-    <script src="js/modules/budget-raccourcis.js?v=105"></script>
-    <script src="js/modules/budget-epargne.js?v=105"></script>
-    <script src="js/modules/budget-point.js?v=105"></script>
-    <script src="js/donnees/sauvegarde.js?v=105"></script>
-    <script src="js/modules/agenda.js?v=105"></script>
-    <script src="js/modules/agenda-vues.js?v=105"></script>
-    <script src="js/modules/agenda-feuille.js?v=105"></script>
-    <script src="js/modules/agenda-reglages.js?v=105"></script>
-    <script src="js/modules/agenda-notifs.js?v=105"></script>
-    <script src="js/modules/accueil-cartes.js?v=105"></script>
-    <script src="js/modules/courses.js?v=105"></script>
-    <script src="js/modules/envies.js?v=105"></script>
-    <script src="js/modules/atelier.js?v=105"></script>
-    <script src="js/modules/crochet.js?v=105"></script>
-    <script src="js/modules/coloriage.js?v=105"></script>
-    <script src="js/modules/atelier-plus.js?v=105"></script>
-    <script src="js/modules/dnd.js?v=105"></script>
-    <script src="js/modules/sante.js?v=105"></script>
-    <script src="js/modules/livres.js?v=105"></script>
-    <script src="js/modules/livres-ajout.js?v=105"></script>
-    <script src="js/modules/livres-fiche.js?v=105"></script>
-    <script src="js/modules/livres-import.js?v=105"></script>
-    <script src="js/modules/livres-jeux.js?v=105"></script>
-    <script src="js/modules/livres-espace.js?v=105"></script>
-    <script src="js/modules/bouger.js?v=105"></script>
-    <script src="js/modules/bouger-plus.js?v=105"></script>
-    <script src="js/modules/sante-plus.js?v=105"></script>
-    <script src="js/modules/soin.js?v=105"></script>
-    <script src="js/donnees/constellations.js?v=105"></script>
-    <script src="js/modules/soiree.js?v=105"></script>
-    <script src="js/donnees/recettes-import.js?v=105"></script>
-    <script src="js/modules/repas.js?v=105"></script>
-    <script src="js/modules/batch.js?v=105"></script>
-    <script src="js/modules/famille.js?v=105"></script>
-    <script src="js/modules/placard.js?v=105"></script>
-    <script src="js/modules/notes.js?v=105"></script>
-    <script src="js/modules/maison.js?v=105"></script>
-    <script src="js/modules/maison-plan.js?v=105"></script>
-    <script src="js/outils/photos.js?v=105"></script>
-    <script src="js/modules/journal.js?v=105"></script>
-    <script src="js/modules/impression.js?v=105"></script>
-    <script src="js/modules/jardin.js?v=105"></script>
-    <script src="js/modules/bienvenue.js?v=105"></script>
-    <script src="js/modules/nouveautes.js?v=105"></script>
-    <script src="js/modules/raccourcis.js?v=105"></script>
-    <script src="js/modules/orbite.js?v=105"></script>
-    <script src="js/modules/moi.js?v=105"></script>
-    <script src="js/modules/reglages.js?v=105"></script>
-    <script src="js/modules/ciel.js?v=105"></script>
-    <script src="js/app.js?v=105"></script>
-    <script src="js/modules/ordinateur.js?v=105"></script>
-    <script src="js/modules/ordinateur-fiches.js?v=105"></script>
+    <script src="js/donnees/stockage.js?v=106"></script>
+    <script src="js/outils/dates.js?v=106"></script>
+    <script src="js/outils/annuler.js?v=106"></script>
+    <script src="js/outils/icones.js?v=106"></script>
+    <script src="js/donnees/astres.js?v=106"></script>
+    <script src="js/donnees/icones-pages.js?v=106"></script>
+    <script src="js/outils/vide.js?v=106"></script>
+    <script src="js/outils/saisie-rapide.js?v=106"></script>
+    <script src="js/modules/modules.js?v=106"></script>
+    <script src="js/modules/navigation.js?v=106"></script>
+    <script src="js/outils/modifier.js?v=106"></script>
+    <script src="js/modules/infos.js?v=106"></script>
+    <script src="js/modules/accueil.js?v=106"></script>
+    <script src="js/modules/budget.js?v=106"></script>
+    <script src="js/modules/budget-repartition.js?v=106"></script>
+    <script src="js/modules/budget-mois.js?v=106"></script>
+    <script src="js/modules/budget-raccourcis.js?v=106"></script>
+    <script src="js/modules/budget-epargne.js?v=106"></script>
+    <script src="js/modules/budget-point.js?v=106"></script>
+    <script src="js/donnees/sauvegarde.js?v=106"></script>
+    <script src="js/modules/agenda.js?v=106"></script>
+    <script src="js/modules/agenda-vues.js?v=106"></script>
+    <script src="js/modules/agenda-feuille.js?v=106"></script>
+    <script src="js/modules/agenda-reglages.js?v=106"></script>
+    <script src="js/modules/agenda-notifs.js?v=106"></script>
+    <script src="js/modules/accueil-cartes.js?v=106"></script>
+    <script src="js/modules/courses.js?v=106"></script>
+    <script src="js/modules/envies.js?v=106"></script>
+    <script src="js/modules/atelier.js?v=106"></script>
+    <script src="js/modules/crochet.js?v=106"></script>
+    <script src="js/modules/coloriage.js?v=106"></script>
+    <script src="js/modules/atelier-plus.js?v=106"></script>
+    <script src="js/modules/dnd.js?v=106"></script>
+    <script src="js/modules/voyage.js?v=106"></script>
+    <script src="js/modules/sante.js?v=106"></script>
+    <script src="js/modules/livres.js?v=106"></script>
+    <script src="js/modules/livres-ajout.js?v=106"></script>
+    <script src="js/modules/livres-fiche.js?v=106"></script>
+    <script src="js/modules/livres-import.js?v=106"></script>
+    <script src="js/modules/livres-jeux.js?v=106"></script>
+    <script src="js/modules/livres-espace.js?v=106"></script>
+    <script src="js/modules/bouger.js?v=106"></script>
+    <script src="js/modules/bouger-plus.js?v=106"></script>
+    <script src="js/modules/sante-plus.js?v=106"></script>
+    <script src="js/modules/soin.js?v=106"></script>
+    <script src="js/donnees/constellations.js?v=106"></script>
+    <script src="js/modules/soiree.js?v=106"></script>
+    <script src="js/donnees/recettes-import.js?v=106"></script>
+    <script src="js/modules/repas.js?v=106"></script>
+    <script src="js/modules/batch.js?v=106"></script>
+    <script src="js/modules/famille.js?v=106"></script>
+    <script src="js/modules/placard.js?v=106"></script>
+    <script src="js/modules/notes.js?v=106"></script>
+    <script src="js/modules/maison.js?v=106"></script>
+    <script src="js/outils/photos.js?v=106"></script>
+    <script src="js/modules/journal.js?v=106"></script>
+    <script src="js/modules/impression.js?v=106"></script>
+    <script src="js/modules/jardin.js?v=106"></script>
+    <script src="js/modules/bienvenue.js?v=106"></script>
+    <script src="js/modules/nouveautes.js?v=106"></script>
+    <script src="js/modules/raccourcis.js?v=106"></script>
+    <script src="js/modules/orbite.js?v=106"></script>
+    <script src="js/modules/moi.js?v=106"></script>
+    <script src="js/modules/reglages.js?v=106"></script>
+    <script src="js/modules/ciel.js?v=106"></script>
+    <script src="js/app.js?v=106"></script>
+    <script src="js/modules/ordinateur.js?v=106"></script>
+    <script src="js/modules/ordinateur-fiches.js?v=106"></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
-    <script src="js/donnees/config-supabase.js?v=105"></script>
-    <script src="js/donnees/synchro.js?v=105"></script>
-    <script src="js/donnees/foyer.js?v=105"></script>
-    <script src="js/donnees/photos-synchro.js?v=105"></script>
+    <script src="js/donnees/config-supabase.js?v=106"></script>
+    <script src="js/donnees/synchro.js?v=106"></script>
+    <script src="js/donnees/foyer.js?v=106"></script>
+    <script src="js/donnees/photos-synchro.js?v=106"></script>
   </body>
 </html>

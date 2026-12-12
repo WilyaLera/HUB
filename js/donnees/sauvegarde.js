@@ -6,7 +6,7 @@
 // =====================================================
 
 // Les tiroirs de l'appli (ajoute ici les futurs modules : "journal", "envies"…)
-const TIROIRS_A_SAUVEGARDER = ["budget", "agenda", "taches", "prenom", "accueil", "apparence", "courses", "envies", "atelier", "soin", "repas", "placard", "modules", "famille", "notes", "bienvenue", "maison", "journal", "nouveautes", "jardin", "orbite", "sante", "livres", "bouger", "dnd"];
+const TIROIRS_A_SAUVEGARDER = ["budget", "agenda", "taches", "prenom", "accueil", "apparence", "courses", "envies", "atelier", "soin", "repas", "placard", "modules", "famille", "notes", "bienvenue", "maison", "journal", "nouveautes", "jardin", "orbite", "sante", "livres", "bouger", "dnd", "voyage"];
 
 // Fabrique le contenu de la sauvegarde
 function preparerSauvegarde() {

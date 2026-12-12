@@ -10,6 +10,16 @@
 
 const NOUVEAUTES = [
   {
+    version: 106,
+    date: "12 décembre 2026",
+    points: [
+      ["plane", "Mes voyages", "Un nouvel espace dans Moi : le prochain voyage et son compte à rebours, les réservations, les papiers, un petit budget, et tes envies d'ailleurs. Puis les souvenirs, jour par jour."],
+      ["luggage", "Ma valise", "Ta liste de base des essentiels, reprise à chaque voyage, plus ce qui est propre à celui-ci. Tu peux la modifier comme tu veux."],
+      ["bookmark-plus", "Garder un post", "Un lien Instagram ou TikTok, une capture, un petit mot : l'adresse va dans ton guide du voyage. « Y aller » ouvre Google Maps directement en itinéraire. Sur Android, Astarée apparaît aussi dans le menu « Partager »."],
+      ["house", "Le plan de la maison", "Retour au plan d'avant : juste les couleurs et le nom de chaque pièce."],
+    ],
+  },
+  {
     version: 105,
     date: "8 décembre 2026",
     points: [
