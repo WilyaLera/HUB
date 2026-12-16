@@ -779,12 +779,16 @@ function materielProjetCr(page, loisir, projet) {
   const carte = elCr("div", "carte carte-cr");
   carte.appendChild(etiquetteCr("POUR CE PROJET"));
   if (!projet.materiel.length) carte.appendChild(elCr("p", "sous-titre petit", "La laine, le crochet, les yeux de sécurité… Ce qui manque apparaît dans Ressources › À acheter."));
+  const apresMat = () => {
+    sauverCrochet();
+    afficherProjetCrochet();
+  };
   projet.materiel.forEach((m) =>
     carte.appendChild(
       ligneCaseCr(m.nom, m.achete, m.achete ? "je l'ai" : "à acheter", () => {
+        if (!m.achete && m.couleur) return acheterLaineCr(loisir, m, () => (projetDe(loisirCrochet(), projet.id).materiel.find((x) => x.id === m.id).achete = true), apresMat);
         m.achete = !m.achete;
-        sauverCrochet();
-        afficherProjetCrochet();
+        apresMat();
       }, () =>
         agirAvecAnnuler({
           tiroir: atelier,
@@ -793,19 +797,34 @@ function materielProjetCr(page, loisir, projet) {
             const p = projetDe(loisirCrochet(), projet.id);
             p.materiel = p.materiel.filter((x) => x.id !== m.id);
           },
-          apres: () => {
-            sauverCrochet();
-            afficherProjetCrochet();
+          apres: apresMat,
+        }),
+      m.couleur ? m : null,
+      () =>
+        feuilleLaineCr({ ...m, couleur: m.couleur || "" }, {
+          titre: m.couleur ? "La laine" : m.nom,
+          quantite: true,
+          enregistrer: (v) => {
+            Object.assign(m, { nom: v.nom, couleur: v.couleur, teinte: v.teinte, quantite: v.quantite });
+            apresMat();
           },
         }),
       ),
     ),
   );
-  carte.appendChild(formAjoutCr("Ex. : laine coton rose ×2", (texte, deja) => {
+  carte.appendChild(formAjoutCr("Ex. : crochet 4 mm, yeux de sécurité", (texte, deja) => {
     projet.materiel.push({ id: idCr(), nom: texte, achete: deja });
-    sauverCrochet();
-    afficherProjetCrochet();
+    apresMat();
   }, true));
+  carte.appendChild(boutonCr("Une laine (avec sa couleur)", "lien petit", () =>
+    feuilleLaineCr({}, {
+      titre: "Une laine pour ce projet",
+      quantite: true,
+      enregistrer: (v) => {
+        projet.materiel.push({ id: idCr(), nom: v.nom, couleur: v.couleur, teinte: v.teinte, quantite: v.quantite, achete: false });
+        apresMat();
+      },
+    }), "plus"));
   page.appendChild(carte);
   // Les infos du projet (patron, fil, taille du crochet), si elles existent déjà
   const infos = projet.infos && Object.values(projet.infos).some(Boolean);
@@ -818,17 +837,37 @@ function materielProjetCr(page, loisir, projet) {
     page.appendChild(bloc);
   }
 }
-function ligneCaseCr(nom, fait, tag, basculer, retirer) {
+function ligneCaseCr(nom, fait, tag, basculer, retirer, laine, modifier) {
   const ligne = elCr("div", "ligne-case-cr" + (fait ? " faite" : ""));
   const b = elCr("button", "corps-case-cr");
   b.type = "button";
   b.setAttribute("aria-pressed", !!fait);
   const rond = elCr("span", "case-cr" + (fait ? " faite" : ""));
   if (fait) rond.appendChild(creerIcone("check"));
-  b.append(rond, elCr("span", "nom-case-cr", nom));
-  if (tag) b.appendChild(elCr("span", "tag-cr", tag));
+  const texte = elCr("span", "nom-case-cr");
+  texte.appendChild(elCr("span", "", nom));
+  if (laine && laine.teinte) texte.appendChild(elCr("small", "teinte-cr", laine.teinte));
+  if (tag) texte.appendChild(elCr("span", "tag-cr", tag));
+  b.append(rond, texte);
   b.addEventListener("click", basculer);
+  if (laine && laine.couleur) {
+    // la pelote : la toucher pour changer la couleur
+    const pelote = elCr("button", "mini-pelote-cr");
+    pelote.type = "button";
+    pelote.style.background = laine.couleur;
+    pelote.setAttribute("aria-label", `La couleur de ${nom}`);
+    if (modifier) pelote.addEventListener("click", modifier);
+    ligne.appendChild(pelote);
+  }
   ligne.appendChild(b);
+  if (modifier && !(laine && laine.couleur)) {
+    const crayon = elCr("button", "bouton-supprimer");
+    crayon.type = "button";
+    crayon.setAttribute("aria-label", `Modifier ${nom}`);
+    crayon.appendChild(creerIcone("pencil"));
+    crayon.addEventListener("click", modifier);
+    ligne.appendChild(crayon);
+  }
   if (retirer) {
     const x = elCr("button", "bouton-supprimer");
     x.type = "button";
@@ -1147,30 +1186,55 @@ function dessinerRessourcesCr(loisir) {
 
   // À acheter : le matériel du loisir pas encore acheté + celui de chaque projet
   const achats = [];
-  loisir.materiel.forEach((m, i) => achats.push({ nom: m.nom, fait: !!m.deja, tag: "", basculer: () => (m.deja = !m.deja), retirer: () => loisir.materiel.splice(loisir.materiel.indexOf(m), 1), cle: `l${i}` }));
+  loisir.materiel.forEach((m) => achats.push({ m, nom: m.nom, fait: !!m.deja, tag: "", projet: null, cocher: (val) => (m.deja = val), retirer: () => loisir.materiel.splice(loisir.materiel.indexOf(m), 1) }));
   (loisir.projets || [])
     .filter((p) => ["encours", "acommencer"].includes(etatProjetCr(p)))
-    .forEach((p) => (p.materiel || []).forEach((m) => achats.push({ nom: m.nom, fait: !!m.achete, tag: p.nom, basculer: () => (m.achete = !m.achete), retirer: () => (p.materiel = p.materiel.filter((x) => x !== m)) })));
+    .forEach((p) => (p.materiel || []).forEach((m) => achats.push({ m, nom: m.nom, fait: !!m.achete, tag: p.nom, projet: p, cocher: (val) => (m.achete = val), retirer: () => (p.materiel = p.materiel.filter((x) => x !== m)) })));
+  const projetsOuverts = (loisir.projets || []).filter((p) => ["encours", "acommencer"].includes(etatProjetCr(p)));
+  const modifierAchat = (a) =>
+    feuilleLaineCr({ ...a.m, couleur: a.m.couleur || "", projetId: a.projet ? a.projet.id : "" }, {
+      titre: a.m.couleur ? "La laine à acheter" : a.nom,
+      quantite: true,
+      projets: projetsOuverts,
+      enregistrer: (v) => {
+        Object.assign(a.m, { nom: v.nom, couleur: v.couleur, teinte: v.teinte, quantite: v.quantite });
+        const cible = projetsOuverts.find((p) => p.id === v.projetId) || null;
+        if (cible !== a.projet) {
+          // la ligne change de projet
+          a.retirer();
+          if (cible) cible.materiel.push({ id: a.m.id || idCr(), nom: a.m.nom, couleur: a.m.couleur, teinte: a.m.teinte, quantite: a.m.quantite, achete: !!(a.m.achete || a.m.deja) });
+          else loisir.materiel.push({ nom: a.m.nom, prix: a.m.prix || 0, deja: !!(a.m.achete || a.m.deja), couleur: a.m.couleur, teinte: a.m.teinte, quantite: a.m.quantite });
+        }
+        redessiner();
+      },
+    });
   const aAcheter = achats.filter((a) => !a.fait);
   const carteAchats = elCr("div", "carte carte-cr");
   carteAchats.appendChild(etiquetteCr(`À ACHETER${aAcheter.length ? ` · ${aAcheter.length}` : ""}`));
   if (!achats.length) carteAchats.appendChild(elCr("p", "sous-titre petit", "Ce qui manque pour tes projets : ajoute-le ici, ou dans l'onglet Matériel d'un projet."));
   [...aAcheter, ...achats.filter((a) => a.fait).slice(0, 5)].forEach((a) =>
     carteAchats.appendChild(
-      ligneCaseCr(a.nom, a.fait, a.tag, () => {
-        a.basculer();
-        redessiner();
-      }, () =>
-        agirAvecAnnuler({
-          tiroir: atelier,
-          message: `« ${a.nom} » est retiré`,
-          action: a.retirer,
-          apres: redessiner,
-        }),
+      ligneCaseCr(
+        a.nom,
+        a.fait,
+        [a.tag, a.m.quantite].filter(Boolean).join(" · "),
+        () => {
+          if (!a.fait && a.m.couleur) return acheterLaineCr(loisir, a.m, () => a.cocher(true), redessiner);
+          a.cocher(!a.fait);
+          redessiner();
+        },
+        () =>
+          agirAvecAnnuler({
+            tiroir: atelier,
+            message: `« ${a.nom} » est retiré`,
+            action: a.retirer,
+            apres: redessiner,
+          }),
+        a.m.couleur ? a.m : null,
+        () => modifierAchat(a),
       ),
     ),
   );
-  const projetsOuverts = (loisir.projets || []).filter((p) => ["encours", "acommencer"].includes(etatProjetCr(p)));
   const form = formAjoutCr("Ex. : crochet 4 mm", (texte) => {
     const cible = projetsOuverts.find((p) => p.id === choixProjet.value);
     if (cible) {
@@ -1185,6 +1249,21 @@ function dessinerRessourcesCr(loisir) {
   projetsOuverts.forEach((p) => choixProjet.appendChild(new Option(p.nom, p.id)));
   if (projetsOuverts.length) form.appendChild(choixProjet);
   carteAchats.appendChild(form);
+  carteAchats.appendChild(boutonCr("Une laine (avec sa couleur)", "lien petit", () =>
+    feuilleLaineCr({ projetId: choixProjet.value }, {
+      titre: "Une laine à acheter",
+      quantite: true,
+      projets: projetsOuverts,
+      enregistrer: (v) => {
+        const cible = projetsOuverts.find((p) => p.id === v.projetId);
+        const ligne = { nom: v.nom, couleur: v.couleur, teinte: v.teinte, quantite: v.quantite };
+        if (cible) {
+          if (!Array.isArray(cible.materiel)) cible.materiel = [];
+          cible.materiel.push({ id: idCr(), ...ligne, achete: false });
+        } else loisir.materiel.push({ ...ligne, prix: 0, deja: false });
+        redessiner();
+      },
+    }), "plus"));
   zone.appendChild(carteAchats);
 
   // Dans mes placards
@@ -1200,8 +1279,10 @@ function dessinerRessourcesCr(loisir) {
       b.type = "button";
       const boule = elCr("span", "boule-cr");
       boule.style.background = l.couleur || "#F6EEDC";
-      b.append(boule, elCr("span", "nom-pelote-cr", l.nom), elCr("span", "doux-cr", l.quantite || ""));
-      b.setAttribute("aria-label", `${l.nom}${l.quantite ? ` : ${l.quantite}` : ""}`);
+      b.append(boule, elCr("span", "nom-pelote-cr", l.nom));
+      if (l.teinte) b.appendChild(elCr("span", "teinte-cr", l.teinte));
+      if (l.quantite) b.appendChild(elCr("span", "doux-cr", l.quantite));
+      b.setAttribute("aria-label", [l.nom, l.teinte, l.quantite].filter(Boolean).join(", "));
       b.addEventListener("click", () => modifierLaineCr(loisir, l, redessiner));
       pelotes.appendChild(b);
     });
@@ -1299,20 +1380,143 @@ function dessinerRessourcesCr(loisir) {
   reglage.appendChild(select);
   zone.appendChild(reglage);
 }
+// =====================================================
+// Une laine : la pelote (le visuel) + la vraie couleur écrite, si on veut
+//   valeurs : { nom, couleur, teinte, quantite, projetId }
+//   options : { titre, quantite: bool, projets: [{ id, nom }] | null, retirer: fn | null, enregistrer: fn(valeurs) }
+// =====================================================
+function feuilleLaineCr(valeurs, options) {
+  const v = { nom: "", couleur: COULEURS_LAINE[3][0], teinte: "", quantite: "", projetId: "", ...valeurs };
+  if (!v.couleur) v.couleur = "";
+  const zone = elCr("div", "feuille-laine-cr");
+  const apercu = elCr("div", "apercu-laine-cr");
+  const boule = elCr("span", "boule-cr grande");
+  const texteApercu = elCr("span", "texte-apercu-laine-cr");
+  apercu.append(boule, texteApercu);
+  const nom = elCr("input", "champ-note");
+  nom.placeholder = "Quoi ? (ex. Coton, laine mérinos)";
+  nom.setAttribute("aria-label", "Quelle laine");
+  nom.value = v.nom;
+  const teinte = elCr("input", "champ-note");
+  teinte.placeholder = "La vraie couleur, si tu veux (ex. Rose poudré, réf. 12)";
+  teinte.setAttribute("aria-label", "La vraie couleur");
+  teinte.value = v.teinte || "";
+  const majApercu = () => {
+    boule.style.background = v.couleur || "transparent";
+    boule.classList.toggle("sans-couleur", !v.couleur);
+    texteApercu.replaceChildren(elCr("b", "", nom.value.trim() || "Ma laine"));
+    if (teinte.value.trim()) texteApercu.appendChild(elCr("span", "doux-cr", teinte.value.trim()));
+  };
+  nom.addEventListener("input", majApercu);
+  teinte.addEventListener("input", majApercu);
+
+  // Les pelotes à choisir, et une teinte libre pour plus de nuances
+  const nuancier = elCr("div", "nuancier-laine-cr");
+  const dessinerNuancier = () => {
+    nuancier.replaceChildren();
+    // « pas de couleur » : un crochet, des yeux de sécurité… ce n'est pas une laine
+    const aucune = elCr("button", "pastille-laine-cr aucune" + (!v.couleur ? " choisie" : ""));
+    aucune.type = "button";
+    aucune.setAttribute("aria-label", "Pas de couleur (ce n'est pas une laine)");
+    aucune.setAttribute("aria-pressed", !v.couleur);
+    aucune.appendChild(creerIcone("ban"));
+    aucune.addEventListener("click", () => {
+      v.couleur = "";
+      dessinerNuancier();
+      majApercu();
+      if (window.lucide) lucide.createIcons();
+    });
+    nuancier.appendChild(aucune);
+    COULEURS_LAINE.forEach(([couleur, nomCouleur]) => {
+      const b = elCr("button", "pastille-laine-cr" + (v.couleur && v.couleur.toLowerCase() === couleur.toLowerCase() ? " choisie" : ""));
+      b.type = "button";
+      b.style.background = couleur;
+      b.setAttribute("aria-label", nomCouleur);
+      b.setAttribute("aria-pressed", !!v.couleur && v.couleur.toLowerCase() === couleur.toLowerCase());
+      b.addEventListener("click", () => {
+        v.couleur = couleur;
+        dessinerNuancier();
+        majApercu();
+        if (window.lucide) lucide.createIcons();
+      });
+      nuancier.appendChild(b);
+    });
+    const libre = elCr("label", "pastille-laine-cr libre" + (v.couleur && !COULEURS_LAINE.some(([c]) => c.toLowerCase() === v.couleur.toLowerCase()) ? " choisie" : ""));
+    libre.setAttribute("aria-label", "Une autre teinte");
+    libre.title = "Une autre teinte";
+    const choix = elCr("input");
+    choix.type = "color";
+    choix.value = /^#[0-9a-f]{6}$/i.test(v.couleur) ? v.couleur : "#f4b9c8";
+    choix.addEventListener("input", () => {
+      v.couleur = choix.value;
+      libre.style.background = choix.value;
+      majApercu();
+    });
+    choix.addEventListener("change", dessinerNuancier);
+    if (libre.classList.contains("choisie")) libre.style.background = v.couleur;
+    libre.append(choix, creerIcone("pipette"));
+    nuancier.appendChild(libre);
+  };
+  dessinerNuancier();
+  majApercu();
+
+  zone.append(apercu, nom, etiquetteCr("LA COULEUR DE LA PELOTE"), nuancier, teinte);
+  let quantite = null;
+  if (options.quantite) {
+    quantite = elCr("input", "champ-note");
+    quantite.placeholder = "Combien ? (ex. 3 pelotes, ½)";
+    quantite.setAttribute("aria-label", "Combien");
+    quantite.value = v.quantite || "";
+    zone.appendChild(quantite);
+  }
+  let projet = null;
+  if (options.projets && options.projets.length) {
+    projet = elCr("select", "champ-note");
+    projet.setAttribute("aria-label", "Pour quel projet");
+    projet.appendChild(new Option("Pour tout le crochet", ""));
+    options.projets.forEach((p) => projet.appendChild(new Option(p.nom, p.id, false, p.id === v.projetId)));
+    zone.appendChild(projet);
+  }
+  const boutons = elCr("div", "boutons-cr");
+  if (options.retirer) boutons.appendChild(boutonCr("Retirer", "bouton-doux", () => {
+    fermerFeuilleLivre();
+    options.retirer();
+  }, "trash-2"));
+  boutons.appendChild(boutonCr("C'est bon ✦", "bouton", () => {
+    const leNom = nom.value.trim();
+    if (!leNom && !teinte.value.trim()) return montrerPetitMessage("Écris ce que c'est, ou sa couleur");
+    fermerFeuilleLivre();
+    options.enregistrer({ nom: leNom || teinte.value.trim(), couleur: v.couleur, teinte: teinte.value.trim(), quantite: quantite ? quantite.value.trim() : "", projetId: projet ? projet.value : v.projetId });
+  }));
+  zone.appendChild(boutons);
+  ouvrirFeuilleLivre(options.titre, zone, "feuille-cr");
+  if (window.lucide) lucide.createIcons();
+}
 function modifierLaineCr(loisir, laine, apres) {
-  ouvrirEdition({
-    titre: laine ? laine.nom : "Une laine",
-    champs: [
-      { cle: "nom", nom: "Laquelle ? (ex. Coton crème) · vide pour la retirer", valeur: laine ? laine.nom : "" },
-      { cle: "couleur", nom: "Sa couleur", type: "select", valeur: laine ? laine.couleur : COULEURS_LAINE[3][0], options: COULEURS_LAINE },
-      { cle: "quantite", nom: "Combien ? (ex. 3 pelotes, ½)", valeur: laine ? laine.quantite : "" },
-    ],
+  feuilleLaineCr(laine || {}, {
+    titre: laine ? "Ma laine" : "Une laine dans mes placards",
+    quantite: true,
+    retirer: laine
+      ? () => agirAvecAnnuler({ tiroir: atelier, message: `« ${laine.nom} » est retirée des placards`, action: () => (loisir.placards.laines = loisir.placards.laines.filter((x) => x !== laine)), apres })
+      : null,
     enregistrer: (v) => {
-      const nom = (v.nom || "").trim();
-      if (laine && !nom) loisir.placards.laines = loisir.placards.laines.filter((x) => x !== laine);
-      else if (laine) Object.assign(laine, { nom, couleur: v.couleur, quantite: v.quantite });
-      else if (nom) loisir.placards.laines.push({ id: idCr(), nom, couleur: v.couleur, quantite: v.quantite });
+      const valeurs = { nom: v.nom, couleur: v.couleur, teinte: v.teinte, quantite: v.quantite };
+      if (laine) Object.assign(laine, valeurs);
+      else loisir.placards.laines.push({ id: idCr(), ...valeurs });
       apres();
     },
+  });
+}
+// Une laine achetée rejoint les placards (avec « Annuler » si ce n'était pas voulu)
+function acheterLaineCr(loisir, m, cocher, apres) {
+  agirAvecAnnuler({
+    tiroir: atelier,
+    message: `« ${m.nom} » achetée et rangée dans tes placards ✦`,
+    action: () => {
+      cocher();
+      if (!loisir.placards) loisir.placards = { laines: [], outils: "" };
+      loisir.placards.laines.push({ id: idCr(), nom: m.nom, couleur: m.couleur, teinte: m.teinte || "", quantite: m.quantite || "" });
+    },
+    apres,
   });
 }

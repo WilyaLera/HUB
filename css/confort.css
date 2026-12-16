@@ -16156,3 +16156,99 @@ button.ligne-carnet-cr {
 .barre-rang-crochet .rang-fini {
   padding: 0 12px;
 }
+
+/* Crochet : la couleur des pelotes (V110) */
+.feuille-laine-cr {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.apercu-laine-cr {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.texte-apercu-laine-cr {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.3;
+}
+.boule-cr.grande {
+  width: 56px;
+  height: 56px;
+  flex: none;
+}
+.boule-cr.sans-couleur {
+  background: repeating-linear-gradient(45deg, var(--trait) 0 4px, transparent 4px 8px) !important;
+}
+.nuancier-laine-cr {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.pastille-laine-cr {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  box-shadow: inset -5px -5px 0 rgba(0, 0, 0, 0.07), 0 0 0 1px var(--trait);
+  color: var(--texte-doux);
+  cursor: pointer;
+}
+.pastille-laine-cr.choisie {
+  box-shadow: inset -5px -5px 0 rgba(0, 0, 0, 0.07), 0 0 0 3px var(--texte);
+}
+.pastille-laine-cr.aucune,
+.pastille-laine-cr.libre {
+  background: var(--carte);
+}
+.pastille-laine-cr.libre:not(.choisie) {
+  background: conic-gradient(#f4b9c8, #f4c95d, #a8d5c2, #9fb4ee, #b9a6ee, #f4b9c8);
+  color: #fff;
+}
+.pastille-laine-cr svg {
+  width: 18px;
+  height: 18px;
+}
+.pastille-laine-cr input[type="color"] {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.mini-pelote-cr {
+  flex: none;
+  width: 26px;
+  height: 26px;
+  margin: 9px 8px 9px 0;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  box-shadow: inset -3px -3px 0 rgba(0, 0, 0, 0.07), 0 0 0 1px var(--trait);
+  cursor: pointer;
+}
+.nom-case-cr {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
+}
+.teinte-cr {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--texte-doux);
+}
+.pelote-cr .teinte-cr {
+  text-align: center;
+  line-height: 1.15;
+}
+.nom-case-cr .tag-cr {
+  align-self: flex-start;
+  max-width: 100%;
+  margin-top: 3px;
+}

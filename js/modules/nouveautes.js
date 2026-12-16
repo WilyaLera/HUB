@@ -10,6 +10,14 @@
 
 const NOUVEAUTES = [
   {
+    version: 110,
+    date: "17 décembre 2026",
+    points: [
+      ["palette", "La couleur de tes pelotes", "Dans la liste à acheter, le matériel d'un projet et tes placards : choisis la couleur de la pelote (ou n'importe quelle teinte avec la pipette), et écris sa vraie couleur si tu veux (« Rose poudré, réf. 12 »)."],
+      ["archive", "Achetée, rangée", "Quand tu coches une laine achetée, elle rejoint tes placards toute seule. « Annuler » si ce n'était pas voulu."],
+    ],
+  },
+  {
     version: 109,
     date: "16 décembre 2026",
     points: [
