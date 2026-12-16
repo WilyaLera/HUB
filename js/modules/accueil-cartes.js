@@ -13,6 +13,7 @@ const CARTES_ACCUEIL = [
   { code: "livres", nom: "Mes livres", detail: "Ton livre du moment et Mon marque-page, en un tap" },
   { code: "journal", nom: "Mon journal", detail: "Prendre une photo en un tap, le rappel d'une sortie, un souvenir qui remonte" },
   { code: "jardin", nom: "Ton prochain petit pas", detail: "Un petit pas d'un objectif de ton ciel" },
+  { code: "bingo", nom: "Mon bingo de l'année", detail: "Une case de ta grille pour cette semaine" },
   { code: "maison", nom: "La maison", detail: "Les pièces qui attendent, et « J'ai 15 minutes »" },
   { code: "courses", nom: "Courses", detail: "Ce qu'il reste à prendre" },
   { code: "cadeaux", nom: "Cadeaux", detail: "Quand une occasion approche (Noël, anniversaires)" },
@@ -21,11 +22,13 @@ const CARTES_ACCUEIL = [
 
 let reglagesAccueil = charger("accueil", {
   ordre: CARTES_ACCUEIL.map((c) => c.code),
-  masquees: [],
+  masquees: ["bingo"],
 });
 // Une carte arrivée dans une nouvelle version : on l'ajoute à la fin
 CARTES_ACCUEIL.forEach((c) => {
   if (reglagesAccueil.ordre.includes(c.code)) return;
+  // Le bingo de l'année : une carte au choix, cachée au départ
+  if (c.code === "bingo" && !reglagesAccueil.masquees.includes("bingo")) reglagesAccueil.masquees.push("bingo");
   // « Ce soir » se range juste après « Aujourd'hui », les autres à la fin
   const apres = c.code === "repas" ? reglagesAccueil.ordre.indexOf("aujourdhui") : c.code === "livres" ? reglagesAccueil.ordre.indexOf("repas") : -1;
   if (apres >= 0) reglagesAccueil.ordre.splice(apres + 1, 0, c.code);

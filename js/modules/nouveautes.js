@@ -10,6 +10,33 @@
 
 const NOUVEAUTES = [
   {
+    version: 109,
+    date: "16 décembre 2026",
+    points: [
+      ["list", "Crochet : une vraie liste de projets", "Photo, nom, description et avancement, avec les filtres En cours, À commencer, Terminés et Abandonnés. L'accueil est plus léger : le projet en cours en récap, les idées repliées à la fin."],
+      ["image", "Une page par projet", "Les photos en bandeau, le statut, la date de début, tes liens utiles, et le patron cumulable : vidéo découpée, photos, texte. La barre du rang reste en bas, avec « Je compte »."],
+      ["hash", "Le patron du rang", "Dans « Je compte », la ligne du patron pour le rang en cours s'affiche (« R14 : … » dans ton texte, ou notée à la main)."],
+      ["notebook-pen", "Un carnet qui se remplit tout seul", "Les rangs avancés, les carrés faits, les projets finis ou mis de côté s'y notent sans lancer de séance. Tes retours s'écrivent en haut."],
+      ["shopping-basket", "Ressources", "La liste à acheter (par projet), tes laines et tes crochets dans les placards, tes tutos et tes points, au même endroit."],
+    ],
+  },
+  {
+    version: 108,
+    date: "15 décembre 2026",
+    points: [
+      ["grid-3x3", "Mon bingo de l'année", "Dans Mon ciel : 24 envies pour 2027 en grille, et ton mot de l'année au milieu. Certaines cases avancent toutes seules (livres lus, Bouger, voyages, journal), d'autres deviennent des constellations. Une petite fête à chaque ligne ✦"],
+      ["house", "Sur l'accueil, si tu veux", "Une carte « Une case pour cette semaine ? » à activer dans Réglages › Mon accueil."],
+      ["message-circle-heart", "La bulle du ciel", "Une cinquantaine de nouvelles phrases douces, et des mots de saison (Noël, la nouvelle année, ton prochain voyage)."],
+    ],
+  },
+  {
+    version: 107,
+    date: "15 décembre 2026",
+    points: [
+      ["undo-2", "Pas encore fini", "Un livre marqué « Lu » par erreur (un nombre de chapitres faux, par exemple) ? Sur sa fiche, « Pas encore fini » le remet en cours, à ton dernier marque-page, et te laisse corriger le total."],
+    ],
+  },
+  {
     version: 106,
     date: "12 décembre 2026",
     points: [

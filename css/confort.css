@@ -15178,3 +15178,981 @@ div.palette-gardee-colo {
   justify-content: flex-start;
   width: 100%;
 }
+
+/* Livres : « Pas encore fini ? » sur un livre marqué Lu par erreur (V107) */
+.etat-lecture-fiche:has(.pas-encore-fini) {
+  flex-wrap: wrap;
+}
+.etat-lecture-fiche .pas-encore-fini {
+  flex-basis: 100%;
+  min-height: 44px;
+  text-align: left;
+}
+
+/* =====================================================
+   Le bingo de l'année (V108, maquette BingoAnnee.dc.html)
+   ===================================================== */
+:root {
+  --ciel-bingo-annee: linear-gradient(165deg, #4b428f, #7e74c9 50%, #c9a9e6);
+}
+.ecran-bingo-annee .ciel-ecran {
+  background: var(--ciel-bingo-annee) !important;
+}
+#bingo-annee-page {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-bottom: 110px;
+}
+.etiquette-ba {
+  margin: 0;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: var(--texte-doux);
+}
+.doux-ba {
+  color: var(--texte-doux);
+}
+.manuscrit-ba {
+  margin: 0;
+  font-family: "Kalam", var(--police-texte);
+  font-size: 16px;
+  line-height: 1.3;
+  color: color-mix(in srgb, var(--texte) 80%, var(--lavande));
+}
+input.manuscrit-ba {
+  width: 100%;
+  box-sizing: border-box;
+}
+.vide-ba {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 0;
+}
+.vide-ba p {
+  margin: 0;
+}
+/* La grille */
+.grille-ba {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 5px;
+}
+.case-ba {
+  position: relative;
+  aspect-ratio: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--trait);
+  border-radius: 10px;
+  background: var(--carte);
+  color: var(--texte);
+  font: inherit;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.15;
+  text-align: center;
+  overflow: hidden;
+  cursor: pointer;
+}
+.texte-case-ba {
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  hyphens: auto;
+}
+.case-ba.vide {
+  border-style: dashed;
+  border-color: var(--lavande);
+  background: transparent;
+  color: var(--texte-doux);
+}
+.case-ba.vide svg {
+  width: 16px;
+  height: 16px;
+}
+.case-ba.faite {
+  background: color-mix(in srgb, var(--lavande) 22%, var(--carte));
+  color: var(--texte-doux);
+}
+.case-ba.en-ligne {
+  border: 2px solid #e0b23a;
+  background: #fff4d6;
+  color: #2e2a5c;
+}
+.case-ba.milieu {
+  border: none;
+  background: #2e2a5c;
+  color: #fffbf2;
+}
+.mot-ba {
+  font-family: "Kalam", var(--police-texte);
+  font-size: 13px;
+  font-weight: 400;
+  overflow-wrap: anywhere;
+}
+.etoile-ba {
+  color: #f4c95d;
+  font-size: 15px;
+}
+.coin-ba {
+  position: absolute;
+  top: 2px;
+  right: 4px;
+  color: #e0b23a;
+  font-size: 11px;
+}
+.avance-ba {
+  font-size: 9px;
+  font-weight: 800;
+  color: #5c8f74;
+}
+.puces-ba,
+.boutons-ba {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.boutons-ba > button {
+  flex: 1 1 auto;
+}
+.filtres-ba {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.filtres-ba .pastille-temps {
+  flex: none;
+}
+.idees-ba .pastille-temps.prise-ba {
+  background: color-mix(in srgb, var(--lavande) 22%, var(--carte));
+  color: var(--texte-doux);
+}
+.mot-annee-ba {
+  margin-top: 0;
+}
+.carte-ba {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 0;
+}
+.ligne-case-moi-ba {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.ligne-case-moi-ba input {
+  flex: 1;
+  min-width: 0;
+}
+/* Une case (feuille) */
+.feuille-case-ba {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.titre-case-ba {
+  margin: 0;
+  font-family: var(--police-titre);
+  font-size: 24px;
+  line-height: 1.15;
+}
+.avance-carte-ba {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+}
+.haut-avance-ba {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+}
+.chiffre-ba {
+  font-size: 20px;
+  white-space: nowrap;
+}
+.barre-ba {
+  display: block;
+  height: 8px;
+  border-radius: 99px;
+  background: var(--trait);
+  overflow: hidden;
+}
+.barre-ba span {
+  display: block;
+  height: 100%;
+  border-radius: 99px;
+  background: var(--sauge);
+}
+.lien-constellation-ba {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  margin: 0;
+  border: none;
+  color: var(--texte);
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+}
+/* Une ligne ! */
+.fete-ba {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  text-align: center;
+}
+.fete-ba p {
+  margin: 0;
+}
+.grande-etoile-ba {
+  font-size: 44px;
+  color: #e0b23a;
+}
+.titre-fete-ba {
+  font-family: var(--police-titre);
+  font-size: 30px;
+}
+/* La grille en miniature : Mon ciel, l'accueil */
+.carte-bingo-ciel {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  margin: 0 0 12px;
+  border: none;
+  color: var(--texte);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.fond-mini-ba {
+  flex: none;
+  padding: 7px;
+  border-radius: 14px;
+  background: var(--ciel-bingo-annee);
+}
+.fond-mini-ba.petit {
+  padding: 5px;
+  border-radius: 10px;
+}
+.mini-grille-ba {
+  display: grid;
+  grid-template-columns: repeat(5, var(--case-ba));
+  gap: 3px;
+}
+.mini-case-ba {
+  display: grid;
+  place-items: center;
+  width: var(--case-ba);
+  height: var(--case-ba);
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.92);
+  color: #f4c95d;
+  font-size: calc(var(--case-ba) * 0.6);
+  line-height: 1;
+}
+.mini-case-ba.vide {
+  background: rgba(255, 255, 255, 0.35);
+}
+.mini-case-ba.faite {
+  background: #cdbdf5;
+}
+.mini-case-ba.en-ligne {
+  background: #e0b23a;
+}
+.mini-case-ba.milieu {
+  background: #2e2a5c;
+}
+.texte-bingo-ciel {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  line-height: 1.3;
+}
+.texte-bingo-ciel small {
+  font-size: 11px;
+  font-weight: 800;
+  color: #c0587e;
+}
+.texte-bingo-ciel b {
+  font-family: var(--police-titre);
+  font-weight: 400;
+  font-size: 20px;
+}
+.texte-bingo-ciel span {
+  font-size: 12px;
+  color: var(--texte-doux);
+}
+.ligne-bingo-accueil {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  line-height: 1.35;
+}
+.ligne-bingo-accueil .etiquette-ba {
+  color: #c0587e;
+}
+
+/* =====================================================
+   Crochet, plus pratique (V109, maquette Crochet2.dc.html)
+   ===================================================== */
+/* Le statut passe dans le ciel : plus de menus ni de « Une séance » en haut */
+#feuille-loisir.crochet-pratique > .loisir-statut,
+#feuille-loisir.crochet-pratique > #loisir-raison,
+#feuille-loisir.crochet-pratique > #ajouter-seance,
+#feuille-loisir.crochet-pratique > #bouton-decider-loisir,
+#feuille-loisir.crochet-pratique > #loisir-bravo {
+  display: none !important;
+}
+.zone-onglet-cr {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.zone-onglet-cr[hidden] {
+  display: none;
+}
+.zone-onglet-cr .carte,
+#crochet-projet-page .carte {
+  margin-top: 0;
+}
+.etiquette-cr {
+  margin: 0;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: var(--texte-doux);
+}
+.doux-cr {
+  color: var(--texte-doux);
+  font-size: 12px;
+}
+.manuscrit-cr {
+  font-family: "Kalam", var(--police-texte);
+  font-size: 16px;
+  line-height: 1.3;
+  color: color-mix(in srgb, var(--texte) 80%, var(--lavande));
+}
+.barre-cr {
+  display: block;
+  height: 6px;
+  margin-top: 6px;
+  border-radius: 99px;
+  background: #eaf5ef;
+  overflow: hidden;
+}
+.barre-cr span {
+  display: block;
+  height: 100%;
+  border-radius: 99px;
+  background: #7fbfa0;
+}
+.vignette-projet-cr {
+  position: relative;
+  flex: none;
+  width: 60px;
+  height: 60px;
+  border-radius: 14px;
+  overflow: hidden;
+  background: linear-gradient(135deg, #f6eedc, #f4b9c8);
+}
+.vignette-projet-cr img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+/* C1 · le récap du projet en cours */
+.recap-encours-cr {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  border: none;
+  color: var(--texte);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.recap-encours-cr.vide {
+  flex-direction: column;
+  align-items: stretch;
+  cursor: default;
+}
+.texte-recap-cr {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  line-height: 1.3;
+}
+.texte-recap-cr small {
+  font-size: 11px;
+  font-weight: 800;
+  color: #3f7a5c;
+}
+.texte-recap-cr strong {
+  font-size: 16px;
+}
+.texte-recap-cr > span:not(.barre-cr) {
+  font-size: 12px;
+  color: var(--texte-doux);
+}
+.recap-encours-cr > svg,
+.ligne-projet-cr > svg {
+  flex: none;
+  color: var(--texte-doux);
+}
+.idees-repliees-cr summary,
+.repli-cr summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 32px;
+  cursor: pointer;
+  list-style: none;
+}
+.idees-repliees-cr summary::-webkit-details-marker,
+.repli-cr summary::-webkit-details-marker {
+  display: none;
+}
+.idees-repliees-cr[open] summary,
+.repli-cr[open] summary {
+  margin-bottom: 8px;
+}
+.idees-repliees-cr .idee-crochet {
+  box-shadow: none;
+  padding-left: 0;
+  padding-right: 0;
+}
+.ligne-repli-cr {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 52px;
+  border: none;
+  color: var(--texte);
+  font: inherit;
+  cursor: pointer;
+}
+/* C2 · la liste des projets */
+.filtres-cr {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.filtres-cr .pastille-temps {
+  flex: none;
+}
+.ligne-projet-cr {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 10px 12px;
+  border: none;
+  color: var(--texte);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.texte-ligne-projet-cr {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  line-height: 1.3;
+}
+.haut-ligne-projet-cr {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.haut-ligne-projet-cr b {
+  font-size: 15px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tag-etat-cr {
+  flex: none;
+  padding: 2px 8px;
+  border-radius: 99px;
+  font-size: 10px;
+  font-weight: 800;
+}
+/* C9 · un nouveau projet, et les petites feuilles */
+.nouveau-projet-cr,
+.actions-cr {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.actions-cr > button {
+  justify-content: flex-start;
+  width: 100%;
+}
+.puces-cr {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.photo-grande-cr {
+  width: 100%;
+  max-height: 70vh;
+  object-fit: contain;
+  border-radius: 16px;
+}
+/* C3 · la page du projet */
+.bandeau-photos-cr {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  margin: 0 -4px;
+  padding: 0 4px;
+}
+.photo-bandeau-cr,
+.ajout-photo-cr {
+  position: relative;
+  flex: none;
+  width: 96px;
+  height: 96px;
+  padding: 0;
+  border: none;
+  border-radius: 14px;
+  overflow: hidden;
+  background: var(--carte);
+  cursor: pointer;
+}
+.photo-bandeau-cr.premiere {
+  width: 150px;
+}
+.photo-bandeau-cr img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.ajout-photo-cr {
+  width: 60px;
+  display: grid;
+  place-items: center;
+  border: 2px dashed var(--lavande);
+  background: transparent;
+  color: var(--texte-doux);
+}
+.description-cr {
+  padding: 0;
+  border: none;
+  background: none;
+  font-family: "Kalam", var(--police-texte);
+  font-size: 16px;
+  line-height: 1.35;
+  color: color-mix(in srgb, var(--texte) 80%, var(--lavande));
+  text-align: left;
+  cursor: pointer;
+  min-height: 32px;
+}
+.description-cr.vide {
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--texte-doux);
+}
+.liens-cr {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.haut-carte-cr {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.rang-lien-cr {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.ligne-lien-cr {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--texte);
+  font: inherit;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+.icone-lien-cr {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  color: #2e2a5c;
+}
+.icone-lien-cr svg {
+  width: 18px;
+  height: 18px;
+}
+.texte-lien-cr {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
+  font-size: 14px;
+}
+.texte-lien-cr .doux-cr {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* La page a besoin de place en bas, pour la barre du rang */
+#crochet-projet-page {
+  padding-bottom: 110px;
+}
+.je-compte-cr {
+  min-height: 44px;
+  padding: 0 12px;
+  border: none;
+  border-radius: 999px;
+  background: rgba(255, 251, 242, 0.15);
+  color: #fffbf2;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.barre-rang-crochet .centre-rang {
+  min-width: 0;
+}
+/* C4 · le patron cumulable */
+.patron-video-cr {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.photos-patron-cr {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+  gap: 8px;
+}
+.photo-patron-cr {
+  position: relative;
+  aspect-ratio: 3 / 4;
+  padding: 0;
+  border: 1px solid var(--trait);
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--carte);
+  cursor: pointer;
+}
+.photo-patron-cr img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.texte-patron-cr {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  border: none;
+  color: var(--texte);
+  font: inherit;
+  font-size: 13px;
+  line-height: 1.6;
+  text-align: left;
+  cursor: pointer;
+}
+/* Matériel, notes */
+.carte-cr {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.ligne-case-cr {
+  display: flex;
+  align-items: center;
+  border-bottom: 1px solid var(--trait);
+}
+.ligne-case-cr:last-of-type {
+  border-bottom: none;
+}
+.corps-case-cr {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 4px 0;
+  border: none;
+  background: none;
+  color: var(--texte);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.case-cr {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border: 2px solid var(--lavande);
+  border-radius: 7px;
+  background: var(--carte);
+  color: #fff;
+}
+.case-cr.faite {
+  border-color: #7fbfa0;
+  background: #7fbfa0;
+}
+.case-cr svg {
+  width: 14px;
+  height: 14px;
+  stroke-width: 3;
+}
+.nom-case-cr {
+  flex: 1;
+  min-width: 0;
+  font-size: 14px;
+}
+.ligne-case-cr.faite .nom-case-cr {
+  color: var(--texte-doux);
+  text-decoration: line-through;
+}
+.tag-cr {
+  flex: none;
+  max-width: 40%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding: 2px 8px;
+  border-radius: 99px;
+  background: #efe8fd;
+  color: #2e2a5c;
+  font-size: 10px;
+  font-weight: 800;
+}
+.form-ajout-cr {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+.form-ajout-cr input.champ-note {
+  flex: 1;
+  min-width: 0;
+}
+.form-ajout-cr .choix-projet-cr,
+.form-ajout-cr .deja-cr {
+  flex-basis: 100%;
+}
+.info-cr {
+  margin: 0;
+  font-size: 14px;
+}
+.note-projet-cr {
+  width: 100%;
+  border: none;
+  color: var(--texte);
+  font-family: "Kalam", var(--police-texte);
+  font-size: 16px;
+  line-height: 1.35;
+  text-align: left;
+  white-space: pre-line;
+  cursor: pointer;
+}
+.note-projet-cr.vide {
+  font-family: inherit;
+  font-size: 13px;
+  color: var(--texte-doux);
+}
+.boutons-cr {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.boutons-cr > button {
+  flex: 1 1 auto;
+}
+/* C7 · le carnet */
+.retour-cr {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.retour-cr textarea {
+  width: 100%;
+  box-sizing: border-box;
+  resize: vertical;
+}
+.bas-retour-cr {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.bas-retour-cr select {
+  flex: 1;
+  min-width: 0;
+}
+.carnet-liste-cr {
+  display: flex;
+  flex-direction: column;
+  padding-top: 2px;
+  padding-bottom: 2px;
+}
+.ligne-carnet-cr {
+  display: flex;
+  gap: 10px;
+  width: 100%;
+  padding: 10px 0;
+  border: none;
+  border-bottom: 1px solid var(--trait);
+  background: none;
+  color: var(--texte);
+  font: inherit;
+  text-align: left;
+}
+button.ligne-carnet-cr {
+  cursor: pointer;
+}
+.ligne-carnet-cr:last-child {
+  border-bottom: none;
+}
+.icone-carnet-cr {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  color: #2e2a5c;
+}
+.icone-carnet-cr svg {
+  width: 16px;
+  height: 16px;
+}
+.texte-carnet-cr {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 14px;
+  line-height: 1.35;
+}
+.haut-carnet-cr {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+.haut-carnet-cr small {
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--texte-doux);
+}
+.marque-auto-cr,
+.marque-retour-cr {
+  font-size: 10px;
+  font-weight: 800;
+  color: var(--texte-doux);
+}
+.marque-retour-cr {
+  color: #c0587e;
+}
+/* C8 · mes placards */
+.pelotes-cr {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 4px;
+}
+.pelote-cr {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  width: 66px;
+  padding: 4px 0;
+  border: none;
+  background: none;
+  color: var(--texte);
+  font: inherit;
+  cursor: pointer;
+}
+.boule-cr {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  box-shadow: inset -6px -6px 0 rgba(0, 0, 0, 0.06), 0 0 0 1px var(--trait);
+}
+.nom-pelote-cr {
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1.2;
+  text-align: center;
+}
+.outils-cr {
+  margin-top: 8px;
+  padding: 6px 0;
+  min-height: 44px;
+  border: none;
+  background: none;
+  color: var(--texte-doux);
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+}
+.outils-cr.vide {
+  font-weight: 800;
+}
+.repli-cr select {
+  width: 100%;
+}
+.barre-rang-crochet .centre-rang {
+  flex: 1;
+  white-space: nowrap;
+}
+.barre-rang-crochet .rang-fini {
+  padding: 0 12px;
+}

@@ -1304,6 +1304,8 @@ function terminerLivre(id, etat) {
     remettreCommeAvant(livres, copie);
     fermerFeuilleLivre();
     rafraichirLivres();
+    const revenu = trouverLivre(id);
+    if (revenu) corrigerTotalLivre(revenu);
   });
   contenu.append(boutons, annuler);
   ouvrirFeuilleLivre("", contenu, "feuille-livre-fini");
@@ -1363,6 +1365,46 @@ function mettreEnPause(id) {
     },
     apres: rafraichirLivres,
   });
+}
+
+// Le total était faux (23 chapitres au lieu de 33…) : on le corrige, sans finir le livre
+function corrigerTotalLivre(livre) {
+  const unite = { pages: "pages", chapitres: "chapitres", minutes: "minutes" }[livre.suivi];
+  if (!unite) return;
+  const noms = { pages: "Combien de pages en tout ?", chapitres: "Combien de chapitres en tout ?", minutes: "Combien de minutes en tout ?" };
+  ouvrirEdition({
+    titre: "Pas encore fini",
+    champs: [{ cle: "total", nom: noms[unite], type: "number", valeur: livre.total || "" }],
+    enregistrer: (v) => {
+      const total = Number(v.total);
+      if (!total) return;
+      totauxDe(livre)[unite] = total;
+      livre.total = total;
+      if (livre.actuel > total) livre.actuel = total;
+      sauvegarderLivres();
+      rafraichirLivres();
+      montrerPetitMessage(`C'est corrigé : ${total} ${unite} ✦`);
+    },
+  });
+}
+
+// Un livre marqué « Lu » par erreur : il revient dans les lectures en cours
+function remettreEnCoursLivre(livre) {
+  agirAvecAnnuler({
+    tiroir: livres,
+    message: `${livre.titre} est de retour dans tes lectures`,
+    action: () => {
+      const lecture = lectureEnCours(livre);
+      if (lecture && lecture.fin) lecture.fin = "";
+      else commencerLivre(livre);
+      livre.statut = "encours";
+      // on repart du dernier marque-page noté avant la fin automatique
+      const etapes = (livre.etapes || []).filter((e) => e.suivi === livre.suivi);
+      if (etapes.length) livre.actuel = etapes[etapes.length - 1].valeur;
+    },
+    apres: rafraichirLivres,
+  });
+  corrigerTotalLivre(trouverLivre(livre.id) || livre);
 }
 
 function reprendreLivre(id) {

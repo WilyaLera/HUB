@@ -108,6 +108,13 @@ function afficherFicheLecture() {
     relire.innerHTML = '<i data-lucide="rotate-ccw"></i> Je le relis';
     relire.addEventListener("click", () => relireLivre(livre));
     ligne.appendChild(relire);
+    // Marqué « Lu » par erreur (un total faux…) : on le remet en cours
+    const pasFini = document.createElement("button");
+    pasFini.type = "button";
+    pasFini.classList.add("pastille-info-livre", "bouton-relire", "pas-encore-fini");
+    pasFini.innerHTML = '<i data-lucide="undo-2"></i> Pas encore fini';
+    pasFini.addEventListener("click", () => remettreEnCoursLivre(livre));
+    ligne.appendChild(pasFini);
   }
   hero.append(photo, ligne);
   zone.appendChild(hero);
@@ -245,6 +252,14 @@ function creerEtatLecture(livre) {
     }],
   }[livre.statut];
   if (actions) carte.appendChild(creerBoutonLivre(actions[0], true, actions[1]));
+  if (livre.statut === "lu") {
+    const pasFini = document.createElement("button");
+    pasFini.type = "button";
+    pasFini.classList.add("lien", "lien-petit", "pas-encore-fini");
+    pasFini.textContent = "Pas encore fini ? Le remettre en cours";
+    pasFini.addEventListener("click", () => remettreEnCoursLivre(livre));
+    carte.appendChild(pasFini);
+  }
   const avis = document.createElement("button");
   avis.type = "button";
   avis.classList.add("lien", "lien-petit", "changer-etagere");
